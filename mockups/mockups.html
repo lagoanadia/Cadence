@@ -2,198 +2,239 @@
 <html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Silkscreen&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#2b1d17;--mute:#8a7166;--glass:rgba(255,255,255,.42);--line:rgba(255,255,255,.7);--peach:#ffb08a;--pink:#ff8fb1;--orange:#ff8a3d}
+:root{--ink:#2b1d17;--mute:#8a7166;--glass:rgba(255,255,255,.42);--line:rgba(255,255,255,.75);--orange:#ff8a3d;--pink:#ff8fb1;
+ --gb0:#e0f8d0;--gb1:#88c070;--gb2:#346856;--gb3:#081820}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Inter,system-ui;background:#eee;display:flex;flex-wrap:wrap;gap:20px;padding:20px;color:var(--ink)}
-.screen{width:390px;height:844px;position:relative;overflow:hidden;background:#fff8f3;padding:64px 20px 0}
+.screen{width:390px;height:844px;position:relative;overflow:hidden;background:#fff8f3;padding:60px 18px 0}
 .screen::before{content:"";position:absolute;inset:-20%;z-index:0;filter:blur(60px);
- background:radial-gradient(40% 30% at 15% 80%,#ff9a5a,transparent 70%),radial-gradient(35% 28% at 90% 25%,#ff9fc0,transparent 70%),radial-gradient(30% 25% at 30% 30%,#ffd29a,transparent 70%)}
+ background:radial-gradient(40% 30% at 15% 85%,#ff9a5a,transparent 70%),radial-gradient(35% 28% at 90% 25%,#ff9fc0,transparent 70%),radial-gradient(30% 25% at 30% 30%,#ffd29a,transparent 70%)}
 .screen>*{position:relative;z-index:1}
 .glass{background:var(--glass);backdrop-filter:blur(24px) saturate(1.4);border:1px solid var(--line);border-radius:28px;box-shadow:0 8px 30px rgba(180,90,50,.12),inset 0 1px 0 rgba(255,255,255,.9)}
-.puff{border-radius:24px;color:#fff;box-shadow:inset 0 2px 10px rgba(255,255,255,.6),0 6px 20px rgba(255,120,80,.25)}
-.p-peach{background:radial-gradient(circle at 30% 30%,#ffd2b8,#ff9a6a)}
-.p-pink{background:radial-gradient(circle at 30% 30%,#ffd0de,#ff7ea6)}
-.p-orange{background:radial-gradient(circle at 30% 30%,#ffc48a,#ff7a30)}
-.big{font-size:44px;font-weight:800;letter-spacing:-1.5px;line-height:1}
+.puff{border-radius:26px;color:#fff;box-shadow:inset 0 2px 12px rgba(255,255,255,.6),0 8px 22px rgba(255,120,80,.25)}
+.p-peach{background:radial-gradient(circle at 30% 25%,#ffe0cc,#ff9a6a)}
+.p-pink{background:radial-gradient(circle at 30% 25%,#ffd6e3,#ff7ea6)}
+.p-orange{background:radial-gradient(circle at 30% 25%,#ffcf9a,#ff7a30)}
+.orb{border-radius:50%;filter:blur(.3px);box-shadow:inset 0 -10px 20px rgba(0,0,0,.06),inset 0 8px 16px rgba(255,255,255,.7)}
+.big{font-weight:800;letter-spacing:-2px;line-height:.95}
 .mute{color:var(--mute);font-size:13px}
-.row{display:flex;align-items:center;gap:12px}
-.tabbar{position:absolute;left:20px;right:20px;bottom:28px;height:64px;display:flex;justify-content:space-around;align-items:center;border-radius:32px;z-index:2}
-.tab{font-size:11px;font-weight:600;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:4px}
-.tab i{width:22px;height:22px;border-radius:7px;background:currentColor;opacity:.35}
-.tab.on{color:var(--ink)}.tab.on i{opacity:1;background:linear-gradient(135deg,var(--orange),var(--pink))}
+.row{display:flex;align-items:center;gap:10px}
+.bento{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tabbar{position:absolute;left:50%;transform:translateX(-50%);bottom:26px;height:62px;display:flex;gap:6px;align-items:center;padding:0 8px;border-radius:31px;z-index:2}
+.tab{width:56px;height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center;color:var(--mute)}
+.tab.on{background:#fff;color:var(--orange);box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.tab.mic{width:62px;height:62px;border-radius:50%;margin:0 4px;color:#fff;background:radial-gradient(circle at 30% 25%,#ffcf9a,#ff7a30);box-shadow:0 8px 20px rgba(255,122,48,.45),inset 0 2px 8px rgba(255,255,255,.6);transform:translateY(-14px)}
+.px{font-family:Silkscreen,monospace}
+.gb{background:var(--gb0);border:4px solid var(--gb3);border-radius:10px;padding:10px;image-rendering:pixelated;box-shadow:4px 4px 0 var(--gb2)}
+.pixel{display:grid;grid-template-columns:repeat(20,1fr)}
+.pixel span{aspect-ratio:1}
+.chip{padding:7px 13px;border-radius:14px;background:rgba(255,255,255,.65);font-size:12px;font-weight:600;white-space:nowrap}
 .seg{display:flex;padding:4px;border-radius:18px}.seg div{flex:1;text-align:center;padding:9px;font-weight:600;font-size:14px;border-radius:14px;color:var(--mute)}
 .seg .on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.08)}
-.chip{padding:6px 12px;border-radius:14px;background:rgba(255,255,255,.6);font-size:12px;font-weight:600}
-.pixel{display:grid;image-rendering:pixelated}
-.pixel span{width:100%;aspect-ratio:1}
-.px{font-family:Silkscreen,monospace}
-.item{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.6);font-size:15px}
-.item:last-child{border:0}
-.dot{width:22px;height:22px;border-radius:50%;border:2px solid #d9a58c}
-.dot.done{background:linear-gradient(135deg,var(--orange),var(--pink));border:0}
-input{font:inherit}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></symbol>
+<symbol id="i-food" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M12 6c0-2 1-3 3-3"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+<symbol id="i-scale" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><path d="M9 9l3 3"/></symbol>
+<symbol id="i-move" viewBox="0 0 24 24"><path d="M13 4a1.5 1.5 0 1 0 0 .1M10 21l2-6 3 3v4M8 11l3-3 3 2 3 1"/></symbol>
+</defs></svg>
 
-<!-- 1 HOME: avatar + voice -->
+<!-- HOME -->
 <div class="screen" id="home">
- <div class="row" style="justify-content:space-between"><div style="font-size:28px;font-weight:800">Hi, Nadia</div><div class="chip">1,240 / 1,800 kcal</div></div>
- <div class="glass" style="margin-top:22px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:10px">
-  <div style="background:#f6e3cf;border-radius:16px;padding:16px"><div class="pixel avatar" data-mood="happy" style="width:150px;grid-template-columns:repeat(16,1fr)"></div></div>
-  <div class="px" style="font-size:13px">LVL 4 · 3 DAY STREAK</div>
-  <div style="width:100%;height:10px;border-radius:5px;background:rgba(255,255,255,.7);overflow:hidden"><div style="width:62%;height:100%;background:linear-gradient(90deg,var(--orange),var(--pink))"></div></div>
- </div>
- <div class="glass" style="margin-top:16px;padding:16px;font-size:15px;display:flex;flex-direction:column;gap:10px">
-  <div style="align-self:flex-end;background:#fff;padding:10px 14px;border-radius:18px 18px 4px 18px">Log a 40 min walk today</div>
-  <div style="background:rgba(255,255,255,.5);padding:10px 14px;border-radius:18px 18px 18px 4px">Done. 40 min walk counted.</div>
- </div>
- <div style="position:absolute;left:0;right:0;bottom:120px;display:flex;justify-content:center">
-  <div class="puff p-orange" style="width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center">
-   <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
- </div>
- <div class="tabbar glass"></div>
-</div>
-
-<!-- 2 FOOD: log/plan -->
-<div class="screen" id="food">
- <div class="seg glass"><div class="on">Meals</div><div>Shopping</div></div>
- <div class="row" style="justify-content:space-between;margin:18px 4px 10px"><div style="font-weight:700">Sat 28</div><div class="mute">Plan ahead →</div></div>
- <div class="glass" style="padding:20px"><div class="big">1,240</div><div class="mute" style="margin-top:6px">of 1,800 kcal · 560 left</div>
-  <div style="margin-top:14px;height:12px;border-radius:6px;background:rgba(255,255,255,.7)"><div style="width:69%;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--orange),var(--pink))"></div></div></div>
- <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px">
-  <div class="puff p-peach" style="padding:16px;height:118px;display:flex;flex-direction:column;justify-content:space-between"><b>Breakfast</b><div><div style="font-size:24px;font-weight:800">380</div><div style="font-size:12px;opacity:.9">Oats, banana</div></div></div>
-  <div class="puff p-pink" style="padding:16px;height:118px;display:flex;flex-direction:column;justify-content:space-between"><b>Lunch</b><div><div style="font-size:24px;font-weight:800">620</div><div style="font-size:12px;opacity:.9">Chicken, rice</div></div></div>
-  <div class="puff p-orange" style="padding:16px;height:118px;display:flex;flex-direction:column;justify-content:space-between"><b>Snack</b><div><div style="font-size:24px;font-weight:800">240</div><div style="font-size:12px;opacity:.9">Yogurt</div></div></div>
-  <div class="glass" style="padding:16px;height:118px;display:flex;flex-direction:column;justify-content:space-between"><b>Dinner</b><div class="mute">Planned by Alex<br><span style="color:var(--ink);font-weight:700">Salmon bowl · 550</span></div></div>
- </div>
- <div class="tabbar glass"></div>
-</div>
-
-<!-- 3 FOOD: shopping -->
-<div class="screen" id="shopping">
- <div class="seg glass"><div>Meals</div><div class="on">Shopping</div></div>
- <div class="glass" style="margin-top:18px;padding:4px 0">
-  <div class="item"><span class="row"><span class="dot"></span>Chicken breast</span><span class="mute">500 g</span></div>
-  <div class="item"><span class="row"><span class="dot"></span>Salmon</span><span class="mute">2</span></div>
-  <div class="item"><span class="row"><span class="dot"></span>Rice</span><span class="mute">1 kg</span></div>
-  <div class="item"><span class="row"><span class="dot"></span>Greek yogurt</span><span class="mute">4</span></div>
-  <div class="item" style="opacity:.45"><span class="row"><span class="dot done"></span><s>Oats</s></span><span class="mute">1</span></div>
-  <div class="item" style="opacity:.45"><span class="row"><span class="dot done"></span><s>Bananas</s></span><span class="mute">6</span></div>
- </div>
- <div class="glass" style="margin-top:14px;padding:14px 16px;border-radius:20px" ><span class="mute" style="font-size:15px">Add item…</span></div>
- <div class="tabbar glass"></div>
-</div>
-
-<!-- 4 ADD FOOD -->
-<div class="screen" id="addfood">
- <div class="glass" style="padding:14px 16px;border-radius:20px;display:flex;justify-content:space-between"><span style="font-size:15px">chick</span><span class="mute">Cancel</span></div>
- <div class="glass" style="margin-top:14px;padding:4px 0">
-  <div class="item"><span>Chicken breast</span><span class="mute">165 kcal / 100 g</span></div>
-  <div class="item"><span>Chickpeas</span><span class="mute">164 kcal / 100 g</span></div>
- </div>
- <div class="glass" style="margin-top:14px;padding:20px">
-  <b style="font-size:18px">Chicken breast</b>
-  <div class="row" style="margin-top:16px;justify-content:space-between">
-   <div class="glass" style="border-radius:16px;padding:10px 16px;font-size:22px;font-weight:700">150 g</div><div class="big" style="font-size:36px">248</div></div>
-  <div class="row" style="margin-top:14px;gap:8px"><span class="chip" style="background:#fff">Lunch</span><span class="chip">Dinner</span><span class="chip">Snack</span></div>
-  <div class="puff p-orange" style="margin-top:18px;padding:15px;text-align:center;font-weight:700;border-radius:18px">Log it</div>
- </div>
- <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px">
-  <div class="glass" style="padding:18px;text-align:center;font-weight:600">Scan barcode</div>
-  <div class="glass" style="padding:18px;text-align:center;font-weight:600">Read label</div>
- </div>
-</div>
-
-<!-- 5 WEIGHT -->
-<div class="screen" id="weight">
- <div class="glass" style="padding:24px">
-  <div class="mute">Today</div>
-  <div class="row" style="align-items:baseline;gap:6px;margin-top:6px"><div class="big" style="font-size:64px">117.4</div><b>kg</b></div>
-  <div class="chip" style="display:inline-block;margin-top:12px">−2.6 kg since start</div>
-  <svg viewBox="0 0 300 120" style="width:100%;margin-top:18px">
-   <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#ff8a3d"/><stop offset="1" stop-color="#ff8fb1"/></linearGradient>
-   <linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb08a" stop-opacity=".5"/><stop offset="1" stop-color="#ffb08a" stop-opacity="0"/></linearGradient></defs>
-   <path d="M0 20 L40 28 L80 26 L120 44 L160 52 L200 60 L240 70 L280 82 L280 120 L0 120Z" fill="url(#f)"/>
-   <path d="M0 20 L40 28 L80 26 L120 44 L160 52 L200 60 L240 70 L280 82" stroke="url(#g)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-   <circle cx="280" cy="82" r="6" fill="#fff" stroke="#ff8fb1" stroke-width="3"/></svg>
- </div>
- <div class="glass" style="margin-top:14px;padding:4px 0">
-  <div class="item"><span>Sat 28</span><b>117.4</b></div>
-  <div class="item"><span>Wed 25</span><b>118.0</b></div>
-  <div class="item"><span>Sun 22</span><b>118.6</b></div>
- </div>
- <div class="puff p-pink" style="margin-top:14px;padding:16px;text-align:center;font-weight:700;border-radius:20px">Log weight</div>
- <div class="tabbar glass"></div>
-</div>
-
-<!-- 6 MOVE -->
-<div class="screen" id="move">
- <div class="glass" style="padding:20px">
-  <div class="row" style="justify-content:space-between"><b>This week</b><span class="mute">4 of 7 days</span></div>
-  <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:16px;text-align:center;font-size:12px;color:var(--mute)">
-   <div>M<div class="puff p-orange" style="height:38px;border-radius:12px;margin-top:6px"></div></div>
-   <div>T<div class="glass" style="height:38px;border-radius:12px;margin-top:6px"></div></div>
-   <div>W<div class="puff p-pink" style="height:38px;border-radius:12px;margin-top:6px"></div></div>
-   <div>T<div class="puff p-peach" style="height:38px;border-radius:12px;margin-top:6px"></div></div>
-   <div>F<div class="glass" style="height:38px;border-radius:12px;margin-top:6px"></div></div>
-   <div>S<div class="puff p-orange" style="height:38px;border-radius:12px;margin-top:6px"></div></div>
-   <div>S<div class="glass" style="height:38px;border-radius:12px;margin-top:6px"></div></div>
+ <div class="glass" style="padding:16px;display:flex;gap:16px;align-items:center">
+  <div class="gb" style="width:132px"><div class="pixel avatar" data-mood="happy"></div></div>
+  <div style="flex:1">
+   <div class="px" style="font-size:12px;color:var(--mute)">LVL 4</div>
+   <div style="font-size:22px;font-weight:800;margin:2px 0 10px">Feeling good</div>
+   <div class="row" style="gap:4px">
+    <span style="flex:1;height:12px;background:var(--gb2);border:2px solid var(--gb3)"></span><span style="flex:1;height:12px;background:var(--gb2);border:2px solid var(--gb3)"></span><span style="flex:1;height:12px;background:var(--gb2);border:2px solid var(--gb3)"></span><span style="flex:1;height:12px;background:var(--gb0);border:2px solid var(--gb3)"></span><span style="flex:1;height:12px;background:var(--gb0);border:2px solid var(--gb3)"></span>
+   </div>
+   <div class="px" style="font-size:10px;margin-top:8px;color:var(--mute)">3 DAY STREAK</div>
   </div>
  </div>
- <div class="glass" style="margin-top:14px;padding:4px 0">
-  <div class="item"><span>Walk</span><b>40 min</b></div>
-  <div class="item"><span>Weights</span><b>3 sets</b></div>
-  <div class="item"><span>Steps</span><b>8,200</b></div>
-  <div class="item"><span>Swim</span><b>20 laps</b></div>
+ <div class="bento" style="margin-top:12px">
+  <div class="glass" style="padding:16px;grid-row:span 2;display:flex;flex-direction:column;align-items:center;justify-content:center">
+   <svg viewBox="0 0 120 120" width="140"><defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#ff8a3d"/><stop offset="1" stop-color="#ff8fb1"/></linearGradient></defs>
+    <circle cx="60" cy="60" r="50" stroke="rgba(255,255,255,.8)" stroke-width="14" fill="none"/>
+    <circle cx="60" cy="60" r="50" stroke="url(#rg)" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="98" transform="rotate(-90 60 60)"/>
+    <text x="60" y="62" text-anchor="middle" font-size="28" font-weight="800" fill="#2b1d17">560</text><text x="60" y="80" text-anchor="middle" font-size="11" fill="#8a7166">kcal left</text></svg>
+  </div>
+  <div class="puff p-pink" style="padding:16px;height:118px;display:flex;flex-direction:column;justify-content:space-between"><svg class="ico"><use href="#i-scale"/></svg><div><div class="big" style="font-size:30px">117.4</div><div style="font-size:12px;opacity:.9">−2.6 kg</div></div></div>
+  <div class="puff p-orange" style="padding:16px;height:118px;display:flex;flex-direction:column;justify-content:space-between"><svg class="ico"><use href="#i-move"/></svg><div><div class="big" style="font-size:30px">4/7</div><div style="font-size:12px;opacity:.9">days moved</div></div></div>
  </div>
- <div class="glass" style="margin-top:14px;padding:16px;border-radius:20px">
-  <div class="row" style="gap:8px"><span class="chip" style="background:#fff">Walk</span><span class="chip">Weights</span><span class="chip">+ New</span></div>
-  <div class="row" style="margin-top:12px;justify-content:space-between"><span style="font-size:20px;font-weight:700">30 <span class="mute">min</span></span><div class="puff p-orange" style="padding:10px 22px;border-radius:16px;font-weight:700">Count it</div></div>
+ <div class="glass" style="margin-top:12px;padding:16px 18px;border-radius:24px">
+  <div class="mute">You said</div><div style="font-size:16px;font-weight:600;margin:4px 0 10px">"Log a 40 min walk today"</div>
+  <div class="row"><span class="chip" style="background:#fff">Walk · 40 min</span><span class="mute">Counted</span></div>
  </div>
  <div class="tabbar glass"></div>
 </div>
 
-<!-- 7 LOGIN -->
-<div class="screen" id="login" style="padding-top:150px">
- <div style="display:flex;justify-content:center"><div style="background:#f6e3cf;border-radius:16px;padding:14px"><div class="pixel avatar" data-mood="happy" style="width:96px;grid-template-columns:repeat(16,1fr)"></div></div></div>
- <div style="text-align:center;font-size:32px;font-weight:800;margin:22px 0 28px">Peach</div>
- <div class="glass" style="padding:16px;border-radius:20px" ><span class="mute" style="font-size:15px">Email</span></div>
+<!-- VOICE LISTENING -->
+<div class="screen" id="listening">
+ <div style="text-align:center;margin-top:120px" class="mute">Listening…</div>
+ <div style="text-align:center;font-size:26px;font-weight:700;margin:16px 10px;line-height:1.25">"I had a chicken salad for lunch"</div>
+ <div style="display:flex;justify-content:center;margin-top:50px;position:relative;height:220px">
+  <div class="orb" style="position:absolute;width:220px;height:220px;background:radial-gradient(circle,#ffb08a,#ff8fb1 60%,transparent 70%);filter:blur(20px);opacity:.8"></div>
+  <div class="orb p-orange" style="position:absolute;top:40px;width:140px;height:140px;display:flex;align-items:center;justify-content:center;color:#fff"><svg class="ico" style="width:44px;height:44px"><use href="#i-mic"/></svg></div>
+ </div>
+ <div class="glass" style="margin-top:40px;padding:16px;border-radius:24px">
+  <div class="row" style="justify-content:space-between"><b>Chicken salad · Lunch</b><b>420 kcal</b></div>
+  <div class="row" style="margin-top:14px;gap:8px"><div class="puff p-orange" style="flex:1;padding:13px;text-align:center;font-weight:700;border-radius:16px">Log it</div><div class="glass" style="flex:1;padding:13px;text-align:center;font-weight:600;border-radius:16px">Edit</div></div>
+ </div>
+</div>
+
+<!-- FOOD -->
+<div class="screen" id="food">
+ <div class="seg glass"><div class="on">Meals</div><div>Shopping</div></div>
+ <div class="row" style="margin-top:14px;justify-content:space-between">
+  <div class="mute" style="text-align:center">Wed<br><b style="color:var(--ink)">25</b></div><div class="mute" style="text-align:center">Thu<br><b style="color:var(--ink)">26</b></div><div class="mute" style="text-align:center">Fri<br><b style="color:var(--ink)">27</b></div>
+  <div class="puff p-orange" style="text-align:center;padding:8px 14px;border-radius:18px;font-size:13px">Sat<br><b>28</b></div>
+  <div class="mute" style="text-align:center">Sun<br><b style="color:var(--ink)">29</b></div><div class="mute" style="text-align:center">Mon<br><b style="color:var(--ink)">30</b></div>
+ </div>
+ <div style="position:relative;height:330px;margin-top:10px">
+  <div class="orb p-peach" style="position:absolute;left:0;top:10px;width:170px;height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff"><div style="font-size:13px;opacity:.9">Breakfast</div><div class="big" style="font-size:38px">380</div><div style="font-size:12px">Oats, banana</div></div>
+  <div class="orb p-pink" style="position:absolute;right:0;top:0;width:190px;height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff"><div style="font-size:13px;opacity:.9">Lunch</div><div class="big" style="font-size:44px">620</div><div style="font-size:12px">Chicken, rice</div></div>
+  <div class="orb p-orange" style="position:absolute;left:40px;top:185px;width:130px;height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff"><div style="font-size:12px;opacity:.9">Snack</div><div class="big" style="font-size:30px">240</div></div>
+  <div class="orb" style="position:absolute;right:20px;top:200px;width:140px;height:140px;border:2px dashed #ffb08a;background:rgba(255,255,255,.4);display:flex;flex-direction:column;align-items:center;justify-content:center"><div class="mute">Dinner</div><b style="font-size:22px">550</b><div class="mute" style="font-size:11px">Alex is cooking</div></div>
+ </div>
+ <div class="glass" style="margin-top:14px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center">
+  <div><div class="big" style="font-size:34px">1,240</div><div class="mute">of 1,800 kcal</div></div>
+  <div style="width:120px;height:12px;border-radius:6px;background:rgba(255,255,255,.8)"><div style="width:69%;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--orange),var(--pink))"></div></div>
+ </div>
+ <div class="tabbar glass"></div>
+</div>
+
+<!-- ADD FOOD -->
+<div class="screen" id="addfood">
+ <div class="glass" style="padding:14px 16px;border-radius:20px"><span style="font-size:15px">chicken</span></div>
+ <div class="row" style="margin-top:10px;gap:8px"><span class="chip" style="background:#fff">Chicken breast</span><span class="chip">Chickpeas</span><span class="chip">Chicken thigh</span></div>
+ <div style="display:flex;justify-content:center;margin-top:26px">
+  <div class="orb p-pink" style="width:230px;height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff">
+   <div style="font-size:14px;opacity:.9">Chicken breast</div><div class="big" style="font-size:64px">248</div><div style="font-size:13px">kcal</div></div>
+ </div>
+ <div class="row" style="justify-content:center;gap:18px;margin-top:22px">
+  <div class="glass" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px">−</div>
+  <div class="big" style="font-size:40px">150<span style="font-size:18px;letter-spacing:0;color:var(--mute)"> g</span></div>
+  <div class="glass" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px">+</div>
+ </div>
+ <div class="seg glass" style="margin-top:22px"><div>Breakfast</div><div class="on">Lunch</div><div>Dinner</div><div>Snack</div></div>
+ <div class="row" style="margin-top:14px;gap:10px">
+  <div class="glass" style="padding:15px;border-radius:18px;font-weight:600;font-size:14px">Scan</div>
+  <div class="glass" style="padding:15px;border-radius:18px;font-weight:600;font-size:14px">Label</div>
+  <div class="puff p-orange" style="flex:1;padding:15px;text-align:center;font-weight:700;border-radius:18px">Log it</div>
+ </div>
+</div>
+
+<!-- SHOPPING -->
+<div class="screen" id="shopping">
+ <div class="seg glass"><div>Meals</div><div class="on">Shopping</div></div>
+ <div class="row" style="justify-content:space-between;margin:18px 4px 12px"><b style="font-size:20px">6 to get</b><span class="mute">From this week's meals</span></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+  <div class="puff p-peach" style="aspect-ratio:1;padding:12px;display:flex;flex-direction:column;justify-content:flex-end"><b style="font-size:14px">Chicken</b><span style="font-size:12px">500 g</span></div>
+  <div class="puff p-pink" style="aspect-ratio:1;padding:12px;display:flex;flex-direction:column;justify-content:flex-end"><b style="font-size:14px">Salmon</b><span style="font-size:12px">2</span></div>
+  <div class="puff p-orange" style="aspect-ratio:1;padding:12px;display:flex;flex-direction:column;justify-content:flex-end"><b style="font-size:14px">Rice</b><span style="font-size:12px">1 kg</span></div>
+  <div class="puff p-pink" style="aspect-ratio:1;padding:12px;display:flex;flex-direction:column;justify-content:flex-end"><b style="font-size:14px">Yogurt</b><span style="font-size:12px">4</span></div>
+  <div class="puff p-peach" style="aspect-ratio:1;padding:12px;display:flex;flex-direction:column;justify-content:flex-end"><b style="font-size:14px">Spinach</b><span style="font-size:12px">1 bag</span></div>
+  <div class="puff p-orange" style="aspect-ratio:1;padding:12px;display:flex;flex-direction:column;justify-content:flex-end"><b style="font-size:14px">Eggs</b><span style="font-size:12px">12</span></div>
+ </div>
+ <div class="mute" style="margin:20px 4px 10px">In the cart</div>
+ <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;opacity:.5">
+  <div class="glass" style="aspect-ratio:1;padding:12px;border-radius:26px;display:flex;flex-direction:column;justify-content:flex-end"><b style="font-size:14px"><s>Oats</s></b></div>
+  <div class="glass" style="aspect-ratio:1;padding:12px;border-radius:26px;display:flex;flex-direction:column;justify-content:flex-end"><b style="font-size:14px"><s>Bananas</s></b></div>
+  <div class="glass" style="aspect-ratio:1;border-radius:26px;display:flex;align-items:center;justify-content:center;font-size:30px;color:var(--mute)">+</div>
+ </div>
+ <div class="tabbar glass"></div>
+</div>
+
+<!-- WEIGHT -->
+<div class="screen" id="weight">
+ <div class="puff" style="height:420px;border-radius:34px;padding:26px;background:radial-gradient(80% 60% at 20% 15%,#ffe0cc,transparent),radial-gradient(70% 70% at 90% 90%,#ff7ea6,transparent),linear-gradient(160deg,#ffb08a,#ff8fb1);color:#fff;position:relative;overflow:hidden">
+  <div style="font-size:14px;opacity:.9">Today</div>
+  <div class="row" style="align-items:baseline;gap:6px"><div class="big" style="font-size:88px">117.4</div><b style="font-size:20px">kg</b></div>
+  <div class="chip" style="display:inline-block;background:rgba(255,255,255,.35);color:#fff;margin-top:8px">−2.6 kg since start</div>
+  <svg viewBox="0 0 300 140" style="position:absolute;left:0;right:0;bottom:0;width:100%">
+   <path d="M0 30 C40 34,60 40,90 52 S150 66,180 78 S240 92,300 104 L300 140 L0 140Z" fill="rgba(255,255,255,.25)"/>
+   <path d="M0 30 C40 34,60 40,90 52 S150 66,180 78 S240 92,300 104" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
+   <circle cx="296" cy="103" r="7" fill="#fff"/></svg>
+ </div>
+ <div class="row" style="margin-top:14px;gap:8px;justify-content:center"><span class="chip" style="background:#fff">Month</span><span class="chip">3 months</span><span class="chip">All</span></div>
+ <div class="glass" style="margin-top:14px;padding:12px;border-radius:24px;display:flex;justify-content:space-between;align-items:center">
+  <div class="glass" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px">−</div>
+  <div class="big" style="font-size:30px">117.4</div>
+  <div class="glass" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px">+</div>
+  <div class="puff p-pink" style="padding:14px 18px;border-radius:18px;font-weight:700">Save</div>
+ </div>
+ <div class="tabbar glass"></div>
+</div>
+
+<!-- MOVE -->
+<div class="screen" id="move">
+ <div class="row" style="justify-content:space-between;margin:0 4px"><b style="font-size:22px">November</b><span class="chip">14 days moved</span></div>
+ <div id="cal" style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:14px"></div>
+ <div class="bento" style="margin-top:16px">
+  <div class="puff p-orange" style="padding:16px;height:112px;display:flex;flex-direction:column;justify-content:space-between"><b>Walk</b><div class="big" style="font-size:28px">40<span style="font-size:14px;letter-spacing:0"> min</span></div></div>
+  <div class="puff p-pink" style="padding:16px;height:112px;display:flex;flex-direction:column;justify-content:space-between"><b>Weights</b><div class="big" style="font-size:28px">3<span style="font-size:14px;letter-spacing:0"> sets</span></div></div>
+ </div>
+ <div class="glass" style="margin-top:12px;padding:14px 16px;border-radius:22px;display:flex;justify-content:space-between;align-items:center"><span class="mute" style="font-size:15px">Anything counts…</span><div class="puff p-orange" style="padding:10px 18px;border-radius:14px;font-weight:700">Count it</div></div>
+ <div class="tabbar glass"></div>
+</div>
+
+<!-- AVATAR -->
+<div class="screen" id="avatar">
+ <div style="display:flex;justify-content:center"><div class="gb" style="width:220px"><div class="pixel avatar" data-mood="star"></div></div></div>
+ <div class="px" style="text-align:center;margin-top:16px;font-size:14px">LVL 4 · NEW LOW!</div>
+ <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px">
+  <div class="gb" style="padding:5px"><div class="pixel avatar" data-mood="happy"></div></div>
+  <div class="gb" style="padding:5px"><div class="pixel avatar" data-mood="sweat"></div></div>
+  <div class="gb" style="padding:5px"><div class="pixel avatar" data-mood="sleepy"></div></div>
+  <div class="gb" style="padding:5px"><div class="pixel avatar" data-mood="star"></div></div>
+ </div>
+ <div class="glass" style="margin-top:22px;padding:18px">
+  <div class="px" style="font-size:12px;margin-bottom:12px">UNLOCKS</div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center" class="px">
+   <div><div class="gb" style="aspect-ratio:1;padding:0;display:flex;align-items:center;justify-content:center;font-size:18px">♥</div><div style="font-size:9px;margin-top:6px">BOW</div></div>
+   <div><div class="gb" style="aspect-ratio:1;padding:0;display:flex;align-items:center;justify-content:center;font-size:14px">■-■</div><div style="font-size:9px;margin-top:6px">SHADES</div></div>
+   <div style="opacity:.4"><div class="gb" style="aspect-ratio:1;padding:0;display:flex;align-items:center;justify-content:center;font-size:18px">?</div><div style="font-size:9px;margin-top:6px">LVL 8</div></div>
+   <div style="opacity:.4"><div class="gb" style="aspect-ratio:1;padding:0;display:flex;align-items:center;justify-content:center;font-size:18px">?</div><div style="font-size:9px;margin-top:6px">LVL 12</div></div>
+  </div>
+ </div>
+</div>
+
+<!-- LOGIN -->
+<div class="screen" id="login" style="padding-top:130px">
+ <div style="display:flex;justify-content:center"><div class="gb" style="width:130px"><div class="pixel avatar" data-mood="happy"></div></div></div>
+ <div style="text-align:center;font-size:34px;font-weight:800;margin:26px 0 30px;letter-spacing:-1px">Peach</div>
+ <div class="glass" style="padding:16px;border-radius:20px"><span class="mute" style="font-size:15px">Email</span></div>
  <div class="glass" style="padding:16px;border-radius:20px;margin-top:10px"><span class="mute" style="font-size:15px">Password</span></div>
  <div class="puff p-orange" style="margin-top:16px;padding:16px;text-align:center;font-weight:700;border-radius:20px">Log in</div>
  <div class="glass" style="margin-top:10px;padding:16px;text-align:center;font-weight:600;border-radius:20px">Continue with Google</div>
 </div>
 
-<!-- 8 AVATAR MOODS -->
-<div class="screen" id="avatar">
- <div class="glass" style="padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:16px;text-align:center">
-  <div><div style="background:#f6e3cf;border-radius:14px;padding:12px"><div class="pixel avatar" data-mood="happy" style="grid-template-columns:repeat(16,1fr)"></div></div><div class="px" style="font-size:11px;margin-top:8px">ON TRACK</div></div>
-  <div><div style="background:#f6e3cf;border-radius:14px;padding:12px"><div class="pixel avatar" data-mood="star" style="grid-template-columns:repeat(16,1fr)"></div></div><div class="px" style="font-size:11px;margin-top:8px">NEW LOW</div></div>
-  <div><div style="background:#f6e3cf;border-radius:14px;padding:12px"><div class="pixel avatar" data-mood="sleepy" style="grid-template-columns:repeat(16,1fr)"></div></div><div class="px" style="font-size:11px;margin-top:8px">MISSES YOU</div></div>
-  <div><div style="background:#f6e3cf;border-radius:14px;padding:12px"><div class="pixel avatar" data-mood="sweat" style="grid-template-columns:repeat(16,1fr)"></div></div><div class="px" style="font-size:11px;margin-top:8px">MOVED TODAY</div></div>
- </div>
- <div class="glass" style="margin-top:14px;padding:18px">
-  <b>Unlocks</b>
-  <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap"><span class="chip" style="background:#fff">Bow · LVL 2</span><span class="chip" style="background:#fff">Sunglasses · LVL 4</span><span class="chip" style="opacity:.5">Crown · LVL 8</span><span class="chip" style="opacity:.5">Cat · LVL 12</span></div>
- </div>
-</div>
-
 <script>
-const tabs=["Home","Food","Weight","Move"];
-const active={home:0,food:1,shopping:1,weight:2,move:3};
+const icons=["home","food","mic","scale","move"],active={home:0,food:1,shopping:1,weight:3,move:4};
 document.querySelectorAll(".tabbar").forEach(t=>{const id=t.closest(".screen").id;
- t.innerHTML=tabs.map((n,i)=>`<div class="tab ${i===active[id]?"on":""}"><i></i>${n}</div>`).join("")});
-// 16x16 pixel face. 1=ink 2=skin 3=blush 4=hair 0=empty
+ t.innerHTML=icons.map((n,i)=>`<div class="tab ${n==="mic"?"mic":""} ${i===active[id]&&n!=="mic"?"on":""}"><svg class="ico"><use href="#i-${n}"/></svg></div>`).join("")});
+// Move calendar
+const moved=[1,2,4,6,8,9,11,13,15,16,18,21,23,25,28];const cal=document.getElementById("cal");
+for(let d=1;d<=30;d++){const m=moved.includes(d),cls=["p-orange","p-pink","p-peach"][d%3];
+ cal.innerHTML+=`<div class="${m?"orb "+cls:"glass"}" style="aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:${m?"#fff":"#8a7166"};${d===28?"outline:3px solid #2b1d17;outline-offset:2px":""}">${d}</div>`}
+// 20x20 Game Boy head. 3=outline 2=hair 0=face 1=shade 5=bg
 const base=[
-"0000044444400000","0004444444444000","0044444444444400","0444222222224440",
-"0442222222222440","0422222222222240","0422222222222240","0422222222222240",
-"0422222222222240","0423322222233240","0422222222222240","0042222222222400",
-"0004222222224000","0000422222240000","0000111111110000","0001111111111000"];
-const faces={happy:{eyes:[[6,5],[6,10],[7,5],[7,10]],mouth:[[11,6],[11,9],[12,7],[12,8]]},
- star:{eyes:[[6,4],[6,6],[7,5],[5,5],[6,9],[6,11],[7,10],[5,10]],mouth:[[11,6],[11,7],[11,8],[11,9],[12,7],[12,8]]},
- sleepy:{eyes:[[7,4],[7,5],[7,6],[7,9],[7,10],[7,11]],mouth:[[11,7],[11,8]]},
- sweat:{eyes:[[6,5],[6,10],[7,5],[7,10]],mouth:[[11,6],[11,7],[11,8],[11,9]],drop:[[4,13],[5,13]]}};
-const col={0:"transparent",1:"#3b2a22",2:"#ffd9bf",3:"#ff9fb3",4:"#5a3526",5:"#7fc4ff"};
+"55555333333333555555","55533222222222335555","55322222222222223555","53222222222222222355",
+"53222222222222222235","32222222222222222223","32220000000000002223","32200000000000000223",
+"32000000000000000023","32000000000000000023","32000000000000000023","32000000000000000023",
+"53000000000000000035","53000000000000000035","55300000000000000355","55530000000000003555",
+"55553300000000335555","55555533333333555555","55553311111111335555","55531111111111113555"];
+const faces={
+ happy:{3:[[9,6],[10,6],[9,13],[10,13],[14,7],[15,8],[15,9],[15,10],[15,11],[14,12]],1:[[12,4],[12,5],[12,14],[12,15]]},
+ star:{3:[[8,6],[9,5],[9,6],[9,7],[10,6],[8,13],[9,12],[9,13],[9,14],[10,13],[13,7],[13,12],[14,7],[14,8],[14,9],[14,10],[14,11],[14,12],[15,9],[15,10]],1:[[12,4],[12,5],[12,14],[12,15]]},
+ sleepy:{3:[[10,5],[10,6],[10,7],[10,12],[10,13],[10,14],[14,9],[14,10]],2:[[3,16],[2,17]]},
+ sweat:{3:[[9,6],[10,6],[9,13],[10,13],[14,7],[14,8],[14,9],[14,10],[14,11],[14,12]],1:[[7,16],[8,16],[8,15]]}};
+const col={0:"var(--gb0)",1:"var(--gb1)",2:"var(--gb2)",3:"var(--gb3)",5:"transparent"};
 document.querySelectorAll(".avatar").forEach(a=>{const g=base.map(r=>r.split(""));const f=faces[a.dataset.mood];
- [...f.eyes,...f.mouth].forEach(([r,c])=>g[r][c]="1");(f.drop||[]).forEach(([r,c])=>g[r][c]="5");
+ for(const k in f)f[k].forEach(([r,c])=>g[r][c]=k);
  a.innerHTML=g.flat().map(v=>`<span style="background:${col[v]}"></span>`).join("")});
 </script>
 </body></html>
