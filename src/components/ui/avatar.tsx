@@ -1,4 +1,4 @@
-import { type AvatarConfig, avatarKey, pick, shade } from "@/features/avatar/figure";
+import { type AvatarConfig, avatarKey, pick, shade, smoothPath, wavyBlob } from "@/features/avatar/figure";
 
 type Props = {
   config: AvatarConfig;
@@ -6,11 +6,33 @@ type Props = {
   label?: string;
 };
 
+type Point = [number, number];
+
+/** Mirrors a shape drawn for the left side onto the right side (the figure is symmetric around x = 100). */
+const mirror = (points: Point[]): Point[] => points.map(([x, y]) => [200 - x, y]);
+
+// Every body part is a list of points turned into ONE smooth curve (smoothPath),
+// so nothing has hard corners: arms taper into round hands, shoes are pebbles.
+const TORSO: Point[] = [[70, 138], [100, 132], [130, 138], [142, 160], [144, 190], [132, 206], [100, 210], [68, 206], [56, 190], [58, 160]];
+const SLEEVE: Point[] = [[74, 136], [60, 144], [50, 162], [55, 174], [70, 171], [80, 152]];
+const ARM: Point[] = [[55, 166], [50, 182], [50, 198], [53, 208], [60, 213], [67, 208], [68, 196], [66, 180], [67, 168]];
+const SHOE: Point[] = [[70, 251], [84, 244], [98, 248], [100, 258], [86, 263], [70, 261], [65, 256]];
+const SHORTS: Point[] = [[68, 194], [132, 194], [137, 222], [124, 229], [104, 226], [100, 216], [96, 226], [76, 229], [63, 222]];
+const PANTS: Point[] = [[70, 194], [130, 194], [128, 250], [106, 252], [100, 222], [94, 252], [72, 250]];
+const SKIRT: Point[] = [[72, 194], [128, 194], [142, 232], [100, 240], [58, 232]];
+const CAP: Point[] = [[44, 94], [46, 60], [70, 36], [100, 30], [130, 36], [154, 60], [156, 94], [146, 76], [126, 65], [106, 62], [88, 66], [66, 70], [52, 80]];
+const LONG_BACK: Point[] = [[42, 74], [60, 40], [100, 30], [140, 40], [158, 74], [162, 150], [150, 176], [120, 178], [100, 164], [80, 178], [50, 176], [38, 150]];
+const BOB_BACK: Point[] = [[42, 74], [60, 40], [100, 30], [140, 40], [158, 74], [160, 136], [140, 146], [60, 146], [40, 136]];
+const BOB_FRONT: Point[] = [[44, 96], [46, 56], [72, 34], [100, 30], [128, 34], [154, 56], [156, 96], [150, 98], [146, 78], [128, 70], [72, 70], [54, 78], [50, 98]];
+
+// Where the little curl highlights go on curly hair (fixed, so the avatar never "jumps")
+const CURLS: Point[] = [[62, 50], [82, 36], [104, 32], [126, 38], [142, 52], [50, 78], [150, 78], [44, 108], [156, 108], [48, 136], [152, 136], [72, 28], [116, 26]];
+
 /**
- * The avatar as a soft "clay toy" figure, drawn with SVG shapes.
- * The 3D feel comes from radial gradients: a light spot at the top-left and a
- * darker edge, like light falling on a matte toy. It renders on the server, so
- * no JavaScript is sent for it.
+ * The avatar as a soft "clay toy" figure, drawn with SVG.
+ * The 3D feel comes from radial gradients (light top-left, darker edges), a
+ * soft shadow under the head, and a tiny blur on the whole figure so edges
+ * look moulded instead of cut. It renders on the server: no JavaScript.
  */
 export function Avatar({ config, className = "", label = "Your avatar" }: Props) {
   const k = `av${avatarKey(config)}`;
@@ -18,11 +40,17 @@ export function Avatar({ config, className = "", label = "Your avatar" }: Props)
   const hair = pick(config, "hairColor");
   const top = pick(config, "top");
   const bottom = pick(config, "bottom");
-  const shoes = pick(config, "shoes");
   const style = pick(config, "hairStyle");
+  const bottomStyle = pick(config, "bottomStyle");
   const isF = pick(config, "body") === "f";
   const ink = "#2a1d17";
   const g = (name: string) => `url(#${k}-${name})`;
+  const both = (points: Point[], fill: string) => (
+    <>
+      <path d={smoothPath(points)} fill={fill} />
+      <path d={smoothPath(mirror(points))} fill={fill} />
+    </>
+  );
 
   return (
     <svg viewBox="0 0 200 280" className={className} role="img" aria-label={label}>
@@ -31,126 +59,106 @@ export function Avatar({ config, className = "", label = "Your avatar" }: Props)
         <Clay id={`${k}-hair`} color={hair} />
         <Clay id={`${k}-top`} color={top} />
         <Clay id={`${k}-bottom`} color={bottom} />
-        <Clay id={`${k}-shoes`} color={shoes} />
+        <Clay id={`${k}-shoes`} color={pick(config, "shoes")} />
         <Clay id={`${k}-bag`} color="#c8743a" />
+        <filter id={`${k}-soft`} x="-10%" y="-10%" width="120%" height="120%">
+          <feGaussianBlur stdDeviation="0.45" />
+        </filter>
+        <filter id={`${k}-shadow`} x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="4" />
+        </filter>
       </defs>
 
-      {/* Ground shadow */}
-      <ellipse cx="100" cy="266" rx="48" ry="7" fill="rgba(30,50,25,0.13)" />
+      <ellipse cx="100" cy="266" rx="46" ry="6" fill="rgba(30,50,25,0.16)" filter={`url(#${k}-shadow)`} />
 
-      {/* Hair that falls BEHIND the head */}
-      {style === "long" && <rect x="44" y="62" width="112" height="112" rx="40" fill={g("hair")} />}
-      {style === "bob" && <rect x="44" y="60" width="112" height="78" rx="34" fill={g("hair")} />}
-      {style === "curly" &&
-        [
-          [50, 120],
-          [150, 120],
-          [46, 100],
-          [154, 100],
-          [56, 138],
-          [144, 138],
-        ].map(([cx, cy]) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="15" fill={g("hair")} />)}
+      <g filter={`url(#${k}-soft)`}>
+        {/* Hair behind the head */}
+        {style === "curly" && <path d={wavyBlob(100, 98, 68, 68, 18, 0.16)} fill={g("hair")} />}
+        {style === "long" && <path d={smoothPath(LONG_BACK)} fill={g("hair")} />}
+        {style === "bob" && <path d={smoothPath(BOB_BACK)} fill={g("hair")} />}
 
-      {/* Legs and shoes */}
-      <rect x="79" y="200" width="17" height="52" rx="8" fill={g("skin")} />
-      <rect x="104" y="200" width="17" height="52" rx="8" fill={g("skin")} />
-      <rect x="70" y="243" width="30" height="19" rx="9.5" fill={g("shoes")} />
-      <rect x="100" y="243" width="30" height="19" rx="9.5" fill={g("shoes")} />
-      <rect x="72" y="256" width="26" height="4" rx="2" fill={shade(shoes, -0.12)} />
-      <rect x="102" y="256" width="26" height="4" rx="2" fill={shade(shoes, -0.12)} />
+        {/* Legs, shoes, bottoms */}
+        <rect x="80" y="212" width="16" height="42" rx="8" fill={g("skin")} />
+        <rect x="104" y="212" width="16" height="42" rx="8" fill={g("skin")} />
+        {both(SHOE, g("shoes"))}
+        {bottomStyle === "shorts" && <path d={smoothPath(SHORTS)} fill={g("bottom")} />}
+        {bottomStyle === "pants" && <path d={smoothPath(PANTS)} fill={g("bottom")} />}
+        {bottomStyle === "skirt" && <path d={smoothPath(SKIRT)} fill={g("bottom")} />}
 
-      {/* Bottoms */}
-      {pick(config, "bottomStyle") === "shorts" && (
-        <>
-          <rect x="72" y="188" width="56" height="38" rx="12" fill={g("bottom")} />
-          <rect x="99" y="208" width="2" height="18" fill={shade(bottom, -0.25)} />
-        </>
-      )}
-      {pick(config, "bottomStyle") === "pants" && (
-        <>
-          <rect x="74" y="188" width="52" height="60" rx="12" fill={g("bottom")} />
-          <rect x="99" y="210" width="2" height="38" fill={shade(bottom, -0.25)} />
-        </>
-      )}
-      {pick(config, "bottomStyle") === "skirt" && <path d="M76 188 H124 L138 228 Q100 238 62 228 Z" fill={g("bottom")} />}
+        {/* Arms, torso, sleeves */}
+        {both(ARM, g("skin"))}
+        <path d={smoothPath(TORSO)} fill={g("top")} />
+        {both(SLEEVE, g("top"))}
+        {/* Soft shadow the head casts on the shirt */}
+        <ellipse cx="100" cy="140" rx="30" ry="7" fill="rgba(0,0,0,0.22)" filter={`url(#${k}-shadow)`} />
 
-      {/* Arms (behind the torso) */}
-      <rect x="52" y="150" width="17" height="56" rx="8.5" fill={g("skin")} />
-      <rect x="131" y="150" width="17" height="56" rx="8.5" fill={g("skin")} />
+        {pick(config, "accessory") === "bag" && (
+          <>
+            <path d="M80 140 Q108 160 130 186" stroke="#a85a28" strokeWidth="5" strokeLinecap="round" fill="none" />
+            <path d={smoothPath([[118, 182], [134, 176], [150, 182], [150, 202], [134, 208], [118, 202]])} fill={g("bag")} />
+            <path d="M118 188 Q134 196 150 188" stroke={shade("#c8743a", -0.25)} strokeWidth="2" fill="none" />
+          </>
+        )}
 
-      {/* Torso and sleeves */}
-      <rect x={isF ? 68 : 64} y="136" width={isF ? 64 : 72} height="64" rx="20" fill={g("top")} />
-      <rect x="50" y="140" width="24" height="28" rx="11" fill={g("top")} />
-      <rect x="126" y="140" width="24" height="28" rx="11" fill={g("top")} />
-      <rect x="92" y="128" width="16" height="12" rx="5" fill={shade(skin, -0.08)} />
+        {/* Ears and head */}
+        <ellipse cx="45" cy="94" rx="10" ry="12" fill={g("skin")} />
+        <ellipse cx="155" cy="94" rx="10" ry="12" fill={g("skin")} />
+        <ellipse cx="100" cy="88" rx="56" ry="52" fill={g("skin")} />
 
-      {/* Cross-body bag */}
-      {pick(config, "accessory") === "bag" && (
-        <>
-          <path d="M80 140 L132 186" stroke="#a85a28" strokeWidth="5" strokeLinecap="round" />
-          <rect x="118" y="178" width="30" height="26" rx="8" fill={g("bag")} />
-          <path d="M118 186 Q133 194 148 186" stroke={shade("#c8743a", -0.25)} strokeWidth="2" fill="none" />
-        </>
-      )}
+        {/* Hair on top of the head */}
+        {style === "curly" ? (
+          <path d={wavyBlob(100, 52, 58, 30, 11, 0.24)} fill={g("hair")} />
+        ) : style === "bob" ? (
+          <path d={smoothPath(BOB_FRONT)} fill={g("hair")} />
+        ) : (
+          <path d={smoothPath(CAP)} fill={g("hair")} />
+        )}
+        {style === "bun" && <circle cx="100" cy="26" r="17" fill={g("hair")} />}
+        {style === "curly" &&
+          CURLS.map(([x, y]) => (
+            <path key={`${x}-${y}`} d={`M${x - 5} ${y + 2} q5 -8 10 0`} stroke={shade(hair, 0.22)} strokeWidth="2.2" fill="none" strokeLinecap="round" opacity="0.55" />
+          ))}
 
-      {/* Ears and head */}
-      <circle cx="47" cy="96" r="11" fill={g("skin")} />
-      <circle cx="153" cy="96" r="11" fill={g("skin")} />
-      <circle cx="100" cy="88" r="54" fill={g("skin")} />
+        {/* Face */}
+        <path d="M71 84 Q80 79 89 84" stroke={shade(hair, -0.1)} strokeWidth="3" fill="none" strokeLinecap="round" />
+        <path d="M111 84 Q120 79 129 84" stroke={shade(hair, -0.1)} strokeWidth="3" fill="none" strokeLinecap="round" />
+        {pick(config, "eyes") === "round" &&
+          [80, 120].map((cx) => (
+            <g key={cx}>
+              <ellipse cx={cx} cy="100" rx="6" ry="7" fill={ink} />
+              <circle cx={cx - 2} cy="97" r="2" fill="#fff" />
+            </g>
+          ))}
+        {pick(config, "eyes") === "happy" &&
+          [80, 120].map((cx) => <path key={cx} d={`M${cx - 7} 102 Q${cx} 93 ${cx + 7} 102`} stroke={ink} strokeWidth="3.5" fill="none" strokeLinecap="round" />)}
+        {pick(config, "eyes") === "sleepy" &&
+          [80, 120].map((cx) => <path key={cx} d={`M${cx - 7} 99 Q${cx} 105 ${cx + 7} 99`} stroke={ink} strokeWidth="3.5" fill="none" strokeLinecap="round" />)}
+        {isF && (
+          <>
+            <path d="M73 96 L69 93" stroke={ink} strokeWidth="2.5" strokeLinecap="round" />
+            <path d="M127 96 L131 93" stroke={ink} strokeWidth="2.5" strokeLinecap="round" />
+          </>
+        )}
+        <ellipse cx="67" cy="114" rx="10" ry="6" fill="#ff8f7a" opacity="0.35" filter={`url(#${k}-shadow)`} />
+        <ellipse cx="133" cy="114" rx="10" ry="6" fill="#ff8f7a" opacity="0.35" filter={`url(#${k}-shadow)`} />
+        <ellipse cx="100" cy="110" rx="5.5" ry="4" fill={shade(skin, -0.1)} />
+        <path d="M95 120 Q100 123.5 105 120" stroke={ink} strokeWidth="2.6" fill="none" strokeLinecap="round" />
 
-      {/* Hair on top of the head */}
-      {style === "bob" ? (
-        <path d="M46 98 C44 38 156 38 154 98 L148 98 C146 80 138 70 126 68 L74 68 C62 70 54 80 52 98 Z" fill={g("hair")} />
-      ) : (
-        <path d="M46 92 C44 40 156 40 154 92 C148 74 128 62 112 64 C104 56 92 58 86 66 C70 64 52 74 46 92 Z" fill={g("hair")} />
-      )}
-      {style === "curly" &&
-        [-160, -135, -110, -85, -60, -35, -15].map((deg) => {
-          const rad = (deg * Math.PI) / 180;
-          return <circle key={deg} cx={100 + Math.cos(rad) * 48} cy={86 + Math.sin(rad) * 46} r="15" fill={g("hair")} />;
-        })}
-      {style === "bun" && <circle cx="100" cy="30" r="17" fill={g("hair")} />}
-
-      {/* Face */}
-      <path d="M72 84 Q80 79 88 84" stroke={shade(hair, -0.1)} strokeWidth="3" fill="none" strokeLinecap="round" />
-      <path d="M112 84 Q120 79 128 84" stroke={shade(hair, -0.1)} strokeWidth="3" fill="none" strokeLinecap="round" />
-      {pick(config, "eyes") === "round" &&
-        [80, 120].map((cx) => (
-          <g key={cx}>
-            <ellipse cx={cx} cy="99" rx="5.5" ry="6.5" fill={ink} />
-            <circle cx={cx - 1.8} cy="96.5" r="1.8" fill="#fff" />
+        {pick(config, "glasses") === "round" && (
+          <g stroke="#1d1a1a" strokeWidth="3.5" fill="rgba(255,255,255,0.12)">
+            <circle cx="80" cy="100" r="14" />
+            <circle cx="120" cy="100" r="14" />
+            <path d="M94 99 Q100 95 106 99" fill="none" />
           </g>
-        ))}
-      {pick(config, "eyes") === "happy" &&
-        [80, 120].map((cx) => <path key={cx} d={`M${cx - 7} 101 Q${cx} 92 ${cx + 7} 101`} stroke={ink} strokeWidth="3.5" fill="none" strokeLinecap="round" />)}
-      {pick(config, "eyes") === "sleepy" &&
-        [80, 120].map((cx) => <path key={cx} d={`M${cx - 7} 98 Q${cx} 104 ${cx + 7} 98`} stroke={ink} strokeWidth="3.5" fill="none" strokeLinecap="round" />)}
-      {isF && (
-        <>
-          <path d="M73 95 L69 92" stroke={ink} strokeWidth="2.5" strokeLinecap="round" />
-          <path d="M127 95 L131 92" stroke={ink} strokeWidth="2.5" strokeLinecap="round" />
-        </>
-      )}
-      <ellipse cx="68" cy="112" rx="9" ry="5" fill="#ff8f7a" opacity="0.4" />
-      <ellipse cx="132" cy="112" rx="9" ry="5" fill="#ff8f7a" opacity="0.4" />
-      <ellipse cx="100" cy="108" rx="5" ry="3.8" fill={shade(skin, -0.1)} />
-      <path d="M94 118 Q100 122.5 106 118" stroke={ink} strokeWidth="2.8" fill="none" strokeLinecap="round" />
-
-      {/* Glasses */}
-      {pick(config, "glasses") === "round" && (
-        <g stroke="#1d1a1a" strokeWidth="3.5" fill="rgba(255,255,255,0.12)">
-          <circle cx="80" cy="99" r="14" />
-          <circle cx="120" cy="99" r="14" />
-          <path d="M94 98 Q100 94 106 98" fill="none" />
-        </g>
-      )}
-      {pick(config, "glasses") === "square" && (
-        <g stroke="#1d1a1a" strokeWidth="3.5" fill="rgba(255,255,255,0.12)">
-          <rect x="65" y="88" width="30" height="22" rx="6" />
-          <rect x="105" y="88" width="30" height="22" rx="6" />
-          <path d="M95 97 H105" fill="none" />
-        </g>
-      )}
+        )}
+        {pick(config, "glasses") === "square" && (
+          <g stroke="#1d1a1a" strokeWidth="3.5" fill="rgba(255,255,255,0.12)">
+            <rect x="65" y="89" width="30" height="22" rx="7" />
+            <rect x="105" y="89" width="30" height="22" rx="7" />
+            <path d="M95 98 H105" fill="none" />
+          </g>
+        )}
+      </g>
     </svg>
   );
 }
@@ -160,13 +168,13 @@ type ClayProps = {
   color: string;
 };
 
-/** A soft radial gradient: light top-left, base color, slightly darker edge. */
+/** A soft radial gradient: light top-left, base color, darker edge, like light on a matte toy. */
 function Clay({ id, color }: ClayProps) {
   return (
-    <radialGradient id={id} cx="35%" cy="28%" r="80%">
-      <stop offset="0" stopColor={shade(color, 0.32)} />
-      <stop offset="0.55" stopColor={color} />
-      <stop offset="1" stopColor={shade(color, -0.22)} />
+    <radialGradient id={id} cx="35%" cy="28%" r="85%">
+      <stop offset="0" stopColor={shade(color, 0.3)} />
+      <stop offset="0.5" stopColor={color} />
+      <stop offset="1" stopColor={shade(color, -0.28)} />
     </radialGradient>
   );
 }

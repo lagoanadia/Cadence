@@ -98,3 +98,12 @@ export function wavyBlob(cx: number, cy: number, rx: number, ry: number, bumps: 
   }
   return smoothPath(points);
 }
+
+/** A random avatar: every part gets a random option. `random` is injectable so tests are deterministic. */
+export function randomAvatar(random: () => number = Math.random): AvatarConfig {
+  const config = { ...DEFAULT_AVATAR };
+  for (const part of Object.keys(AVATAR_OPTIONS) as AvatarPart[]) {
+    config[part] = Math.floor(random() * AVATAR_OPTIONS[part].length);
+  }
+  return config;
+}

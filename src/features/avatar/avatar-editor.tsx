@@ -5,7 +5,8 @@ import { useState, useTransition } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { saveAvatarAction } from "@/features/tracking/actions";
-import { AVATAR_OPTIONS, type AvatarConfig, type AvatarPart } from "./figure";
+import { Shuffle } from "lucide-react";
+import { AVATAR_OPTIONS, type AvatarConfig, type AvatarPart, randomAvatar } from "./figure";
 
 type Props = {
   initial: AvatarConfig;
@@ -107,9 +108,14 @@ export function AvatarEditor({ initial }: Props) {
         ))}
       </div>
 
-      <Button type="button" onClick={save} disabled={pending} className="mt-6 w-full shrink-0">
-        {pending ? "Saving…" : "Save"}
-      </Button>
+      <div className="mt-6 flex shrink-0 gap-2">
+        <Button type="button" variant="dark" onClick={() => setConfig(randomAvatar())} aria-label="Random avatar" className="px-5">
+          <Shuffle className="size-5" />
+        </Button>
+        <Button type="button" onClick={save} disabled={pending} className="flex-1">
+          {pending ? "Saving…" : "Save"}
+        </Button>
+      </div>
     </div>
   );
 }

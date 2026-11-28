@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AVATAR_OPTIONS, avatarKey, DEFAULT_AVATAR, normalizeAvatar, pick, shade, wavyBlob } from "./figure";
+import { AVATAR_OPTIONS, avatarKey, DEFAULT_AVATAR, normalizeAvatar, pick, randomAvatar, shade, wavyBlob } from "./figure";
 
 describe("normalizeAvatar", () => {
   it("falls back to defaults for junk", () => {
@@ -40,5 +40,18 @@ describe("wavyBlob / smoothPath", () => {
     expect(d.endsWith("Z")).toBe(true);
     expect(d).not.toContain("L"); // no straight lines = no corners
     expect(d.match(/C/g)).toHaveLength(120);
+  });
+});
+
+describe("randomAvatar", () => {
+  it("always produces a valid config", () => {
+    for (let i = 0; i < 50; i++) {
+      const config = randomAvatar();
+      expect(normalizeAvatar(config)).toEqual(config);
+    }
+  });
+
+  it("uses the given random source", () => {
+    expect(randomAvatar(() => 0)).toEqual(normalizeAvatar({ body: 0, skin: 0, hairStyle: 0, hairColor: 0, eyes: 0, glasses: 0, top: 0, bottomStyle: 0, bottom: 0, shoes: 0, accessory: 0 }));
   });
 });
