@@ -2,20 +2,20 @@
 <html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Silkscreen&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#2b1d17;--mute:#8a7166;--glass:rgba(255,255,255,.16);--line:rgba(255,255,255,.55);--orange:#ff8a3d;--pink:#ff8fb1;
+:root{--ink:#2b1d17;--mute:#8a7166;--glass:rgba(255,255,255,.16);--line:rgba(255,255,255,.55);--orange:#ffa182;--pink:#ff8fb1;
  --gb0:#e0f8d0;--gb1:#88c070;--gb2:#346856;--gb3:#081820}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Inter,system-ui;background:#eee;display:flex;flex-wrap:wrap;gap:20px;padding:20px;color:var(--ink)}
 .screen{width:390px;height:844px;position:relative;overflow:hidden;background:#f4f2f1;padding:60px 18px 0}
 .screen::before{content:"";position:absolute;inset:-20%;z-index:0;filter:blur(60px);
- background:radial-gradient(45% 30% at 10% 85%,rgba(255,140,60,.55),transparent 70%),radial-gradient(40% 30% at 90% 20%,rgba(255,170,110,.4),transparent 70%),radial-gradient(40% 30% at 70% 60%,rgba(220,220,225,.6),transparent 70%)}
+ background:radial-gradient(45% 30% at 10% 85%,rgba(255,170,140,.55),transparent 70%),radial-gradient(40% 30% at 90% 20%,rgba(255,190,165,.4),transparent 70%),radial-gradient(40% 30% at 70% 60%,rgba(220,220,225,.6),transparent 70%)}
 .screen>*{position:relative;z-index:1}
 .glass{background:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,.08));backdrop-filter:blur(30px) saturate(1.6);border:1px solid var(--line);border-radius:28px;box-shadow:0 8px 30px rgba(180,90,50,.12),inset 0 1px 0 rgba(255,255,255,.9)}
 .puff{border-radius:26px;color:#fff;backdrop-filter:blur(30px) saturate(1.6);border:1px solid rgba(255,255,255,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 8px 22px rgba(255,120,80,.12);text-shadow:0 1px 8px rgba(120,40,20,.2)}
 .p-peach{background:linear-gradient(160deg,rgba(255,255,255,.38),rgba(255,255,255,.08));color:var(--ink)!important;text-shadow:none}
 .p-pink{background:linear-gradient(160deg,rgba(255,255,255,.38),rgba(255,255,255,.08));color:var(--ink)!important;text-shadow:none}
 .p-orange{background:linear-gradient(160deg,rgba(255,255,255,.38),rgba(255,255,255,.08));color:var(--ink)!important;text-shadow:none}
-.acc{background:linear-gradient(160deg,#ffa25c,#ff7a2e)!important;color:#fff!important;border:1px solid rgba(255,255,255,.5);box-shadow:0 8px 20px rgba(255,122,46,.35),inset 0 1px 0 rgba(255,255,255,.6)}
+.acc{background:linear-gradient(160deg,#ffc2a6,#ff9877)!important;color:#fff!important;border:1px solid rgba(255,255,255,.5);box-shadow:0 8px 20px rgba(255,152,119,.35),inset 0 1px 0 rgba(255,255,255,.6)}
 .orb{border-radius:50%;filter:blur(.3px);box-shadow:inset 0 -10px 20px rgba(0,0,0,.06),inset 0 8px 16px rgba(255,255,255,.7)}
 .big{font-weight:800;letter-spacing:-2px;line-height:.95}
 .mute{color:var(--mute);font-size:13px}
@@ -24,7 +24,7 @@ body{font-family:Inter,system-ui;background:#eee;display:flex;flex-wrap:wrap;gap
 .tabbar{position:absolute;left:50%;transform:translateX(-50%);bottom:26px;height:62px;display:flex;gap:6px;align-items:center;padding:0 8px;border-radius:31px;z-index:2}
 .tab{width:56px;height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center;color:var(--mute)}
 .tab.on{background:#fff;color:var(--orange);box-shadow:0 2px 10px rgba(0,0,0,.08)}
-.tab.mic{width:62px;height:62px;border-radius:50%;margin:0 4px;color:#fff;background:radial-gradient(circle at 30% 25%,#ffcf9a,#ff7a30);box-shadow:0 8px 20px rgba(255,122,48,.45),inset 0 2px 8px rgba(255,255,255,.6);transform:translateY(-14px)}
+.tab.mic{width:62px;height:62px;border-radius:50%;margin:0 4px;color:#fff;background:radial-gradient(circle at 30% 25%,#ffd3bf,#ff9877);box-shadow:0 8px 20px rgba(255,152,119,.45),inset 0 2px 8px rgba(255,255,255,.6);transform:translateY(-14px)}
 .px{font-family:Silkscreen,monospace}
 .gb{background:linear-gradient(160deg,rgba(255,255,255,.4),rgba(255,255,255,.1));backdrop-filter:blur(30px);border:1px solid rgba(255,255,255,.6);border-radius:24px;padding:12px;image-rendering:pixelated}
 .pixel{display:grid;grid-template-columns:repeat(20,1fr)}
@@ -57,7 +57,7 @@ body{font-family:Inter,system-ui;background:#eee;display:flex;flex-wrap:wrap;gap
  </div>
  <div class="bento" style="margin-top:12px">
   <div class="glass" style="padding:16px;grid-row:span 2;display:flex;flex-direction:column;align-items:center;justify-content:center">
-   <svg viewBox="0 0 120 120" width="140"><defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#ff8a3d"/><stop offset="1" stop-color="#ffb27a"/></linearGradient></defs>
+   <svg viewBox="0 0 120 120" width="140"><defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#ffa182"/><stop offset="1" stop-color="#ffc2a6"/></linearGradient></defs>
     <circle cx="60" cy="60" r="50" stroke="rgba(255,255,255,.8)" stroke-width="14" fill="none"/>
     <circle cx="60" cy="60" r="50" stroke="url(#rg)" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="98" transform="rotate(-90 60 60)"/>
     <text x="60" y="62" text-anchor="middle" font-size="28" font-weight="800" fill="#2b1d17">560</text><text x="60" y="80" text-anchor="middle" font-size="11" fill="#8a7166">kcal left</text></svg>
@@ -77,7 +77,7 @@ body{font-family:Inter,system-ui;background:#eee;display:flex;flex-wrap:wrap;gap
  <div style="text-align:center;margin-top:120px" class="mute">Listening…</div>
  <div style="text-align:center;font-size:26px;font-weight:700;margin:16px 10px;line-height:1.25">"I had a chicken salad for lunch"</div>
  <div style="display:flex;justify-content:center;margin-top:50px;position:relative;height:220px">
-  <div class="orb" style="position:absolute;width:220px;height:220px;background:radial-gradient(circle,#ffb27a,transparent 70%);filter:blur(20px);opacity:.8"></div>
+  <div class="orb" style="position:absolute;width:220px;height:220px;background:radial-gradient(circle,#ffc2a6,transparent 70%);filter:blur(20px);opacity:.8"></div>
   <div class="orb acc" style="position:absolute;top:40px;width:140px;height:140px;display:flex;align-items:center;justify-content:center;color:#fff"><svg class="ico" style="width:44px;height:44px"><use href="#i-mic"/></svg></div>
  </div>
  <div class="glass" style="margin-top:40px;padding:16px;border-radius:24px">
@@ -98,7 +98,7 @@ body{font-family:Inter,system-ui;background:#eee;display:flex;flex-wrap:wrap;gap
   <div class="orb p-peach" style="position:absolute;left:0;top:10px;width:170px;height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff"><div style="font-size:13px;opacity:.9">Breakfast</div><div class="big" style="font-size:38px">380</div><div style="font-size:12px">Oats, banana</div></div>
   <div class="orb p-pink" style="position:absolute;right:0;top:0;width:190px;height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff"><div style="font-size:13px;opacity:.9">Lunch</div><div class="big" style="font-size:44px">620</div><div style="font-size:12px">Chicken, rice</div></div>
   <div class="orb p-orange" style="position:absolute;left:40px;top:185px;width:130px;height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff"><div style="font-size:12px;opacity:.9">Snack</div><div class="big" style="font-size:30px">240</div></div>
-  <div class="orb" style="position:absolute;right:20px;top:200px;width:140px;height:140px;border:2px dashed rgba(255,122,46,.6);background:rgba(255,255,255,.4);display:flex;flex-direction:column;align-items:center;justify-content:center"><div class="mute">Dinner</div><b style="font-size:22px">550</b><div class="mute" style="font-size:11px">Alex is cooking</div></div>
+  <div class="orb" style="position:absolute;right:20px;top:200px;width:140px;height:140px;border:2px dashed rgba(255,152,119,.6);background:rgba(255,255,255,.4);display:flex;flex-direction:column;align-items:center;justify-content:center"><div class="mute">Dinner</div><b style="font-size:22px">550</b><div class="mute" style="font-size:11px">Alex is cooking</div></div>
  </div>
  <div class="glass" style="margin-top:14px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center">
   <div><div class="big" style="font-size:34px">1,240</div><div class="mute">of 1,800 kcal</div></div>
@@ -157,8 +157,8 @@ body{font-family:Inter,system-ui;background:#eee;display:flex;flex-wrap:wrap;gap
   <div class="chip" style="display:inline-block;background:rgba(255,255,255,.5);margin-top:8px">−2.6 kg since start</div>
   <svg viewBox="0 0 300 140" style="position:absolute;left:0;right:0;bottom:0;width:100%">
    <path d="M0 30 C40 34,60 40,90 52 S150 66,180 78 S240 92,300 104 L300 140 L0 140Z" fill="rgba(255,138,61,.12)"/>
-   <path d="M0 30 C40 34,60 40,90 52 S150 66,180 78 S240 92,300 104" stroke="#ff7a2e" stroke-width="4" fill="none" stroke-linecap="round"/>
-   <circle cx="296" cy="103" r="7" fill="#ff7a2e"/></svg>
+   <path d="M0 30 C40 34,60 40,90 52 S150 66,180 78 S240 92,300 104" stroke="#ff9877" stroke-width="4" fill="none" stroke-linecap="round"/>
+   <circle cx="296" cy="103" r="7" fill="#ff9877"/></svg>
  </div>
  <div class="row" style="margin-top:14px;gap:8px;justify-content:center"><span class="chip" style="background:#fff">Month</span><span class="chip">3 months</span><span class="chip">All</span></div>
  <div class="glass" style="margin-top:14px;padding:12px;border-radius:24px;display:flex;justify-content:space-between;align-items:center">
@@ -220,7 +220,7 @@ document.querySelectorAll(".tabbar").forEach(t=>{const id=t.closest(".screen").i
 // Move calendar
 const ACC=1;const moved=[1,2,4,6,8,9,11,13,15,16,18,21,23,25,28];const cal=document.getElementById("cal");
 for(let d=1;d<=30;d++){const m=moved.includes(d),cls="acc";
- cal.innerHTML+=`<div class="${m?"orb "+cls:"glass"}" style="aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:${m?"#fff":"#8a7166"};${d===28?"outline:3px solid #ff7a2e;outline-offset:2px":""}">${d}</div>`}
+ cal.innerHTML+=`<div class="${m?"orb "+cls:"glass"}" style="aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:${m?"#fff":"#8a7166"};${d===28?"outline:3px solid #ff9877;outline-offset:2px":""}">${d}</div>`}
 // 16x16 cute sprout buddy. 3=outline 2=leaf 0=body 1=shade 4=peach blush 6=white shine 5=empty
 const base=[
 "5555555223555555","5555552222355555","5555553223555555","5555333333335555",
