@@ -39,10 +39,10 @@ export function ShoppingList({ items }: Props) {
               type="button"
               onClick={() => toggle(item)}
               aria-pressed={item.done}
-              className={`flex w-full items-center gap-3.5 border-b border-white/10 py-3.5 text-left transition ${item.done ? "opacity-40" : ""}`}
+              className={`flex w-full items-center gap-3.5 border-b border-black/8 py-4 text-left transition ${item.done ? "opacity-40" : ""}`}
             >
-              <span className={`size-6 shrink-0 rounded-[9px] ${item.done ? "accent-glow" : "border-2 border-white/35"}`} />
-              <span className={`flex-1 text-[17px] font-medium ${item.done ? "line-through" : ""}`}>{item.name}</span>
+              <span className={`size-6 shrink-0 rounded-[9px] ${item.done ? "accent-glow" : "border-2 border-black/10"}`} />
+              <span className={`flex-1 text-[16px] font-medium ${item.done ? "line-through" : ""}`}>{item.name}</span>
               {item.quantity && <span className="text-[15px] text-ink-soft">{item.quantity}</span>}
             </button>
           </li>
@@ -57,9 +57,9 @@ export function ShoppingList({ items }: Props) {
       )}
 
       <form ref={form} onSubmit={onSubmit} className="mt-4 flex gap-2">
-        <input name="name" placeholder="Add item" aria-label="Item" autoComplete="off" className="h-[52px] min-w-0 flex-1 rounded-full border border-white/25 bg-white/5 px-5 outline-none focus:border-white/40" />
-        <input name="quantity" placeholder="Qty" aria-label="Quantity" className="h-[52px] w-20 rounded-full border border-white/25 bg-white/5 px-3 text-center outline-none focus:border-white/40" />
-        <button type="submit" disabled={pending} aria-label="Add" className="flex size-[52px] shrink-0 items-center justify-center rounded-full bg-white text-[#1d2b1b] disabled:opacity-50">
+        <input name="name" placeholder="Add item" aria-label="Item" autoComplete="off" className="h-[48px] min-w-0 flex-1 rounded-full border border-black/10 bg-white/60 px-5 outline-none focus:border-black/10" />
+        <input name="quantity" placeholder="Qty" aria-label="Quantity" className="h-[48px] w-20 rounded-full border border-black/10 bg-white/60 px-3 text-center outline-none focus:border-black/10" />
+        <button type="submit" disabled={pending} aria-label="Add" className="flex size-12 shrink-0 items-center justify-center rounded-full accent-glow disabled:opacity-50">
           <Plus className="size-6" />
         </button>
       </form>

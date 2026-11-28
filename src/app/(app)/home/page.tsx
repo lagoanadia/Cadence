@@ -27,12 +27,12 @@ export default async function HomePage() {
         </Link>
       </div>
 
-      <div className="flex flex-1 flex-col items-center justify-center gap-5 py-4">
-        <p className="relative rounded-[22px] bg-white px-5 py-3 text-[17px] font-semibold text-[#1d2b1b] shadow-[0_10px_30px_rgba(0,0,0,0.15)]">
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-5 py-4">
+        <p className="relative rounded-[22px] bg-white px-4 py-2.5 text-[15px] font-semibold text-[#1d2b1b] shadow-[0_10px_30px_rgba(0,0,0,0.15)]">
           {progress.message}
           <span className="absolute -bottom-1.5 left-1/2 size-3 -translate-x-1/2 rotate-45 bg-white" />
         </p>
-        <Link href="/avatar" aria-label="Edit your avatar" className="block w-[min(62vw,240px)] transition active:scale-[0.98]">
+        <Link href="/avatar" aria-label="Edit your avatar" className="block w-[min(50vw,190px,26dvh)] shrink transition active:scale-[0.98]">
           <Avatar config={progress.avatar} className="w-full drop-shadow-[0_18px_24px_rgba(20,40,20,0.35)]" />
         </Link>
         <div className="flex w-full max-w-[280px] flex-col gap-2">
@@ -40,7 +40,7 @@ export default async function HomePage() {
             {progress.week.map((day) => (
               <span
                 key={day.day}
-                className={`h-2.5 flex-1 rounded-full ${day.logged ? "accent-glow" : day.future ? "bg-white/10" : "bg-white/22"} ${day.isToday ? "ring-2 ring-white/60 ring-offset-0" : ""}`}
+                className={`h-2.5 flex-1 rounded-full ${day.logged ? "accent-glow" : day.future ? "bg-black/5" : "bg-black/10"} ${day.isToday ? "ring-2 ring-[var(--accent)] ring-offset-0" : ""}`}
               />
             ))}
           </div>
@@ -50,8 +50,10 @@ export default async function HomePage() {
         </div>
       </div>
 
-      <MicButton />
-      <p className="mt-3 text-[15px] text-ink-soft">Tell me what you ate, weighed or did</p>
+      <div className="flex shrink-0 flex-col items-center gap-3">
+        <MicButton />
+        <p className="text-[15px] text-ink-soft">Tell me what you ate, weighed or did</p>
+      </div>
     </Screen>
   );
 }

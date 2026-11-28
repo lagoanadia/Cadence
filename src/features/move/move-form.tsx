@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { FieldErrors } from "@/components/ui/field";
 import { logMoveAction } from "@/features/tracking/actions";
 import { useActionForm } from "@/lib/use-action-form";
+import { colorFor } from "./colors";
 import { MOVE_UNITS } from "./stats";
 
 type Props = {
@@ -12,18 +13,20 @@ type Props = {
   date: string;
 };
 
-const DEFAULTS = ["walk", "weights", "dance", "yoga", "bike"];
-
 /**
- * Anything counts. Pick (or type) what you did; a number is optional, and you
- * choose what it measures: minutes, steps, sets…
+ * Anything counts. Type what you did (your past activities show up as quick
+ * picks, nothing is preset); a number is optional, and you choose what it
+ * measures: minutes, steps, sets…
  */
 export function MoveForm({ activities, date }: Props) {
-  const choices = [...new Set([...activities, ...DEFAULTS])].slice(0, 3);
-  const [activity, setActivity] = useState(choices[0] ?? "walk");
+  const choices = activities.slice(0, 3);
+  const [activity, setActivity] = useState("");
   const [unit, setUnit] = useState<string>("min");
   const form = useRef<HTMLFormElement>(null);
-  const { pending, onSubmit, errors } = useActionForm(logMoveAction, () => form.current?.reset());
+  const { pending, onSubmit, errors } = useActionForm(logMoveAction, () => {
+    form.current?.reset();
+    setActivity("");
+  });
 
   function nextUnit() {
     setUnit((current) => MOVE_UNITS[(MOVE_UNITS.indexOf(current as (typeof MOVE_UNITS)[number]) + 1) % MOVE_UNITS.length]);
@@ -33,6 +36,7 @@ export function MoveForm({ activities, date }: Props) {
     <form ref={form} onSubmit={onSubmit} className="flex flex-col gap-3">
       <input type="hidden" name="date" value={date} />
       <input type="hidden" name="unit" value={unit} />
+      {choices.length > 0 && (
       <div className="flex justify-center gap-5 text-[16px]">
         {choices.map((choice) => (
           <button
@@ -42,20 +46,22 @@ export function MoveForm({ activities, date }: Props) {
             onClick={() => setActivity(choice)}
             className={`capitalize ${activity === choice ? "font-semibold text-ink" : "text-ink-soft"}`}
           >
+            <span className="mr-1.5 inline-block size-2.5 rounded-full" style={{ background: colorFor(choice) }} />
             {choice}
           </button>
         ))}
       </div>
+      )}
       <div className="flex gap-2">
         <input
           name="activity"
           value={activity}
           onChange={(event) => setActivity(event.target.value)}
           aria-label="Activity"
-          placeholder="Anything counts"
-          className="h-[52px] min-w-0 flex-1 rounded-full border border-white/25 bg-white/5 px-5 outline-none focus:border-white/60"
+          placeholder="What did you do?"
+          className="h-[48px] min-w-0 flex-1 rounded-full border border-black/10 bg-white/60 px-5 outline-none focus:border-black/10"
         />
-        <div className="flex h-[52px] w-[130px] items-center rounded-full border border-white/25 bg-white/5 pr-3">
+        <div className="flex h-[48px] w-[130px] items-center rounded-full border border-black/10 bg-white/60 pr-3">
           <input name="amount" inputMode="numeric" placeholder="—" aria-label="Amount (optional)" className="w-full min-w-0 bg-transparent text-center outline-none" />
           <button type="button" onClick={nextUnit} aria-label={`Unit: ${unit}. Tap to change`} className="shrink-0 text-[15px] font-semibold">
             {unit}

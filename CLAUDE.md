@@ -107,14 +107,18 @@ src/lib/                  db, auth, session, ownership (requireHouseholdId/userT
 - When restarting `next start` in the sandbox, make sure the OLD server process is dead (find it in /proc by
   cmdline `next-server`): a stale server serving a new build gives 500s on chunks.
 
-## 6. Design system: smoky green glass (visionOS-like), green only
+## 6. Design system: frosted glass on white, green as the accent
 
 Her references (Nov 2026): visionOS frosted panels, translucent moss-green glass cards with white text.
-- Background: misty green landscape made of gradients (`body` in `globals.css`), near-white top, moss bottom.
-- Each screen = **one big frosted card** (`<Screen>`, utility `glass-card`) that fills the space above the tab
-  bar, white text, one job per screen, content centered and big (`hero-number` ~100px).
-- Utilities: `glass-card`, `tile`, `pill-dark`, `accent-glow` (soft glowing pastel green #c8f5b0 — the ONLY
-  accent), `hero-number`, `pixelated`, `no-scrollbar`. Main button = white pill (`Button` variant `white`).
+- Background: near-white with a faint green glow (she asked "whiter, green as an accent"). Dark text (`--ink`).
+- Each screen = **one big frosted card** (`<Screen>`, utility `glass-card`) with FIXED height above the tab bar;
+  long lists scroll inside it. One job per screen.
+- Size scale (she said elements were "too big or too small, no room to breathe"): hero numbers 76px, labels
+  under them 15px soft, rows 16px with py-4, buttons/inputs 48px, card padding px-6. Keep to this scale.
+- Utilities: `glass-card`, `tile`, `pill-dark`, `accent-glow` (green #5fbf4a fill, white text: main buttons,
+  selected day, progress), `accent-soft` (active tab), `hero-number`, `pixelated`, `no-scrollbar`.
+- Move: each activity has its own **shade of green** (`move/colors.ts`, hashed by name); no preset activities,
+  only her own. Calendar icon opens `/move/calendar`, the monthly recap.
 - **Only green.** She rejected peach/orange/pink accents and "too much color". No dark-mode variant (the design
   is a single look; `color-scheme: dark` only so native controls are light-on-dark).
 - **Pixel art ONLY for the avatar.** She explicitly rejected pixel icons and dot-matrix fonts elsewhere. Icons =

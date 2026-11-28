@@ -22,9 +22,9 @@ export default async function ShoppingPage() {
           { href: "/food/shopping", label: "Shopping", active: true },
         ]}
       />
-      <div className="flex flex-col items-center py-7 text-center">
-        <p className="hero-number text-[104px]">{toGet}</p>
-        <p className="mt-2 text-[17px] font-medium">{toGet === 1 ? "thing to get" : "things to get"}</p>
+      <div className="flex flex-col items-center py-10 text-center">
+        <p className="hero-number text-[76px]">{toGet}</p>
+        <p className="mt-3 text-[15px] font-medium text-ink-soft">{toGet === 1 ? "thing to get" : "things to get"}</p>
       </div>
       <ShoppingList items={items} />
     </Screen>

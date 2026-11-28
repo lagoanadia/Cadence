@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 
 // Inputs are dark translucent pills that sit inside the glass card
 export const inputClass =
-  "h-[52px] w-full rounded-full border border-white/25 bg-white/5 px-5 text-[17px] text-ink outline-none focus:border-white/60";
+  "h-[48px] w-full rounded-full border border-black/10 bg-white/60 px-5 text-[16px] text-ink outline-none focus:border-black/10";
 
 type InputProps = ComponentProps<"input">;
 
@@ -27,7 +27,7 @@ type FormMessageProps = {
 export function FormMessage({ status, message }: FormMessageProps) {
   if (!message || status === "idle") return null;
   return (
-    <p role="status" className={`rounded-2xl px-4 py-2.5 text-[15px] ${status === "error" ? "bg-black/25 text-danger" : "bg-black/20 text-accent"}`}>
+    <p role="status" className={`rounded-2xl px-4 py-2.5 text-[15px] ${status === "error" ? "bg-red-50 text-danger" : "bg-white/60 text-accent"}`}>
       {message}
     </p>
   );

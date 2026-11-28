@@ -128,7 +128,7 @@ export function AddFoodForm({ foods, members, date, today }: Props) {
           onClick={() => (canScanBarcode ? barcodeInput : labelInput).current?.click()}
           disabled={scanning}
           aria-label={canScanBarcode ? "Scan barcode" : "Photo of the nutrition label"}
-          className="pill-dark flex size-[52px] shrink-0 items-center justify-center disabled:opacity-50"
+          className="pill-dark flex size-12 shrink-0 items-center justify-center disabled:opacity-50"
         >
           {canScanBarcode ? <Barcode className="size-5" /> : <ScanText className="size-5" />}
         </button>
@@ -153,13 +153,13 @@ export function AddFoodForm({ foods, members, date, today }: Props) {
       )}
 
       <div className="flex flex-1 flex-col items-center justify-center py-6 text-center">
-        <p className="hero-number text-[112px]" aria-live="polite">
+        <p className="hero-number text-[76px]" aria-live="polite">
           {kcal}
         </p>
-        <p className="mt-2 text-[17px] font-medium">kcal</p>
+        <p className="mt-3 text-[15px] font-medium text-ink-soft">kcal</p>
 
-        <div className="mt-8 flex items-center gap-5">
-          <button type="button" onClick={() => setGrams((g) => Math.max(10, g - 10))} aria-label="10 grams less" className="flex size-12 items-center justify-center rounded-full border border-white/40">
+        <div className="mt-10 flex items-center gap-5">
+          <button type="button" onClick={() => setGrams((g) => Math.max(10, g - 10))} aria-label="10 grams less" className="flex size-12 items-center justify-center rounded-full border border-black/10">
             <Minus className="size-5" />
           </button>
           <label className="flex items-baseline gap-1">
@@ -168,11 +168,11 @@ export function AddFoodForm({ foods, members, date, today }: Props) {
               onChange={(event) => setGrams(Math.min(5000, Number(event.target.value.replace(/\D/g, "")) || 0))}
               inputMode="numeric"
               aria-label="Grams"
-              className="hero-number w-[110px] bg-transparent text-center text-[44px] outline-none"
+              className="hero-number w-[96px] bg-transparent text-center text-[34px] outline-none"
             />
             <span className="text-[17px] text-ink-soft">g</span>
           </label>
-          <button type="button" onClick={() => setGrams((g) => Math.min(5000, g + 10))} aria-label="10 grams more" className="flex size-12 items-center justify-center rounded-full border border-white/40">
+          <button type="button" onClick={() => setGrams((g) => Math.min(5000, g + 10))} aria-label="10 grams more" className="flex size-12 items-center justify-center rounded-full border border-black/10">
             <Plus className="size-5" />
           </button>
         </div>
@@ -187,7 +187,7 @@ export function AddFoodForm({ foods, members, date, today }: Props) {
               inputMode="numeric"
               placeholder="?"
               aria-label="kcal per 100 g"
-              className="w-16 border-b border-white/40 bg-transparent py-1 text-center text-ink outline-none"
+              className="w-16 border-b border-black/10 bg-transparent py-1 text-center text-ink outline-none"
             />
             kcal per 100 g
           </label>

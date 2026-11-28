@@ -29,8 +29,8 @@ export default async function WeightPage() {
 
       <div className="flex flex-1 flex-col justify-center">
         <div className="text-center">
-          <p className="hero-number text-[96px]">{latest ? formatKg(latest.kgTenths) : "—"}</p>
-          <p className="mt-2 text-[17px] font-medium">
+          <p className="hero-number text-[76px]">{latest ? formatKg(latest.kgTenths) : "—"}</p>
+          <p className="mt-3 text-[15px] font-medium text-ink-soft">
             kg{latest && <span className="text-ink-soft"> · {formatDay(latest.date, { day: "numeric", month: "short" })}</span>}
           </p>
         </div>
@@ -39,12 +39,12 @@ export default async function WeightPage() {
           <svg viewBox={`-6 -6 ${CHART_W + 12} ${CHART_H + 12}`} className="mt-8 w-full overflow-visible" role="img" aria-label={`Weight over the last ${recent.length} weigh-ins`}>
             <defs>
               <linearGradient id="weight-fill" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0" stopColor="#c8f5b0" stopOpacity="0.35" />
-                <stop offset="1" stopColor="#c8f5b0" stopOpacity="0" />
+                <stop offset="0" stopColor="#5fbf4a" stopOpacity="0.35" />
+                <stop offset="1" stopColor="#5fbf4a" stopOpacity="0" />
               </linearGradient>
             </defs>
             <path d={`${path} L${CHART_W} ${CHART_H} L0 ${CHART_H} Z`} fill="url(#weight-fill)" />
-            <path d={path} fill="none" stroke="#c8f5b0" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+            <path d={path} fill="none" stroke="#5fbf4a" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         ) : (
           <p className="mt-8 text-center text-[15px] text-ink-soft">Weigh in on a few days to see your line.</p>

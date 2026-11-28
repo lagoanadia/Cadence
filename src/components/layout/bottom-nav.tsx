@@ -23,7 +23,7 @@ export function BottomNav() {
         href={item.href}
         aria-label={item.label}
         aria-current={active ? "page" : undefined}
-        className={`flex h-12 w-14 items-center justify-center rounded-full transition ${active ? "bg-white text-[#2f5a2a]" : "text-ink-soft"}`}
+        className={`flex h-12 w-14 items-center justify-center rounded-full transition ${active ? "bg-accent-soft text-[#2f7a22]" : "text-ink-soft"}`}
       >
         <item.Icon className="size-[22px]" strokeWidth={2} />
       </Link>

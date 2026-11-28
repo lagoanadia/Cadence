@@ -10,9 +10,9 @@ export function MicButton() {
       type="button"
       onClick={openAssistant}
       aria-label="Talk to the assistant"
-      className="accent-glow flex size-24 items-center justify-center rounded-[34px] transition active:scale-95"
+      className="accent-glow flex size-20 shrink-0 items-center justify-center rounded-[34px] transition active:scale-95"
     >
-      <Mic className="size-10" strokeWidth={2} />
+      <Mic className="size-8" strokeWidth={2} />
     </button>
   );
 }

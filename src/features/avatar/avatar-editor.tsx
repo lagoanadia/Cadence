@@ -48,7 +48,7 @@ export function AvatarEditor({ initial }: Props) {
             role="radio"
             aria-checked={config.body === body}
             onClick={() => setConfig({ ...config, body })}
-            className={`flex-1 rounded-full py-2.5 text-[15px] font-semibold ${config.body === body ? "bg-white text-[#1d2b1b]" : "text-ink-soft"}`}
+            className={`flex-1 rounded-full py-2.5 text-[15px] font-semibold ${config.body === body ? "bg-white text-ink shadow-[0_2px_10px_rgba(0,0,0,0.08)]" : "text-ink-soft"}`}
           >
             {body === "f" ? "Female" : "Male"}
           </button>

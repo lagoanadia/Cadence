@@ -32,20 +32,22 @@ export default async function FoodPage({ searchParams }: PageProps<"/food">) {
   return (
     <Screen>
       <div className="flex items-center gap-2">
-        <SegmentedLinks
-          items={[
-            { href: "/food", label: "Meals", active: true },
-            { href: "/food/shopping", label: "Shopping", active: false },
-          ]}
-        />
-        <Link href={`/food/add?date=${day}`} aria-label="Add food" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white text-[#1d2b1b]">
+        <div className="min-w-0 flex-1">
+          <SegmentedLinks
+            items={[
+              { href: "/food", label: "Meals", active: true },
+              { href: "/food/shopping", label: "Shopping", active: false },
+            ]}
+          />
+        </div>
+        <Link href={`/food/add?date=${day}`} aria-label="Add food" className="accent-glow flex size-12 shrink-0 items-center justify-center rounded-full">
           <Plus className="size-6" />
         </Link>
       </div>
 
-      <div className="flex flex-col items-center py-7 text-center">
-        <p className="hero-number text-[104px]">{formatKcal(Math.abs(totals.left))}</p>
-        <p className="mt-2 text-[17px] font-medium">{totals.left >= 0 ? "kcal left" : "kcal over, that's okay"}</p>
+      <div className="flex flex-col items-center py-10 text-center">
+        <p className="hero-number text-[76px]">{formatKcal(Math.abs(totals.left))}</p>
+        <p className="mt-3 text-[15px] font-medium text-ink-soft">{totals.left >= 0 ? "kcal left" : "kcal over, that's okay"}</p>
         <p className="text-[15px] text-ink-soft">
           {formatKcal(totals.eaten)} of {formatKcal(settings.kcalGoal)}
           {totals.planned > 0 && ` · ${formatKcal(totals.planned)} planned`}

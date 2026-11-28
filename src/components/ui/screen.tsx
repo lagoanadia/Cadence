@@ -11,7 +11,7 @@ type Props = {
 export function Screen({ children, className = "" }: Props) {
   return (
     <div className="mx-auto flex h-[calc(100dvh-7.5rem)] w-full max-w-md flex-col px-3.5 pt-[max(0.9rem,env(safe-area-inset-top))]">
-      <section className={`glass-card flex min-h-0 flex-1 overflow-y-auto no-scrollbar animate-[rise_0.45s_cubic-bezier(0.2,0.8,0.2,1)] flex-col p-5 ${className}`}>
+      <section className={`glass-card flex min-h-0 flex-1 overflow-y-auto no-scrollbar animate-[rise_0.45s_cubic-bezier(0.2,0.8,0.2,1)] flex-col px-6 pt-6 pb-7 ${className}`}>
         {children}
       </section>
     </div>

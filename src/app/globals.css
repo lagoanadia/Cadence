@@ -1,26 +1,24 @@
 @import "tailwindcss";
 
 /* ─────────────────────────────────────────────────────────────────────────
-   "Smoky glass over a misty green world".
-   The page is a soft, hazy green landscape (only gradients, no image).
-   On top of it, each screen is ONE big frosted glass card with white text,
-   like visionOS panels. Green is the only color; the accent is a soft,
-   glowing pastel green used sparingly (selected day, main highlights).
+   "Frosted glass on white, green as the accent".
+   The page is almost white with a faint green glow. Each screen is ONE big
+   frosted glass card with dark text. Green is the only color and it is an
+   ACCENT: main buttons, the selected day, progress, the chart line.
    The pixel avatar is the only pixel-art element in the app.
    ───────────────────────────────────────────────────────────────────────── */
 :root {
-  --ink: #ffffff;
-  --ink-soft: rgba(255, 255, 255, 0.62);
-  --ink-faint: rgba(255, 255, 255, 0.38);
-  --glass: rgba(255, 255, 255, 0.02);
-  --glass-strong: rgba(40, 54, 38, 0.62);
-  --glass-line: rgba(255, 255, 255, 0.2);
-  --tile: rgba(255, 255, 255, 0.08);
-  --tile-line: rgba(255, 255, 255, 0.14);
-  --pill-dark: rgba(20, 60, 15, 0.22);
-  --accent: #c8f5b0; /* glowing pastel green */
-  --accent-deep: #1f3a1c; /* text on the accent */
-  --danger: #ffb3a8;
+  --ink: #1b2a1a;
+  --ink-soft: rgba(27, 42, 26, 0.55);
+  --ink-faint: rgba(27, 42, 26, 0.32);
+  --glass: rgba(255, 255, 255, 0.45);
+  --tile: rgba(255, 255, 255, 0.55);
+  --tile-line: rgba(27, 42, 26, 0.06);
+  --pill-dark: rgba(27, 42, 26, 0.06);
+  --accent: #5fbf4a; /* the green */
+  --accent-soft: #e3f6dc;
+  --accent-deep: #ffffff; /* text on the green */
+  --danger: #c4161c;
 }
 
 @theme inline {
@@ -29,42 +27,39 @@
   --color-ink-faint: var(--ink-faint);
   --color-accent: var(--accent);
   --color-accent-deep: var(--accent-deep);
+  --color-accent-soft: var(--accent-soft);
   --color-danger: var(--danger);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
-  background: #a3d18c;
-  color-scheme: dark; /* native controls (date pickers, keyboards) match the white-on-glass look */
+  background: #f6f8f5;
+  color-scheme: light;
 }
 
 body {
   color: var(--ink);
-  /* White text on a light, see-through card needs a soft shadow to stay readable */
-  text-shadow: 0 1px 10px rgba(40, 80, 30, 0.28);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
-  /* Light, airy green: pale mint at the top, soft leaf green lower down */
+  /* Almost white, with a faint green glow so the glass has something to blur */
   background:
-    radial-gradient(55% 35% at 78% 6%, rgba(255, 255, 255, 0.5), transparent 70%),
-    radial-gradient(50% 40% at 8% 40%, rgba(170, 225, 140, 0.6), transparent 70%),
-    radial-gradient(60% 45% at 100% 65%, rgba(130, 195, 105, 0.55), transparent 70%),
-    radial-gradient(70% 40% at 20% 95%, rgba(80, 140, 65, 0.6), transparent 70%),
-    linear-gradient(180deg, #c6e3b6 0%, #a3d18c 50%, #77ad62 100%);
+    radial-gradient(45% 30% at 85% 5%, rgba(120, 200, 95, 0.22), transparent 70%),
+    radial-gradient(50% 35% at 5% 70%, rgba(120, 200, 95, 0.16), transparent 70%),
+    linear-gradient(180deg, #fbfcfa 0%, #f1f5ef 100%);
   background-attachment: fixed;
   min-height: 100dvh;
 }
 
 /* The one big frosted card each screen is built around */
 @utility glass-card {
-  background: linear-gradient(170deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 45%), var(--glass);
-  backdrop-filter: blur(12px) saturate(1.4);
-  -webkit-backdrop-filter: blur(12px) saturate(1.4);
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: linear-gradient(170deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.2) 50%), var(--glass);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.9);
   border-radius: 38px;
   box-shadow:
-    0 30px 60px -20px rgba(20, 60, 20, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    0 24px 60px -24px rgba(40, 80, 30, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
 }
 
 /* Smaller translucent blocks inside the card */
@@ -77,17 +72,17 @@ body {
 /* Dark pill: chips, secondary buttons */
 @utility pill-dark {
   background: var(--pill-dark);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(27, 42, 26, 0.04);
   border-radius: 999px;
 }
 
 /* The glowing green accent (selected things) */
 @utility accent-glow {
-  background: radial-gradient(circle at 35% 30%, #f1ffe8, var(--accent) 60%, #9fe07e);
+  background: linear-gradient(160deg, #7fd468, var(--accent));
   color: var(--accent-deep);
   box-shadow:
-    0 0 28px rgba(190, 245, 160, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    0 8px 22px rgba(95, 191, 74, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
 /* Big numbers: tight and tabular so they don't jump while changing */
@@ -131,10 +126,10 @@ body {
 
 @keyframes pulse-ring {
   0% {
-    box-shadow: 0 0 0 0 rgba(200, 245, 176, 0.55);
+    box-shadow: 0 0 0 0 rgba(95, 191, 74, 0.45);
   }
   100% {
-    box-shadow: 0 0 0 26px rgba(200, 245, 176, 0);
+    box-shadow: 0 0 0 26px rgba(95, 191, 74, 0);
   }
 }
 

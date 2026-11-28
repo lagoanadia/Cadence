@@ -6,7 +6,7 @@ type Props = {
 };
 
 const buttonClass =
-  "pill-dark flex h-[52px] w-full items-center justify-center gap-3 text-[17px] font-semibold active:opacity-70";
+  "pill-dark flex h-[48px] w-full items-center justify-center gap-3 text-[17px] font-semibold active:opacity-70";
 
 /**
  * Server Component: no JavaScript is sent to the browser for these buttons.

@@ -148,7 +148,7 @@ export function VoiceOverlay({ enabled }: Props) {
       role="dialog"
       aria-modal="true"
       aria-label="Assistant"
-      className="fixed inset-0 z-50 flex flex-col bg-[rgba(30,45,28,0.25)] px-3.5 pt-[max(0.9rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-md"
+      className="fixed inset-0 z-50 flex flex-col bg-white/40 px-3.5 pt-[max(0.9rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-md"
     >
       <section className="glass-card relative mx-auto flex w-full max-w-md flex-1 animate-[rise_0.35s_cubic-bezier(0.2,0.8,0.2,1)] flex-col p-5">
         <button
@@ -181,9 +181,9 @@ export function VoiceOverlay({ enabled }: Props) {
               onClick={listening ? stopListening : startListening}
               aria-pressed={listening}
               aria-label={listening ? "Stop listening" : "Start listening"}
-              className={`accent-glow flex size-24 items-center justify-center rounded-[34px] transition active:scale-95 ${listening ? "animate-[pulse-ring_1.4s_ease-out_infinite]" : ""}`}
+              className={`accent-glow flex size-20 items-center justify-center rounded-[34px] transition active:scale-95 ${listening ? "animate-[pulse-ring_1.4s_ease-out_infinite]" : ""}`}
             >
-              <Mic className="size-10" strokeWidth={2} />
+              <Mic className="size-8" strokeWidth={2} />
             </button>
           </div>
         )}
@@ -208,7 +208,7 @@ export function VoiceOverlay({ enabled }: Props) {
                       }
                       className={`tile flex w-full items-center gap-3 px-4 py-3.5 text-left text-[16px] transition ${proposal.selected ? "" : "opacity-45"}`}
                     >
-                      <span className={`flex size-7 shrink-0 items-center justify-center rounded-full ${proposal.selected ? "accent-glow" : "border border-white/30"}`}>
+                      <span className={`flex size-7 shrink-0 items-center justify-center rounded-full ${proposal.selected ? "accent-glow" : "border border-black/10"}`}>
                         {proposal.selected && <Check className="size-4" strokeWidth={3} />}
                       </span>
                       {proposal.label}
@@ -234,7 +234,7 @@ export function VoiceOverlay({ enabled }: Props) {
           </div>
         )}
 
-        {error && <p className="mb-3 rounded-2xl bg-black/25 px-4 py-2.5 text-center text-[15px] text-danger">{error}</p>}
+        {error && <p className="mb-3 rounded-2xl bg-red-50 px-4 py-2.5 text-center text-[15px] text-danger">{error}</p>}
 
         {enabled && phase.name === "input" && (
           <Button type="button" onClick={submit} disabled={pending || !shown}>

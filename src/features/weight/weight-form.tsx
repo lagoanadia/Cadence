@@ -26,7 +26,7 @@ export function WeightForm({ last }: Props) {
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-2">
       <div className="flex items-center gap-2">
-        <button type="button" onClick={() => step(-1)} aria-label="0.1 kg less" className="flex size-[52px] shrink-0 items-center justify-center rounded-full border border-white/40">
+        <button type="button" onClick={() => step(-1)} aria-label="0.1 kg less" className="flex size-12 shrink-0 items-center justify-center rounded-full border border-black/10">
           <Minus className="size-5" />
         </button>
         <input
@@ -36,9 +36,9 @@ export function WeightForm({ last }: Props) {
           inputMode="decimal"
           placeholder="0.0"
           aria-label="Weight in kg"
-          className="hero-number h-[52px] min-w-0 flex-1 rounded-full bg-transparent text-center text-[28px] outline-none"
+          className="hero-number h-[48px] min-w-0 flex-1 rounded-full bg-transparent text-center text-[24px] outline-none"
         />
-        <button type="button" onClick={() => step(1)} aria-label="0.1 kg more" className="flex size-[52px] shrink-0 items-center justify-center rounded-full border border-white/40">
+        <button type="button" onClick={() => step(1)} aria-label="0.1 kg more" className="flex size-12 shrink-0 items-center justify-center rounded-full border border-black/10">
           <Plus className="size-5" />
         </button>
         <Button type="submit" disabled={pending} className="px-5">
