@@ -11,6 +11,8 @@ built the project. `docs/GUIDE.md` is the learning guide written for the user; k
   Cadence as a personal app and portfolio piece.
 - **Language: reply in the language she writes in** (usually Spanish; sometimes English). The app UI,
   code, comments and commits are in **English**.
+- **Reply style she asked for (Nov 2026): very short and structured.** ~80% of answers 1-2 sentences, no
+  emojis, no filler. Same for design: no decorative headers/subtitles in the UI.
 - **She wants to understand, not copy-paste.** After each piece of work: say what you built, how to test
   it, and explain the concepts worth learning, step by step, at her level. Only give a plain
   copy-paste answer if she explicitly asks for one.
@@ -30,8 +32,8 @@ built the project. `docs/GUIDE.md` is the learning guide written for the user; k
 - Clean, typed, commented for a student: comments explain *why*, in plain English. Match the existing
   comment density.
 - Pure logic goes in its own file with a unit test and **no DB imports**
-  (e.g. `chores/status.ts`, `reading/streak.ts`, `health/stats.ts`, `areas/activity.ts`, `agenda/recurrence.ts`,
-  `assistant/plan.ts`, `lib/dates.ts`, `lib/money.ts`). Don't mock the DB to test logic: extract it.
+  (e.g. `food/kcal.ts`, `weight/weight.ts`, `move/stats.ts`, `progress/progress.ts`, `avatar/sprite.ts`,
+  `assistant/plan.ts`, `lib/dates.ts`). Don't mock the DB to test logic: extract it.
 
 ## 3. Stack (newer than your training data — read the docs first)
 
@@ -60,99 +62,81 @@ changes (see §9).
 
 ## 5. Architecture
 
-```
-src/app/(auth)/…          login/register (no app shell)
-src/app/(app)/…           private pages; layout fetches data for the "+" button and renders BottomNav
-src/app/api/…             auth handlers, /api/receipts/[id] (private photo proxy)
-src/features/<module>/    queries.ts (reads, "server-only") · actions.ts ("use server") · schemas.ts · components/
-src/components/ui/        Sheet (native <dialog>), Field/Input, Button, Switch, SegmentedLinks, StatTiles, WeekDots, Private, Stars, IconColorPicker, PageHeader
-src/lib/                  db, auth, session (requireUserId/getUserSettings), ownership (ownedAreaId/userToday), dates, money, palette, storage, form helpers
-```
+Nov 2026: Cadence was rewritten from a general planner into a **weight-loss app** (her request: "wipe Cadence,
+keep the assistant and login"). Old modules (agenda, money, chores, areas, reading, health) were deleted;
+migration `…_weight_loss_app` drops their tables.
 
-Modules: agenda (tasks, recurring tasks, routines; Today/day/week/month views), expenses ("Money"),
-chores ("Home"), areas (weekly dashboard + private mode), reading ("Books", with ratings & reviews),
-health ("Move": workouts + user-defined metrics with an SVG chart), quick-add (contextual "+"),
-assistant (AI on Today), settings.
+```
+src/app/(auth)/…          login/register (glass card, no tab bar)
+src/app/(app)/…           home, food, food/add, food/shopping, weight, move, avatar, settings
+src/features/food/        kcal.ts (pure), queries, actions (meals + shopping), scan.ts (barcode/label), components/
+src/features/weight|move/ pure stats + queries + small client forms
+src/features/tracking/    actions for weight, move, avatar, settings, joining a household
+src/features/progress/    streak/level/avatar message (pure) + getProgress query
+src/features/avatar/      sprite.ts (pixel avatar builder, pure) + editor
+src/features/assistant/   voice overlay, planner (Groq), plan schema, execute
+src/components/ui/        Screen/TwoTone, Avatar, Button, field inputs, SegmentedLinks
+src/lib/                  db, auth, session, ownership (requireHouseholdId/userToday), household, dates, form helpers
+```
 
 ### Security rules (non-negotiable)
 - The user id comes **only** from the session: `requireUserId()`. Never from form data.
-- **Every** query/mutation filters by `userId` (`updateMany/deleteMany({ where: { id, userId } })`,
-  `findFirst({ where: { id, userId } })`). Related ids from the browser (areaId, categoryId…) are checked
-  for ownership (`ownedAreaId`).
+- **Food data** (Food, MealEntry, ShoppingItem) is filtered by `householdId` from `requireHouseholdId(userId)`;
+  meals shown are also filtered by `userId` (each person sees their own meals). **Personal data** (WeightEntry,
+  MoveEntry, avatar/settings) by `userId` only — joining a household must never share it.
+- Mutations use `updateMany/deleteMany({ where: { id, householdId | userId } })`. Planning for a partner checks
+  that the target user is in the same household.
 - Validate all input with Zod on the server. Anything from the AI model is untrusted input too.
-- Private mode (`settings.privateMode`) hides names/amounts **server-side** with `<Private>`.
-- Receipts: Vercel Blob `access: "private"`, served only via `/api/receipts/[expenseId]` after an
-  ownership check (401 logged out, 404 other users).
 
 ### Data model essentials (`prisma/schema.prisma`)
-- **Money = integer cents** (`amountCents`). Parse with `parseEuroInput`, show with `formatEuros`.
-- **Calendar days = `@db.Date`**, handled in code as `DayKey` strings `"YYYY-MM-DD"` (`lib/dates.ts`,
-  UTC arithmetic). "Today" is computed in the user's timezone (`todayKey(settings.timezone)`).
-- Recurring tasks/routines store a **rule** (`frequency`, `daysOfWeek` 0=Sun, `dayOfMonth`). Occurrences
-  are computed by `occursOn()`; only completions are stored (`@@unique([…, date])`). Missed recurring
-  items are never "overdue" (product decision: no guilt).
-- Archive (`archivedAt`) instead of delete for areas, recurring tasks, routines and chores, so history
-  still counts on the dashboard.
-- New users get settings, 7 default areas, 8 expense categories and 5 chores (`lib/new-user.ts`).
+- **Household** with `inviteCode` (e.g. `K7QF-2MXA`); users get one at sign-up (`setupNewUser`) or lazily
+  (`requireHouseholdId`) for older accounts. Joining moves your own meals to the new household.
+- **Food = one row per food per household** (`@@unique([householdId, name])`, `kcalPer100g`). MealEntry stores
+  its own `kcal` (history doesn't change if the food is edited). `eaten=false` = planned; only eaten counts.
+- **Weight = `kgTenths` Int**, one per user per day (upsert). Parse with `parseKg` (accepts "117,4").
+- **MoveEntry**: free `activity`, optional `amount` + `unit` (anything counts).
+- **Calendar days = `@db.Date`**, handled as `DayKey` strings (`lib/dates.ts`). "Today" in the user's timezone.
+- kcal goal is **set by her**, never suggested by the app (her decision). Default 1800.
 
 ### Hard-won pitfalls
-- **Hydration:** Node and Chrome format dates/currency differently ("Wed 23 Sept" vs "Wed, 23 Sept").
-  Format dates on the **server** and pass strings to Client Components; `formatEuros` is hand-written for
-  the same reason.
-- `Sheet`: the dialog `close` event fires when *we* close it too; `openRef` guards `onClose`.
-- `useOptimistic` + `startTransition` for instant toggles (`useOptimisticDone`).
-- React lint forbids `setState` inside effects; do it in event handlers.
-- Tests that use relative dates can break as the calendar moves; prefer exact selectors.
+- **Hydration:** format dates on the server. Browser-only feature checks (BarcodeDetector) use
+  `useSyncExternalStore(…, () => false)` so the server render matches.
+- Global element CSS (`input { font-size }`) must be inside `@layer base`, otherwise it beats Tailwind utilities.
+- Voice: the mic must start inside the click handler; `openAssistant()` dispatches a window event the overlay
+  handles synchronously.
+- When restarting `next start` in the sandbox, make sure the OLD server process is dead (find it in /proc by
+  cmdline `next-server`): a stale server serving a new build gives 500s on chunks.
 
-## 6. Design system: "liquid glass" with a yellow accent, color kept scarce
+## 6. Design system: smoky green glass (visionOS-like), green only
 
-- Fixed gradient background (`--bg-image`) + translucent surfaces with `backdrop-filter`. Utilities:
-  `glass`, `ios-list` (glass card), `ios-rows` (hairline separators, `--row-inset`), `section-title`,
-  `large-title`, `display-serif` (Instrument Serif, used sparingly: Today greeting, assistant), `tabular`.
-- The background is deliberately near-neutral (near-white in light, near-black in dark) with just a faint
-  yellow glow, not a colored gradient — color is scarce on purpose, so the one accent that exists reads.
-  Yellow has two tokens: **`accent-fill`** (#FFD60A fills; text on it = `accent-text`, dark — yellow is
-  too bright for white text to sit on reliably) and **`accent`** (ink for text/icons: yellow in dark mode,
-  deep amber #8a6500 in light mode, since pure yellow text is unreadable on a light background).
-  Light-mode surfaces are quite transparent (`--surface` at ~0.5 alpha) — she tried a more-transparent
-  version (~0.26) and preferred the less-transparent one; don't lower it again without asking.
-- Light (near-white, barely-yellow) and dark (near-black, barely-yellow) themes via
-  `prefers-color-scheme`. Check both. **She has rejected two earlier directions for this screen** (a
-  literal rainbow categorical palette, then a vivid/saturated multi-hue "atmospheric" background) and
-  also tried a green accent for a while before coming back to yellow — don't reintroduce any of those
-  without being asked.
-- Floating glass capsule tab bar with 7 tabs: Today, Agenda, Money, Home, Areas, Books, Move. Settings is
-  a gear icon on Today; Routines & repeating is the 🔁 icon in the Agenda header.
-- Area/category colors come from a **monochrome amber palette** (`lib/palette.ts`, CSS vars
-  `--c-blue`… — names are historical, values are all yellow/amber shades now, by product choice). Store
-  the light hex; render with `cssColor(hex)`. Because the swatches aren't hue-distinct, color never
-  carries meaning alone (always with a name/icon) — that's load-bearing now, not just good practice. For
-  charts, load the `dataviz` skill first.
-- Tone: calm and encouraging, never guilt ("could use some love", "Resting — no pressure"). The Health
-  module must never mention weight loss or dieting.
+Her references (Nov 2026): visionOS frosted panels, translucent moss-green glass cards with white text.
+- Background: misty green landscape made of gradients (`body` in `globals.css`), near-white top, moss bottom.
+- Each screen = **one big frosted card** (`<Screen>`, utility `glass-card`) that fills the space above the tab
+  bar, white text, one job per screen, content centered and big (`hero-number` ~100px).
+- Utilities: `glass-card`, `tile`, `pill-dark`, `accent-glow` (soft glowing pastel green #c8f5b0 — the ONLY
+  accent), `hero-number`, `pixelated`, `no-scrollbar`. Main button = white pill (`Button` variant `white`).
+- **Only green.** She rejected peach/orange/pink accents and "too much color". No dark-mode variant (the design
+  is a single look; `color-scheme: dark` only so native controls are light-on-dark).
+- **Pixel art ONLY for the avatar.** She explicitly rejected pixel icons and dot-matrix fonts elsewhere. Icons =
+  lucide line icons. Font = Inter.
+- Avatar: female/male × 3 skins × 3 faces × 3 hairs × 3 clothes. Female hair 2 = curly (she asked for cute curly
+  hair). Outline is dark green (Game Boy feel).
+- Tone: calm, encouraging, never guilt, **never comment on the body/dieting** (assistant prompt enforces it).
+- Mockups she approved along the way are in `mockups/` (HTML + PNG); the real app supersedes them.
 
 ## 7. Features with non-obvious behavior
 
-- **Contextual "+"** (`features/quick-add/quick-add.tsx`, `modeForPath`): Money → expense, Home → new
-  chore, Books → new book, Move → workout, Today/Agenda/Areas → task (date from the URL on day/week
-  views), otherwise the menu. "Something else…" opens the full menu.
-- **Expense quick add:** amount first (autofocus, decimal keyboard), one-tap category, or one word that is
-  matched to a category name ("transport") or becomes the note. Photos are compressed in the browser
-  (`lib/compress-image.ts`) before upload. Without `BLOB_READ_WRITE_TOKEN`, dev saves to `./.uploads`
-  (`LOCAL_UPLOADS=true` forces it in `next start`).
-- **AI assistant** (`features/assistant/`): browser speech recognition fills a textarea →
-  `planAssistantAction` calls Groq (`planner.ts`: `client.chat.completions.create` with
-  `response_format: { type: "json_schema", json_schema: { strict: true, schema: z.toJSONSchema(planSchema,
-  { target: "openai" }) } }`, model `openai/gpt-oss-120b` — one of the few Groq models that support
-  `strict: true`) → the result is re-validated with `planSchema.parse` (the model is untrusted input too)
-  → the user reviews and unticks proposals → `applyAssistantAction` re-validates again and `executeAction`
-  writes, matching names only against the user's rows (`findByName`, accent/case-insensitive). To add an
-  action kind: schema in `plan.ts` → `describeAction` → `executeAction` → test. Disabled (explanatory
-  card) when `GROQ_API_KEY` is missing.
-- Reading: logging pages runs a transaction (log + bookmark), auto-finishes at the last page. Books have
-  an optional 1–5 `rating` and `review`.
-- Demo seed (`prisma/seed.ts`): dates relative to today, seeded PRNG (deterministic screenshots), budget
-  900 €.
+- **Voice assistant** (`features/assistant/`): mic (tab bar centre or Home) → `VoiceOverlay` → speech recognition
+  fills text → `planAssistantAction` (Groq `openai/gpt-oss-120b`, strict JSON schema from `planSchema`) →
+  re-validated → user unticks → `applyAssistantAction` → `executeAction`. Actions: `log_food` (uses a known food's
+  kcal/100g when it matches and grams are given, otherwise the model's realistic estimate), `add_shopping`,
+  `log_weight`, `log_move`. To add one: `plan.ts` → `describeAction` → `executeAction` → test.
+- **Scan** (`food/scan.ts`): barcode decoded on-device with `BarcodeDetector` (Android Chrome only; button hidden
+  elsewhere) → Open Food Facts API. Label photo → resized in browser → Groq vision
+  `meta-llama/llama-4-scout-17b-16e-instruct` (json_object) → validated.
+- Home: avatar message, level (+1 per 5 logged days) and streak from `progress.ts`; tap avatar → editor.
+- Demo seed: `demo@cadence.app` (Nadia) + partner `alex@cadence.app` (same password, same household) with a
+  planned dinner by Alex today.
 
 ## 8. Deployment and environment
 
@@ -204,12 +188,14 @@ assistant (AI on Today), settings.
 
 ## 10. Git
 
-- Develop on **`claude/lucid-brahmagupta-cwb3ps`** and push there (`git push -u origin <branch>`). No PR
+- The weight-loss rewrite was developed on `claude/lucid-franklin-qyc5jw` (not yet merged into production as
+  of Nov 2026). Production deploys from **`claude/lucid-brahmagupta-cwb3ps`** — merging the rewrite there runs the
+  migration that DROPS the old planner tables on the live DB (ask her first).
+- Develop on the branch the session is told to use and push there (`git push -u origin <branch>`). No PR
   unless she asks. Commit messages: imperative summary + bullet body, ending with the attribution lines
   the harness provides. Never put a model name in commits or code.
 
 ## 11. Ideas she may ask for next (not started)
 
-Assistant memory of the last plan, push notifications for routines, yearly reading goal, a 7-day moving
-average on metric charts, expenses counted on the areas dashboard (`Expense.areaId` exists, no UI yet),
-offline support beyond the offline page, Spanish UI translation.
+Weekly meal planner view (plan several days at once), auto-add planned meal ingredients to shopping, avatar
+unlocks per level, push reminders, live barcode scanning on iPhone (needs a JS decoder library), Spanish UI.

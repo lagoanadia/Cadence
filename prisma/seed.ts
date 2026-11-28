@@ -1,15 +1,16 @@
-// Demo account with fake data, for portfolio screenshots.
+// Demo account with fake data, for screenshots and trying the app.
 // Run with: npx prisma db seed
-// It is safe to run many times: the demo user is deleted and created again.
+// Safe to run many times: the demo users are deleted and created again.
 // Dates are relative to "today", so the demo always looks alive.
 
 import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { db } from "../src/lib/db";
-import { addDays, type DayKey, dayKeyToDate, startOfWeek, todayKey } from "../src/lib/dates";
-import { setupNewUser } from "../src/lib/new-user";
+import { addDays, dayKeyToDate, todayKey } from "../src/lib/dates";
+import { newInviteCode } from "../src/lib/household";
 
 const DEMO_ID = "demo-user"; // fixed id, so an open demo session survives a re-seed
+const PARTNER_ID = "demo-partner";
 const DEMO_EMAIL = "demo@cadence.app";
 const DEMO_PASSWORD = "demo1234";
 
@@ -25,276 +26,111 @@ function seededRandom(seed: number): () => number {
   };
 }
 const random = seededRandom(42);
-const between = (min: number, max: number) => Math.round(min + random() * (max - min));
 
 async function main() {
   const today = todayKey("Europe/Madrid");
-  const monday = startOfWeek(today, 1);
   const day = (offset: number): Date => dayKeyToDate(addDays(today, offset));
 
-  // Cascade deletes remove all the demo user's data too
-  await db.user.deleteMany({ where: { id: DEMO_ID } });
+  // Cascade deletes remove the users' data; the household goes separately
+  const old = await db.user.findMany({ where: { id: { in: [DEMO_ID, PARTNER_ID] } }, select: { householdId: true } });
+  await db.user.deleteMany({ where: { id: { in: [DEMO_ID, PARTNER_ID] } } });
+  const oldHouseholds = old.map((u) => u.householdId).filter((id): id is string => id !== null);
+  await db.household.deleteMany({ where: { id: { in: oldHouseholds } } });
+
+  const household = await db.household.create({ data: { inviteCode: newInviteCode() } });
+  const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 12);
   await db.user.create({
     data: {
       id: DEMO_ID,
-      name: "Alex Demo",
+      name: "Nadia",
       email: DEMO_EMAIL,
-      passwordHash: await bcrypt.hash(DEMO_PASSWORD, 12),
+      passwordHash,
+      householdId: household.id,
+      settings: { create: { kcalGoal: 1800, avatarHair: 1 } },
     },
   });
-  await setupNewUser(DEMO_ID);
-
-  const areas = await db.area.findMany({ where: { userId: DEMO_ID } });
-  const area = (name: string): string => {
-    const found = areas.find((a) => a.name === name);
-    if (!found) throw new Error(`Missing area ${name}`);
-    return found.id;
-  };
-
-  // ── One-off tasks ──
-  await db.task.createMany({
-    data: [
-      { title: "Finish database practice exercises", date: day(-2), areaId: area("Studies") },
-      { title: "Book dentist appointment", date: day(-1), areaId: area("Personal Life") },
-      { title: "Read 20 pages of Atomic Habits", date: day(0), time: "21:30", areaId: area("Reading") },
-      { title: "Push portfolio project to GitHub", date: day(0), time: "18:00", areaId: area("Coding") },
-      { title: "Call grandma", date: day(0), areaId: area("Personal Life"), completedAt: new Date() },
-      { title: "Buy groceries", date: day(0), time: "12:00", areaId: area("Home"), completedAt: new Date() },
-      { title: "Kotlin exam", date: day(2), time: "09:00", areaId: area("Studies"), notes: "Unit 4 to 6" },
-      { title: "Yoga class", date: day(1), time: "19:00", areaId: area("Health & Movement") },
-      { title: "Review monthly budget", date: day(3), areaId: area("Finances") },
-      { title: "Refactor Android app navigation", date: day(4), areaId: area("Coding") },
-      { title: "Library: return books", date: day(6), areaId: area("Reading") },
-      { title: "Dinner with friends", date: day(9), time: "21:00", areaId: area("Personal Life") },
-      { title: "Submit FP project proposal", date: day(12), areaId: area("Studies") },
-      { title: "Clean up old notes", date: day(-5), areaId: area("Studies"), completedAt: new Date() },
-      { title: "Update CV", date: day(-4), areaId: area("Coding"), completedAt: new Date() },
-    ].map((task) => ({ ...task, userId: DEMO_ID })),
-  });
-
-  // ── Recurring tasks ──
-  const recurring = await db.recurringTask.createManyAndReturn({
-    data: [
-      { title: "Duolingo lesson", frequency: "DAILY" as const, areaId: area("Studies") },
-      {
-        title: "30 min coding practice",
-        frequency: "WEEKLY" as const,
-        daysOfWeek: [1, 3, 5],
-        time: "17:00",
-        areaId: area("Coding"),
-      },
-      { title: "Water the plants", frequency: "WEEKLY" as const, daysOfWeek: [0], areaId: area("Home") },
-      { title: "Pay rent", frequency: "MONTHLY" as const, dayOfMonth: 1, areaId: area("Finances") },
-    ].map((task) => ({ ...task, userId: DEMO_ID, startDate: day(-60) })),
-  });
-
-  // Completed occurrences on the last few days (some missed on purpose — that's life)
-  const duolingo = recurring[0];
-  const completions: { recurringTaskId: string; userId: string; date: Date }[] = [];
-  for (const offset of [-6, -5, -3, -2, -1]) {
-    completions.push({ recurringTaskId: duolingo.id, userId: DEMO_ID, date: day(offset) });
-  }
-  await db.recurringTaskCompletion.createMany({ data: completions });
-
-  // ── Routines ──
-  const morning = await db.routine.create({
+  await db.user.create({
     data: {
-      userId: DEMO_ID,
-      name: "Morning routine",
-      icon: "sunrise",
-      areaId: area("Personal Life"),
-      position: 0,
-      createdAt: day(-30),
-      steps: {
-        create: ["Make the bed", "Glass of water", "Stretch 5 minutes", "Breakfast"].map((title, position) => ({
-          title,
-          position,
-        })),
-      },
-    },
-    include: { steps: true },
-  });
-  await db.routine.create({
-    data: {
-      userId: DEMO_ID,
-      name: "Evening wind-down",
-      icon: "sparkles",
-      areaId: area("Health & Movement"),
-      position: 1,
-      frequency: "WEEKLY",
-      daysOfWeek: [0, 1, 2, 3, 4],
-      createdAt: day(-30),
-      steps: {
-        create: ["Plan tomorrow", "Phone away", "Read 10 minutes"].map((title, position) => ({ title, position })),
-      },
+      id: PARTNER_ID,
+      name: "Alex",
+      email: "alex@cadence.app",
+      passwordHash,
+      householdId: household.id,
+      settings: { create: { kcalGoal: 2400, avatarBody: "m", avatarHair: 0, avatarClothes: 1 } },
     },
   });
 
-  // Morning routine: fully done on past days of this week, half done today
-  const checks: { stepId: string; userId: string; date: Date }[] = [];
-  for (let d: DayKey = monday; d < today; d = addDays(d, 1)) {
-    for (const step of morning.steps) checks.push({ stepId: step.id, userId: DEMO_ID, date: dayKeyToDate(d) });
-  }
-  for (const step of morning.steps.slice(0, 2)) {
-    checks.push({ stepId: step.id, userId: DEMO_ID, date: dayKeyToDate(today) });
-  }
-  await db.routineStepCheck.createMany({ data: checks });
-
-  await seedExpenses(today, day);
-  await seedChores(today);
-  await seedReading(day, area("Reading"));
-  await seedHealth(day, area("Health & Movement"));
-  await db.userSettings.update({ where: { userId: DEMO_ID }, data: { monthlyBudgetCents: 90000 } });
-
-  console.log(`Demo account ready: ${DEMO_EMAIL} / ${DEMO_PASSWORD}`);
-}
-
-async function seedExpenses(today: DayKey, day: (offset: number) => Date) {
-  const categories = await db.expenseCategory.findMany({ where: { userId: DEMO_ID } });
-  const category = (name: string) => categories.find((c) => c.name === name)?.id ?? null;
-
-  // [days ago, euros, category, note]
-  const rows: [number, number, string, string | null][] = [
-    [0, 3.2, "Food", "coffee"],
-    [0, 24.85, "Groceries", null],
-    [1, 12.5, "Leisure", "cinema"],
-    [1, 1.5, "Transport", "bus"],
-    [2, 8.9, "Food", "lunch"],
-    [3, 45.0, "Health", "gym membership"],
-    [3, 1.5, "Transport", "bus"],
-    [4, 31.4, "Groceries", null],
-    [5, 19.99, "Shopping", "t-shirt"],
-    [6, 2.8, "Food", "coffee"],
-    [7, 60.0, "Home", "electricity"],
-    [8, 14.3, "Food", "pizza night"],
-    [9, 27.6, "Groceries", null],
-    [10, 9.99, "Leisure", "music subscription"],
-    [12, 1.5, "Transport", "bus"],
-    [13, 38.2, "Groceries", null],
-    [15, 22.0, "Leisure", "concert"],
-    [18, 350.0, "Home", "rent"],
-    [20, 16.45, "Food", "sushi"],
-    [24, 29.9, "Groceries", null],
-    [30, 12.0, "Transport", "train"],
-    [33, 41.3, "Groceries", null],
+  const foods = [
+    { name: "Chicken breast", kcalPer100g: 165 },
+    { name: "Rice", kcalPer100g: 130 },
+    { name: "Oats", kcalPer100g: 389 },
+    { name: "Banana", kcalPer100g: 89 },
+    { name: "Greek yogurt", kcalPer100g: 97 },
+    { name: "Salmon", kcalPer100g: 208 },
+    { name: "Eggs", kcalPer100g: 143 },
+    { name: "Apple", kcalPer100g: 52 },
   ];
-  const monthStart = `${today.slice(0, 7)}-01`;
-  await db.expense.createMany({
-    data: rows
-      // Only this month and last month, so "This month" never shows future-looking data
-      .filter(([daysAgo]) => addDays(today, -daysAgo) >= addDays(monthStart, -31))
-      .map(([daysAgo, euros, name, note]) => ({
-        userId: DEMO_ID,
-        amountCents: Math.round(euros * 100),
-        categoryId: category(name),
-        note,
-        date: day(-daysAgo),
-      })),
-  });
-}
+  await db.food.createMany({ data: foods.map((food) => ({ ...food, householdId: household.id })) });
+  const byName = new Map((await db.food.findMany({ where: { householdId: household.id } })).map((f) => [f.name, f]));
 
-async function seedChores(today: DayKey) {
-  const chores = await db.chore.findMany({ where: { userId: DEMO_ID } });
-  await db.chore.create({
-    data: { userId: DEMO_ID, name: "Water the plants", icon: "flower", frequencyDays: 3, position: chores.length },
-  });
-  // Days ago each chore was last done: some fresh, one overdue, one due soon
-  const lastDone: Record<string, number[]> = {
-    Laundry: [2, 6, 10],
-    Vacuuming: [9, 16],
-    Bathroom: [5, 12],
-    "Change bed sheets": [3],
-    "Take out recycling": [0, 5, 9],
+  const meal = (offset: number, slot: "BREAKFAST" | "LUNCH" | "DINNER" | "SNACK", name: string, grams: number, eaten = true, createdById = DEMO_ID) => {
+    const food = byName.get(name);
+    return {
+      householdId: household.id,
+      userId: DEMO_ID,
+      createdById,
+      date: day(offset),
+      slot,
+      foodId: food?.id ?? null,
+      name,
+      grams,
+      kcal: Math.round(((food?.kcalPer100g ?? 100) * grams) / 100),
+      eaten,
+    };
   };
-  const logs = chores.flatMap((chore) =>
-    (lastDone[chore.name] ?? []).map((daysAgo) => ({
-      choreId: chore.id,
-      userId: DEMO_ID,
-      date: dayKeyToDate(addDays(today, -daysAgo)),
-    })),
-  );
-  await db.choreLog.createMany({ data: logs });
-}
-
-async function seedReading(day: (offset: number) => Date, areaId: string) {
-  const reading = await db.book.create({
-    data: {
-      userId: DEMO_ID,
-      areaId,
-      title: "Atomic Habits",
-      author: "James Clear",
-      status: "READING",
-      currentPage: 142,
-      totalPages: 320,
-      startedAt: day(-12),
-    },
-  });
-  const second = await db.book.create({
-    data: {
-      userId: DEMO_ID,
-      areaId,
-      title: "Clean Code",
-      author: "Robert C. Martin",
-      status: "READING",
-      currentPage: 58,
-      totalPages: 464,
-      startedAt: day(-5),
-    },
-  });
-  await db.book.createMany({
-    data: [
-      { title: "The Pragmatic Programmer", author: "Hunt & Thomas", status: "WANT_TO_READ" as const },
-      { title: "Project Hail Mary", author: "Andy Weir", status: "WANT_TO_READ" as const },
-      {
-        title: "Klara and the Sun",
-        author: "Kazuo Ishiguro",
-        status: "FINISHED" as const,
-        currentPage: 303,
-        totalPages: 303,
-        finishedAt: day(-20),
-        rating: 5,
-        review: "Quiet and heartbreaking. Klara's hope stayed with me for days.",
-      },
-    ].map((book) => ({ ...book, userId: DEMO_ID, areaId })),
-  });
-  // A 5-day streak, with a gap before it
-  await db.readingLog.createMany({
-    data: [
-      ...[-4, -3, -2, -1, 0].map((offset) => ({ bookId: reading.id, date: day(offset), pages: between(8, 30) })),
-      { bookId: second.id, date: day(-2), pages: 15 },
-      { bookId: reading.id, date: day(-7), pages: 22 },
-    ].map((log) => ({ ...log, userId: DEMO_ID })),
-  });
-}
-
-async function seedHealth(day: (offset: number) => Date, areaId: string) {
-  await db.workout.createMany({
-    data: [
-      { daysAgo: 0, type: "walk", durationMin: 35, notes: "Around the park" },
-      { daysAgo: 1, type: "yoga", durationMin: 25, notes: null },
-      { daysAgo: 3, type: "gym", durationMin: 50, notes: "Upper body" },
-      { daysAgo: 5, type: "cycling", durationMin: 40, notes: null },
-      { daysAgo: 8, type: "walk", durationMin: 30, notes: null },
-      { daysAgo: 10, type: "gym", durationMin: 45, notes: null },
-      { daysAgo: 14, type: "swim", durationMin: 30, notes: "First time in months!" },
-    ].map(({ daysAgo, ...workout }) => ({ ...workout, userId: DEMO_ID, areaId, date: day(-daysAgo) })),
-  });
-
-  const steps = await db.metric.create({ data: { userId: DEMO_ID, areaId, name: "Steps", unit: "steps", position: 0 } });
-  const sleep = await db.metric.create({ data: { userId: DEMO_ID, areaId, name: "Sleep", unit: "h", position: 1 } });
-  const entries = [];
-  for (let offset = -29; offset <= 0; offset++) {
-    // Skip a few days: real logs have gaps
-    if (random() < 0.15) continue;
-    entries.push({ metricId: steps.id, userId: DEMO_ID, date: day(offset), value: between(4000, 11000) });
-    entries.push({ metricId: sleep.id, userId: DEMO_ID, date: day(offset), value: between(60, 85) / 10 });
+  const meals = [];
+  for (let offset = -6; offset < 0; offset++) {
+    meals.push(meal(offset, "BREAKFAST", "Oats", 60), meal(offset, "LUNCH", "Chicken breast", 180), meal(offset, "LUNCH", "Rice", 150));
+    meals.push(meal(offset, "DINNER", "Salmon", 150));
   }
-  await db.metricEntry.createMany({ data: entries });
+  meals.push(meal(0, "BREAKFAST", "Eggs", 120), meal(0, "LUNCH", "Chicken breast", 200), meal(0, "LUNCH", "Rice", 180));
+  meals.push(meal(0, "SNACK", "Apple", 180), meal(0, "DINNER", "Salmon", 170, false, PARTNER_ID));
+  await db.mealEntry.createMany({ data: meals });
+
+  await db.shoppingItem.createMany({
+    data: [
+      { name: "Chicken breast", quantity: "500 g" },
+      { name: "Salmon", quantity: "2" },
+      { name: "Rice", quantity: "1 kg" },
+      { name: "Spinach", quantity: "1 bag" },
+      { name: "Greek yogurt", quantity: "4" },
+      { name: "Oats", quantity: "1", done: true },
+    ].map((item) => ({ ...item, householdId: household.id })),
+  });
+
+  // A gentle downward line over five weeks, with real-life wobble
+  const weights = [];
+  let tenths = 1200;
+  for (let offset = -36; offset <= 0; offset += 3) {
+    tenths = Math.max(1170, tenths - Math.round(random() * 6) + 2);
+    weights.push({ userId: DEMO_ID, date: day(offset), kgTenths: offset === 0 ? 1174 : tenths });
+  }
+  await db.weightEntry.createMany({ data: weights });
+
+  const moves = [];
+  for (let offset = -27; offset <= 0; offset++) {
+    if (random() < 0.45 || offset === 0) moves.push({ userId: DEMO_ID, date: day(offset), activity: "walk", amount: 20 + Math.round(random() * 4) * 10, unit: "min" });
+    if (random() < 0.15) moves.push({ userId: DEMO_ID, date: day(offset), activity: "weights", amount: 3, unit: "sets" });
+  }
+  await db.moveEntry.createMany({ data: moves });
+
+  console.log(`Demo ready: ${DEMO_EMAIL} / ${DEMO_PASSWORD}`);
 }
 
 main()
-  .catch((error: unknown) => {
+  .then(() => db.$disconnect())
+  .catch(async (error) => {
     console.error(error);
-    process.exitCode = 1;
-  })
-  .finally(() => db.$disconnect());
+    await db.$disconnect();
+    process.exit(1);
+  });

@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Log in" };
 // Auth.js sends the user back here with ?error=… when an OAuth login fails
 const ERROR_MESSAGES: Record<string, string> = {
   OAuthAccountNotLinked:
-    "This email already has a Cadence account with a password. Log in with your email and password.",
+    "This email already has an account with a password. Log in with your email and password.",
   AccessDenied: "Access was denied. Please try again.",
 };
 
@@ -19,7 +19,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
   return (
     <div className="flex flex-col gap-4">
-      {errorMessage && <p className="rounded-[10px] bg-danger/10 px-3.5 py-2.5 text-[15px] text-danger">{errorMessage}</p>}
+      {errorMessage && <p className="rounded-2xl bg-black/25 px-4 py-2.5 text-[15px] text-danger">{errorMessage}</p>}
       <OAuthButtons google={oauthProviders.google} github={oauthProviders.github} />
       <AuthForm mode="login" />
     </div>

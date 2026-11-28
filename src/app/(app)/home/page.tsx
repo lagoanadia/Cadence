@@ -1,25 +1,57 @@
+import { Settings } from "lucide-react";
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/ui/page-header";
-import { getAgendaContext } from "@/features/agenda/context";
-import { ChoreList } from "@/features/chores/components/chore-list";
-import { listChores } from "@/features/chores/queries";
+import Link from "next/link";
+import { Avatar } from "@/components/ui/avatar";
+import { Screen } from "@/components/ui/screen";
+import { MicButton } from "@/features/assistant/mic-button";
+import { getProgress } from "@/features/progress/queries";
+import { formatDay } from "@/lib/dates";
+import { userToday } from "@/lib/ownership";
+import { requireUserId } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Home" };
 
+// Home = the avatar + the voice button. Talking is the fastest way to log anything.
 export default async function HomePage() {
-  const { userId, areas, today } = await getAgendaContext();
-  const chores = await listChores(userId, today);
-  const waiting = chores.filter((chore) => chore.status.kind === "overdue").length;
-  const doneToday = chores.filter((chore) => chore.status.kind === "done-today").length;
-
-  let subtitle = "Everything's looking fresh ✨";
-  if (waiting > 0) subtitle = `${waiting} ${waiting === 1 ? "chore could" : "chores could"} use some love`;
-  else if (doneToday > 0) subtitle = `${doneToday} done today — nice`;
+  const userId = await requireUserId();
+  const today = await userToday(userId);
+  const progress = await getProgress(userId, today);
 
   return (
-    <div className="flex flex-col gap-7">
-      <PageHeader title="Home" subtitle={subtitle} />
-      <ChoreList chores={chores} areas={areas} />
-    </div>
+    <Screen className="items-center text-center">
+      <div className="flex w-full items-center justify-between">
+        <span className="text-[15px] font-semibold">Level {progress.level}</span>
+        <span className="text-[15px] text-ink-soft">{formatDay(today, { weekday: "long", day: "numeric" })}</span>
+        <Link href="/settings" aria-label="Settings" className="flex size-10 items-center justify-center text-ink-soft">
+          <Settings className="size-5" />
+        </Link>
+      </div>
+
+      <div className="flex flex-1 flex-col items-center justify-center gap-5 py-4">
+        <p className="relative rounded-[22px] bg-white px-5 py-3 text-[17px] font-semibold text-[#1d2b1b] shadow-[0_10px_30px_rgba(0,0,0,0.15)]">
+          {progress.message}
+          <span className="absolute -bottom-1.5 left-1/2 size-3 -translate-x-1/2 rotate-45 bg-white" />
+        </p>
+        <Link href="/avatar" aria-label="Edit your avatar" className="block w-[min(62vw,240px)] transition active:scale-[0.98]">
+          <Avatar config={progress.avatar} className="w-full drop-shadow-[0_18px_24px_rgba(20,40,20,0.35)]" />
+        </Link>
+        <div className="flex w-full max-w-[280px] flex-col gap-2">
+          <div className="flex gap-1.5" aria-label={`This week: ${progress.week.filter((d) => d.logged).length} of 7 days logged`}>
+            {progress.week.map((day) => (
+              <span
+                key={day.day}
+                className={`h-2.5 flex-1 rounded-full ${day.logged ? "accent-glow" : day.future ? "bg-white/10" : "bg-white/22"} ${day.isToday ? "ring-2 ring-white/60 ring-offset-0" : ""}`}
+              />
+            ))}
+          </div>
+          <p className="text-[13px] text-ink-soft">
+            {progress.streak > 0 ? `${progress.streak} day streak` : "A new streak starts today"}
+          </p>
+        </div>
+      </div>
+
+      <MicButton />
+      <p className="mt-3 text-[15px] text-ink-soft">Tell me what you ate, weighed or did</p>
+    </Screen>
   );
 }

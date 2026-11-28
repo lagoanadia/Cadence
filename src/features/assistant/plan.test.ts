@@ -2,37 +2,33 @@ import { describe, expect, it } from "vitest";
 import { describeAction, findByName, normalize, planSchema } from "./plan";
 
 describe("normalize / findByName", () => {
+  const foods = [{ name: "Pechuga de pollo" }, { name: "Arroz" }];
+
   it("ignores case and accents", () => {
-    expect(normalize("  Café ")).toBe("cafe");
-    const items = [{ name: "Comida" }, { name: "Transporte" }];
-    expect(findByName(items, "comida")?.name).toBe("Comida");
+    expect(normalize("  Plátano ")).toBe("platano");
   });
 
-  it("accepts partial matches in both directions", () => {
-    const chores = [{ name: "Poner lavadora" }, { name: "Baño" }];
-    expect(findByName(chores, "lavadora")?.name).toBe("Poner lavadora");
-    expect(findByName(chores, "limpiar el baño")?.name).toBe("Baño");
-    expect(findByName(chores, "aspirar")).toBeNull();
-    expect(findByName(chores, null)).toBeNull();
+  it("matches exact names first, then partial ones", () => {
+    expect(findByName(foods, "arroz")?.name).toBe("Arroz");
+    expect(findByName(foods, "pollo")?.name).toBe("Pechuga de pollo");
+    expect(findByName(foods, "salmón")).toBeNull();
+    expect(findByName(foods, null)).toBeNull();
+  });
+});
+
+describe("describeAction", () => {
+  it("describes each kind of action", () => {
+    expect(
+      describeAction({ kind: "log_food", food: "chicken salad", grams: null, kcal: 420, slot: "LUNCH", date: "2026-11-28", planned: false }),
+    ).toBe("Lunch: chicken salad · 420 kcal");
+    expect(describeAction({ kind: "log_weight", kg: 117.4 })).toBe("Weight: 117.4 kg");
+    expect(describeAction({ kind: "log_move", activity: "walk", amount: 40, unit: "min", date: "2026-11-28" })).toBe("Move: walk · 40 min");
+    expect(describeAction({ kind: "add_shopping", item: "eggs", quantity: "12" })).toBe("Shopping: eggs · 12");
   });
 });
 
 describe("planSchema", () => {
-  it("accepts the kind of plan the model returns", () => {
-    const plan = planSchema.parse({
-      reply: "¡Hecho! Te he preparado 3 cosas.",
-      actions: [
-        { kind: "create_recurring_task", title: "Poner lavadora", frequency: "WEEKLY", daysOfWeek: [6], dayOfMonth: null, time: null, area: "Home" },
-        { kind: "set_budget", amountEuros: 240 },
-        { kind: "add_expense", amountEuros: 40, category: "Groceries", note: "supermercado", date: "2026-10-06" },
-      ],
-    });
-    expect(plan.actions).toHaveLength(3);
-    expect(describeAction(plan.actions[0])).toBe("Repeating: Poner lavadora · every Sat");
-    expect(describeAction(plan.actions[2])).toBe("Expense: 40,00 € · supermercado (Groceries)");
-  });
-
-  it("rejects unknown action kinds", () => {
-    expect(() => planSchema.parse({ reply: "", actions: [{ kind: "delete_everything" }] })).toThrow();
+  it("rejects actions the app doesn't know", () => {
+    expect(planSchema.safeParse({ reply: "ok", actions: [{ kind: "delete_everything" }] }).success).toBe(false);
   });
 });

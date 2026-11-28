@@ -1,23 +1,22 @@
 import type { ComponentProps } from "react";
 
-type Variant = "primary" | "secondary" | "plain" | "danger";
+type Variant = "white" | "dark" | "accent";
 
-// Pill buttons: yellow fill for the main action, glass for secondary, text-only for "plain"
+// White pill = the main action (like a visionOS button), dark pill = secondary
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-accent-fill text-accent-text shadow-[0_6px_20px_rgba(255,214,10,0.35)] active:opacity-85",
-  secondary: "glass text-accent active:opacity-70",
-  plain: "text-accent active:opacity-60",
-  danger: "bg-danger/10 text-danger active:opacity-70",
+  white: "bg-white text-[#1d2b1b] shadow-[0_8px_24px_rgba(0,0,0,0.18)] active:opacity-85",
+  dark: "pill-dark text-ink active:opacity-70",
+  accent: "accent-glow active:opacity-85",
 };
 
 type Props = ComponentProps<"button"> & {
   variant?: Variant;
 };
 
-export function Button({ variant = "primary", className = "", ...props }: Props) {
+export function Button({ variant = "white", className = "", ...props }: Props) {
   return (
     <button
-      className={`inline-flex h-[50px] items-center justify-center gap-2 rounded-full px-5 text-[17px] font-semibold transition disabled:opacity-40 ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex h-[52px] items-center justify-center gap-2 rounded-full px-6 text-[17px] font-semibold transition active:scale-[0.98] disabled:opacity-40 ${VARIANTS[variant]} ${className}`}
       {...props}
     />
   );

@@ -3,13 +3,10 @@
 import Groq from "groq-sdk";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { listChores } from "@/features/chores/queries";
-import { listCategories } from "@/features/expenses/queries";
-import { listBooks } from "@/features/reading/queries";
-import { db } from "@/lib/db";
+import { listFoods } from "@/features/food/queries";
 import { formatDay } from "@/lib/dates";
-import { userToday } from "@/lib/ownership";
-import { requireUserId } from "@/lib/session";
+import { requireHouseholdId, userToday } from "@/lib/ownership";
+import { getUserSettings, requireUserId } from "@/lib/session";
 import { type ActionResult, executeAction } from "./execute";
 import { actionSchema, type AssistantAction, describeAction } from "./plan";
 import { AssistantUnavailableError, planFromText } from "./planner";
@@ -22,28 +19,26 @@ export type PlanResult =
 
 const MAX_INPUT = 2000;
 
+/** The user's current hour (0-23) in their timezone, to guess breakfast/lunch/dinner. */
+function localHour(timeZone: string): number {
+  return Number(new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", hourCycle: "h23" }).format(new Date()));
+}
+
 /** Step 1: understand the text and PROPOSE actions. Nothing is saved here. */
 export async function planAssistantAction(text: string): Promise<PlanResult> {
   const userId = await requireUserId();
   const input = text.trim().slice(0, MAX_INPUT);
-  if (!input) return { status: "error", message: "Tell me what you need first 🙂" };
+  if (!input) return { status: "error", message: "Tell me what you did first." };
 
-  const today = await userToday(userId);
-  const [areas, categories, chores, books] = await Promise.all([
-    db.area.findMany({ where: { userId, archivedAt: null }, select: { name: true } }),
-    listCategories(userId),
-    listChores(userId, today),
-    listBooks(userId),
-  ]);
+  const [today, settings, householdId] = await Promise.all([userToday(userId), getUserSettings(userId), requireHouseholdId(userId)]);
+  const foods = await listFoods(householdId);
 
   try {
     const plan = await planFromText(input, {
       today,
       weekday: formatDay(today, { weekday: "long" }),
-      areas: areas.map((a) => a.name),
-      categories: categories.map((c) => c.name),
-      chores: chores.map((c) => c.name),
-      books: books.filter((b) => b.status === "READING").map((b) => b.title),
+      hour: localHour(settings.timezone),
+      foods: foods.slice(0, 200),
     });
     return {
       status: "ok",
@@ -71,11 +66,11 @@ export async function applyAssistantAction(actions: unknown): Promise<ActionResu
   const parsed = z.array(actionSchema).max(20).safeParse(actions);
   if (!parsed.success) return [{ label: "Plan", ok: false, error: "Invalid plan" }];
 
-  const today = await userToday(userId);
+  const [today, householdId] = await Promise.all([userToday(userId), requireHouseholdId(userId)]);
   const results: ActionResult[] = [];
-  // One by one, so one failing action (e.g. unknown chore) doesn't block the rest
+  // One by one, so one failing action doesn't block the rest
   for (const action of parsed.data) {
-    results.push(await executeAction(userId, action, today));
+    results.push(await executeAction(userId, householdId, action, today));
   }
   revalidatePath("/", "layout");
   return results;

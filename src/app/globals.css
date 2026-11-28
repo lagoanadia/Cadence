@@ -1,222 +1,144 @@
 @import "tailwindcss";
 
 /* ─────────────────────────────────────────────────────────────────────────
-   "Liquid glass" design tokens.
-   Surfaces are TRANSLUCENT white (rgba) and the page has a mostly-NEUTRAL
-   background with just a faint yellow glow — color is deliberately scarce,
-   so the one accent that exists (yellow) actually stands out. Colors are
-   named by ROLE (surface, muted…), so dark mode only swaps values.
-
-   Yellow accent has two roles:
-   - accent-fill: the yellow used for fills (buttons, selected chips), with
-     dark text on top (accent-text) — yellow is too bright for white text to
-     sit on reliably.
-   - accent: the "ink" for text and icons. On a light background pure yellow
-     text is unreadable, so light mode uses a deep amber instead.
+   "Smoky glass over a misty green world".
+   The page is a soft, hazy green landscape (only gradients, no image).
+   On top of it, each screen is ONE big frosted glass card with white text,
+   like visionOS panels. Green is the only color; the accent is a soft,
+   glowing pastel green used sparingly (selected day, main highlights).
+   The pixel avatar is the only pixel-art element in the app.
    ───────────────────────────────────────────────────────────────────────── */
 :root {
-  --bg: #f4f4f2;
-  --bg-image:
-    radial-gradient(50% 38% at 88% -6%, rgba(255, 214, 10, 0.16), transparent 70%),
-    radial-gradient(55% 42% at 6% 102%, rgba(255, 214, 10, 0.09), transparent 70%),
-    linear-gradient(180deg, #f8f8f6 0%, #eef0ec 100%);
-  --surface: rgba(255, 255, 255, 0.5);
-  --surface-2: rgba(255, 255, 255, 0.64);
-  --sheet: rgba(250, 250, 248, 0.78);
-  --border: rgba(255, 255, 255, 0.75);
-  --separator: rgba(60, 60, 67, 0.13);
-  --highlight: rgba(255, 255, 255, 0.9);
-  --sheen: rgba(255, 255, 255, 0.4);
-  --shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
-  --text: #1c1c1e;
-  --muted: rgba(60, 60, 67, 0.65);
-  --accent: #8a6500;
-  --accent-fill: #ffd60a;
-  --accent-soft: rgba(255, 214, 10, 0.24);
-  --accent-text: #1c1a10;
-  --danger: #c4161c;
-  --warning: #a8530a;
-  --warning-soft: rgba(255, 179, 64, 0.22);
-  --success: #1e7d3a;
-
-  /* Monochrome amber ramp (areas, categories, charts) — see src/lib/palette.ts.
-     Variable names are historical (they used to be different hues, then
-     green); only the values changed, so nothing that reads --c-blue etc.
-     needed to move. */
-  --c-blue: #c17800;
-  --c-orange: #f2b705;
-  --c-aqua: #d98f1f;
-  --c-yellow: #eda100;
-  --c-magenta: #a8651a;
-  --c-green: #8f5d00;
-  --c-violet: #6b4a00;
-  --c-red: #4a2e00;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #090a09;
-    --bg-image:
-      radial-gradient(50% 38% at 88% -6%, rgba(255, 214, 10, 0.2), transparent 70%),
-      radial-gradient(55% 42% at 6% 102%, rgba(170, 120, 10, 0.22), transparent 70%),
-      linear-gradient(180deg, #0a0c0a 0%, #0d100d 55%, #0a0b09 100%);
-    --surface: rgba(255, 255, 255, 0.06);
-    --surface-2: rgba(255, 255, 255, 0.11);
-    --sheet: rgba(14, 16, 14, 0.65);
-    --border: rgba(255, 255, 255, 0.14);
-    --separator: rgba(255, 255, 255, 0.09);
-    --highlight: rgba(255, 255, 255, 0.24);
-    --sheen: rgba(255, 255, 255, 0.06);
-    --shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
-    --text: #f5f5f7;
-    --muted: rgba(235, 235, 245, 0.62);
-    --accent: #ffd60a;
-    --accent-fill: #ffd60a;
-    --accent-soft: rgba(255, 214, 10, 0.16);
-    --accent-text: #1c1a10;
-    --danger: #ff6961;
-    --warning: #ffb340;
-    --warning-soft: rgba(255, 179, 64, 0.16);
-    --success: #30d158;
-
-    --c-blue: #e0a106;
-    --c-orange: #ffcf33;
-    --c-aqua: #f4b400;
-    --c-yellow: #ffd60a;
-    --c-magenta: #c98500;
-    --c-green: #ad7200;
-    --c-violet: #8f5e00;
-    --c-red: #6b4700;
-  }
+  --ink: #ffffff;
+  --ink-soft: rgba(255, 255, 255, 0.62);
+  --ink-faint: rgba(255, 255, 255, 0.38);
+  --glass: rgba(70, 130, 55, 0.12);
+  --glass-strong: rgba(40, 54, 38, 0.62);
+  --glass-line: rgba(255, 255, 255, 0.2);
+  --tile: rgba(255, 255, 255, 0.08);
+  --tile-line: rgba(255, 255, 255, 0.14);
+  --pill-dark: rgba(20, 60, 15, 0.22);
+  --accent: #c8f5b0; /* glowing pastel green */
+  --accent-deep: #1f3a1c; /* text on the accent */
+  --danger: #ffb3a8;
 }
 
 @theme inline {
-  --color-bg: var(--bg);
-  --color-surface: var(--surface);
-  --color-surface-2: var(--surface-2);
-  --color-border: var(--border);
-  --color-text: var(--text);
-  --color-muted: var(--muted);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
   --color-accent: var(--accent);
-  --color-accent-fill: var(--accent-fill);
-  --color-separator: var(--separator);
-  --color-accent-soft: var(--accent-soft);
-  --color-accent-text: var(--accent-text);
+  --color-accent-deep: var(--accent-deep);
   --color-danger: var(--danger);
-  --color-warning: var(--warning);
-  --color-warning-soft: var(--warning-soft);
-  --color-success: var(--success);
-  /* On Apple devices this is SF Pro; elsewhere Inter, which looks very similar */
-  --font-display: var(--font-serif), Georgia, serif;
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
-  color-scheme: light dark;
-  -webkit-tap-highlight-color: transparent;
-  -webkit-font-smoothing: antialiased;
+  background: #8fcf72;
+  color-scheme: dark; /* native controls (date pickers, keyboards) match the white-on-glass look */
 }
 
 body {
-  background-color: var(--bg);
-  /* The gradient stays put while content scrolls over it — that's what makes the glass visible */
-  background-image: var(--bg-image);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  /* Fresh green landscape: light sky, bright leaf greens, deep moss at the bottom */
+  background:
+    radial-gradient(55% 35% at 78% 6%, rgba(255, 255, 255, 0.45), transparent 70%),
+    radial-gradient(50% 40% at 8% 38%, rgba(150, 215, 110, 0.9), transparent 70%),
+    radial-gradient(60% 45% at 100% 60%, rgba(70, 160, 60, 0.85), transparent 70%),
+    radial-gradient(70% 40% at 20% 92%, rgba(25, 90, 30, 0.95), transparent 70%),
+    linear-gradient(180deg, #a9d98f 0%, #7cc35e 45%, #3f8a35 100%);
   background-attachment: fixed;
-  color: var(--text);
-  font-size: 17px; /* iOS body text size */
-  letter-spacing: -0.01em;
+  min-height: 100dvh;
 }
 
-/* ── Liquid glass ──
-   1. a translucent fill + a soft white "sheen" at the top (light hitting glass)
-   2. backdrop-filter: blurs and saturates whatever is BEHIND the element
-   3. a light border and an inner top highlight that make the edge look curved */
-@utility glass {
-  background-color: var(--surface);
-  background-image: linear-gradient(165deg, var(--sheen), transparent 60%);
-  -webkit-backdrop-filter: blur(34px) saturate(200%);
-  backdrop-filter: blur(34px) saturate(200%);
-  border: 1px solid var(--border);
+/* The one big frosted card each screen is built around */
+@utility glass-card {
+  background: linear-gradient(170deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.02) 45%), var(--glass);
+  backdrop-filter: blur(22px) saturate(1.6);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 38px;
   box-shadow:
-    inset 0 1px 0 var(--highlight),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.06),
-    var(--shadow);
+    0 30px 60px -20px rgba(20, 60, 20, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
-/* A grouped list is a big glass card; rows are separated by hairlines */
-@utility ios-list {
+/* Smaller translucent blocks inside the card */
+@utility tile {
+  background: var(--tile);
+  border: 1px solid var(--tile-line);
   border-radius: 24px;
-  overflow: hidden;
-  background-color: var(--surface);
-  background-image: linear-gradient(165deg, var(--sheen), transparent 60%);
-  -webkit-backdrop-filter: blur(34px) saturate(200%);
-  backdrop-filter: blur(34px) saturate(200%);
-  border: 1px solid var(--border);
+}
+
+/* Dark pill: chips, secondary buttons */
+@utility pill-dark {
+  background: var(--pill-dark);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+}
+
+/* The glowing green accent (selected things) */
+@utility accent-glow {
+  background: radial-gradient(circle at 35% 30%, #f1ffe8, var(--accent) 60%, #9fe07e);
+  color: var(--accent-deep);
   box-shadow:
-    inset 0 1px 0 var(--highlight),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.06),
-    var(--shadow);
+    0 0 28px rgba(190, 245, 160, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
-/* Separator between rows, starting where the text starts (like iOS) */
-@utility ios-rows {
-  & > * {
-    position: relative;
-  }
-  & > * + *::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    right: 0;
-    left: var(--row-inset, 16px);
-    height: 1px;
-    transform: scaleY(0.5);
-    transform-origin: top;
-    background: var(--separator);
-  }
-}
-
-/* Small grey section title above a grouped list */
-@utility section-title {
-  padding-inline: 16px;
-  font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  color: var(--muted);
-}
-
-@utility large-title {
-  font-size: 34px;
-  line-height: 1.15;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-/* Elegant serif, used sparingly (the Today greeting, the assistant) */
-@utility display-serif {
-  font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: -0.01em;
+/* Big numbers: tight and tabular so they don't jump while changing */
+@utility hero-number {
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
 }
 
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
 
-/* Sheets slide up from the bottom, with the easing curve iOS uses */
-@keyframes sheet-in {
-  from {
-    transform: translateY(100%);
+/* Pixel art must stay crisp when scaled */
+@utility pixelated {
+  image-rendering: pixelated;
+  shape-rendering: crispEdges;
+}
+
+/* In the base layer, so utility classes (e.g. a big number input) can override it */
+@layer base {
+  input,
+  select,
+  textarea {
+    font-size: 16px; /* below 16px iOS zooms into the field */
   }
-  to {
-    transform: translateY(0);
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--ink-faint);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  ::backdrop {
-    animation: none !important;
-    transition: none !important;
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(200, 245, 176, 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 26px rgba(200, 245, 176, 0);
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }

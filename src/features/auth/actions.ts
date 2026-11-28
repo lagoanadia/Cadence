@@ -33,7 +33,7 @@ export async function registerAction(_prev: FormState, formData: FormData): Prom
   await setupNewUser(user.id);
 
   // signIn() redirects by throwing a special error, so it must be the last call
-  await signIn("credentials", { email, password, redirectTo: "/today" });
+  await signIn("credentials", { email, password, redirectTo: "/home" });
   return { status: "success" };
 }
 
@@ -42,7 +42,7 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
     await signIn("credentials", {
       email: formData.get("email"),
       password: formData.get("password"),
-      redirectTo: "/today",
+      redirectTo: "/home",
     });
     return { status: "success" };
   } catch (error) {
@@ -54,7 +54,7 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
 }
 
 export async function oauthSignInAction(provider: "google" | "github"): Promise<void> {
-  await signIn(provider, { redirectTo: "/today" });
+  await signIn(provider, { redirectTo: "/home" });
 }
 
 export async function signOutAction(): Promise<void> {

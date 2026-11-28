@@ -17,17 +17,13 @@ export async function requireUserId(): Promise<string> {
 
 export type UserSettingsData = {
   timezone: string;
-  weekStartsOn: number;
-  privateMode: boolean;
-  monthlyBudgetCents: number | null;
+  kcalGoal: number;
 };
 
 export async function getUserSettings(userId: string): Promise<UserSettingsData> {
   const settings = await db.userSettings.findUnique({ where: { userId } });
   return {
     timezone: settings?.timezone ?? "Europe/Madrid",
-    weekStartsOn: settings?.weekStartsOn ?? 1,
-    privateMode: settings?.privateMode ?? false,
-    monthlyBudgetCents: settings?.monthlyBudgetCents ?? null,
+    kcalGoal: settings?.kcalGoal ?? 1800,
   };
 }

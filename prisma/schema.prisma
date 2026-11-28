@@ -1,8 +1,9 @@
 // Cadence — data model
 // Conventions:
-// - Money is stored as whole cents (Int), never Float.
 // - `date` fields use @db.Date: a calendar day with no time and no timezone.
-// - Every table the user logs into carries `userId`, so every query can filter by it.
+// - Personal data (weight, movement, avatar) carries `userId`.
+// - Food data (foods, meals, shopping list) carries `householdId`, because a
+//   household (e.g. a couple) plans and cooks together. Every query filters by it.
 
 generator client {
   provider = "prisma-client"
@@ -23,24 +24,14 @@ model User {
   image         String?
   passwordHash  String? // null when the user only signs in with Google/GitHub
   createdAt     DateTime  @default(now())
+  householdId   String?
 
-  accounts          Account[]
-  settings          UserSettings?
-  areas             Area[]
-  tasks             Task[]
-  recurringTasks    RecurringTask[]
-  recurringDone     RecurringTaskCompletion[]
-  routines          Routine[]
-  routineChecks     RoutineStepCheck[]
-  expenses          Expense[]
-  expenseCategories ExpenseCategory[]
-  chores            Chore[]
-  choreLogs         ChoreLog[]
-  books             Book[]
-  readingLogs       ReadingLog[]
-  workouts          Workout[]
-  metrics           Metric[]
-  metricEntries     MetricEntry[]
+  household Household?    @relation(fields: [householdId], references: [id], onDelete: SetNull)
+  accounts  Account[]
+  settings  UserSettings?
+  meals     MealEntry[]
+  weights   WeightEntry[]
+  moves     MoveEntry[]
 }
 
 // Standard Auth.js model: one row per linked OAuth provider (Google, GitHub)
@@ -63,271 +54,116 @@ model Account {
 }
 
 model UserSettings {
-  userId             String  @id
-  privateMode        Boolean @default(false)
-  monthlyBudgetCents Int?
-  weekStartsOn       Int     @default(1) // 0 = Sunday, 1 = Monday
-  timezone           String  @default("Europe/Madrid")
-  user               User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId        String @id
+  timezone      String @default("Europe/Madrid")
+  kcalGoal      Int    @default(1800) // set by the user, never suggested by the app
+  // Pixel avatar: see src/features/avatar/sprite.ts
+  avatarBody    String @default("f") // "f" | "m"
+  avatarSkin    Int    @default(0)
+  avatarFace    Int    @default(0)
+  avatarHair    Int    @default(0)
+  avatarClothes Int    @default(0)
+  user          User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
-// ─────────────────────────── Growth areas ───────────────────────────
+// ─────────────────────────── Shared food side ───────────────────────────
 
-model Area {
-  id         String    @id @default(cuid())
+/// A group of people who share foods, meals and the shopping list.
+/// Everyone gets their own on sign-up; a partner joins with the invite code.
+model Household {
+  id         String   @id @default(cuid())
+  inviteCode String   @unique
+  createdAt  DateTime @default(now())
+
+  members  User[]
+  foods    Food[]
+  meals    MealEntry[]
+  shopping ShoppingItem[]
+}
+
+/// ONE entry per food ("chicken breast"), not five variants.
+/// kcal are per 100 g, so any portion can be computed.
+model Food {
+  id          String   @id @default(cuid())
+  householdId String
+  name        String
+  kcalPer100g Int
+  createdAt   DateTime @default(now())
+
+  household Household   @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  meals     MealEntry[]
+
+  @@unique([householdId, name])
+}
+
+enum MealSlot {
+  BREAKFAST
+  LUNCH
+  DINNER
+  SNACK
+}
+
+/// Something someone ate (eaten = true) or something planned for them (eaten = false).
+/// `kcal` is stored, so editing a food later doesn't rewrite history.
+model MealEntry {
+  id          String   @id @default(cuid())
+  householdId String
+  userId      String // who eats it
+  createdById String // who wrote it (it may be the partner planning dinner)
+  date        DateTime @db.Date
+  slot        MealSlot
+  foodId      String?
+  name        String
+  grams       Int?
+  kcal        Int
+  eaten       Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  food      Food?     @relation(fields: [foodId], references: [id], onDelete: SetNull)
+
+  @@index([userId, date])
+}
+
+model ShoppingItem {
+  id          String   @id @default(cuid())
+  householdId String
+  name        String
+  quantity    String?
+  done        Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+
+  @@index([householdId])
+}
+
+// ─────────────────────────── Personal tracking ───────────────────────────
+
+/// One weight per day, in tenths of a kilo (117.4 kg → 1174) so it's an exact integer.
+model WeightEntry {
+  id         String   @id @default(cuid())
   userId     String
-  name       String
-  icon       String // key of AREA_ICONS in src/components/icons.tsx
-  color      String // hex, e.g. "#6366f1"
-  position   Int       @default(0)
-  archivedAt DateTime?
-  createdAt  DateTime  @default(now())
-  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date       DateTime @db.Date
+  kgTenths   Int
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  tasks          Task[]
-  recurringTasks RecurringTask[]
-  routines       Routine[]
-  expenses       Expense[]
-  chores         Chore[]
-  books          Book[]
-  workouts       Workout[]
-  metrics        Metric[]
-
-  @@unique([userId, name])
+  @@unique([userId, date])
 }
 
-// ─────────────────────────── Agenda ───────────────────────────
-
-enum Frequency {
-  DAILY // every day
-  WEEKLY // on the days listed in daysOfWeek (covers "weekly" and "specific weekdays")
-  MONTHLY // on dayOfMonth (clamped to the last day of short months)
-}
-
-model Task {
-  id          String    @id @default(cuid())
-  userId      String
-  title       String
-  notes       String?
-  date        DateTime  @db.Date
-  time        String? // "HH:mm"
-  areaId      String?
-  completedAt DateTime?
-  createdAt   DateTime  @default(now())
-  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  area        Area?     @relation(fields: [areaId], references: [id], onDelete: SetNull)
-
-  @@index([userId, date])
-}
-
-model RecurringTask {
-  id          String                    @id @default(cuid())
-  userId      String
-  title       String
-  time        String?
-  areaId      String?
-  frequency   Frequency
-  daysOfWeek  Int[] // 0 = Sunday … 6 = Saturday (only for WEEKLY)
-  dayOfMonth  Int? // 1–31 (only for MONTHLY)
-  startDate   DateTime                  @db.Date
-  endDate     DateTime?                 @db.Date
-  archivedAt  DateTime?
-  createdAt   DateTime                  @default(now())
-  user        User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  area        Area?                     @relation(fields: [areaId], references: [id], onDelete: SetNull)
-  completions RecurringTaskCompletion[]
-}
-
-model RecurringTaskCompletion {
-  id              String        @id @default(cuid())
-  recurringTaskId String
-  userId          String
-  date            DateTime      @db.Date
-  recurringTask   RecurringTask @relation(fields: [recurringTaskId], references: [id], onDelete: Cascade)
-  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([recurringTaskId, date])
-  @@index([userId, date])
-}
-
-model Routine {
-  id         String        @id @default(cuid())
-  userId     String
-  name       String
-  icon       String?
-  areaId     String?
-  frequency  Frequency     @default(DAILY)
-  daysOfWeek Int[]
-  dayOfMonth Int?
-  position   Int           @default(0)
-  archivedAt DateTime?
-  createdAt  DateTime      @default(now())
-  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  area       Area?         @relation(fields: [areaId], references: [id], onDelete: SetNull)
-  steps      RoutineStep[]
-}
-
-model RoutineStep {
-  id        String             @id @default(cuid())
-  routineId String
-  title     String
-  position  Int
-  routine   Routine            @relation(fields: [routineId], references: [id], onDelete: Cascade)
-  checks    RoutineStepCheck[]
-}
-
-model RoutineStepCheck {
-  id     String      @id @default(cuid())
-  stepId String
-  userId String
-  date   DateTime    @db.Date
-  step   RoutineStep @relation(fields: [stepId], references: [id], onDelete: Cascade)
-  user   User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([stepId, date])
-  @@index([userId, date])
-}
-
-// ─────────────────────────── Expenses ───────────────────────────
-
-model ExpenseCategory {
-  id       String    @id @default(cuid())
-  userId   String
-  name     String
-  icon     String
-  color    String
-  position Int       @default(0)
-  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  expenses Expense[]
-
-  @@unique([userId, name])
-}
-
-model Expense {
-  id          String           @id @default(cuid())
-  userId      String
-  amountCents Int // 12,50 € → 1250
-  categoryId  String?
-  note        String?
-  date        DateTime         @db.Date
-  receiptPath String? // private Blob pathname, served through /api/receipts/[id]
-  areaId      String?
-  createdAt   DateTime         @default(now())
-  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  category    ExpenseCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  area        Area?            @relation(fields: [areaId], references: [id], onDelete: SetNull)
-
-  @@index([userId, date])
-}
-
-// ─────────────────────────── Home / chores ───────────────────────────
-
-model Chore {
-  id            String     @id @default(cuid())
-  userId        String
-  name          String
-  icon          String?
-  frequencyDays Int? // ideal frequency: "every 7 days"
-  areaId        String?
-  position      Int        @default(0)
-  archivedAt    DateTime?
-  createdAt     DateTime   @default(now())
-  user          User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  area          Area?      @relation(fields: [areaId], references: [id], onDelete: SetNull)
-  logs          ChoreLog[]
-}
-
-model ChoreLog {
+/// Any movement counts. The user decides what to measure: "walk 40 min",
+/// "weights 3 sets", "dance" with no number at all.
+model MoveEntry {
   id        String   @id @default(cuid())
-  choreId   String
   userId    String
   date      DateTime @db.Date
+  activity  String
+  amount    Int?
+  unit      String?
   createdAt DateTime @default(now())
-  chore     Chore    @relation(fields: [choreId], references: [id], onDelete: Cascade)
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([choreId, date])
   @@index([userId, date])
-}
-
-// ─────────────────────────── Reading ───────────────────────────
-
-enum BookStatus {
-  WANT_TO_READ
-  READING
-  FINISHED
-}
-
-model Book {
-  id          String       @id @default(cuid())
-  userId      String
-  title       String
-  author      String?
-  status      BookStatus   @default(WANT_TO_READ)
-  currentPage Int          @default(0)
-  totalPages  Int?
-  startedAt   DateTime?
-  finishedAt  DateTime?
-  rating      Int? // 1–5 stars, optional
-  review      String? // your own thoughts about the book
-  areaId      String?
-  createdAt   DateTime     @default(now())
-  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  area        Area?        @relation(fields: [areaId], references: [id], onDelete: SetNull)
-  logs        ReadingLog[]
-}
-
-model ReadingLog {
-  id     String   @id @default(cuid())
-  userId String
-  bookId String
-  date   DateTime @db.Date
-  pages  Int
-  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  book   Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
-
-  @@index([userId, date])
-}
-
-// ─────────────────────────── Health & Movement ───────────────────────────
-
-model Workout {
-  id          String   @id @default(cuid())
-  userId      String
-  type        String // "walk", "gym", "yoga" or anything the user types
-  durationMin Int
-  notes       String?
-  date        DateTime @db.Date
-  areaId      String?
-  createdAt   DateTime @default(now())
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  area        Area?    @relation(fields: [areaId], references: [id], onDelete: SetNull)
-
-  @@index([userId, date])
-}
-
-model Metric {
-  id       String        @id @default(cuid())
-  userId   String
-  name     String
-  unit     String?
-  position Int           @default(0)
-  areaId   String?
-  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  area     Area?         @relation(fields: [areaId], references: [id], onDelete: SetNull)
-  entries  MetricEntry[]
-
-  @@unique([userId, name])
-}
-
-model MetricEntry {
-  id       String   @id @default(cuid())
-  metricId String
-  userId   String
-  date     DateTime @db.Date
-  value    Float
-  metric   Metric   @relation(fields: [metricId], references: [id], onDelete: Cascade)
-  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([metricId, date])
 }

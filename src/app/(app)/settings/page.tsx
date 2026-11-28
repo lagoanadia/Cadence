@@ -1,50 +1,51 @@
-import { LogOut } from "lucide-react";
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/ui/page-header";
-import { PrivateModeRow } from "@/features/areas/components/area-controls";
+import { Button } from "@/components/ui/button";
+import { Screen } from "@/components/ui/screen";
 import { signOutAction } from "@/features/auth/actions";
-import { SettingsForm } from "@/features/settings/settings-form";
-import { auth } from "@/lib/auth";
+import { listMembers } from "@/features/food/queries";
+import { JoinHouseholdForm, SettingsForm } from "@/features/tracking/settings-forms";
+import { db } from "@/lib/db";
+import { requireHouseholdId } from "@/lib/ownership";
 import { getUserSettings, requireUserId } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
   const userId = await requireUserId();
-  const [session, settings] = await Promise.all([auth(), getUserSettings(userId)]);
-  const name = session?.user.name ?? "You";
+  const householdId = await requireHouseholdId(userId);
+  const [settings, household, members] = await Promise.all([
+    getUserSettings(userId),
+    db.household.findUnique({ where: { id: householdId }, select: { inviteCode: true } }),
+    listMembers(householdId),
+  ]);
+  const partners = members.filter((m) => m.id !== userId);
 
   return (
-    <div className="flex flex-col gap-7">
-      <PageHeader title="Settings" back={{ href: "/today", label: "Today" }} />
+    <Screen className="gap-7">
+      <h1 className="text-[17px] font-semibold">Settings</h1>
 
-      <section className="ios-list flex items-center gap-3 p-4">
-        <span className="flex size-14 items-center justify-center rounded-full bg-gradient-to-br from-[var(--c-blue)] to-[var(--c-violet)] text-[22px] font-semibold text-white">
-          {name.charAt(0).toUpperCase()}
-        </span>
-        <span className="min-w-0">
-          <span className="block text-[20px] font-semibold">{name}</span>
-          <span className="block truncate text-[15px] text-muted">{session?.user.email}</span>
-        </span>
+      <SettingsForm kcalGoal={settings.kcalGoal} timezone={settings.timezone} />
+
+      <section className="tile flex flex-col gap-3 p-4">
+        <h2 className="text-[17px] font-semibold">
+          Shared food
+          <span className="block text-[14px] font-normal text-ink-soft">
+            {partners.length > 0
+              ? `You share meals and shopping with ${partners.map((p) => p.name).join(", ")}.`
+              : "Share meals and the shopping list with your partner. Weight and movement stay private."}
+          </span>
+        </h2>
+        <p className="text-[14px] text-ink-soft">
+          Your code: <span className="font-semibold tracking-widest text-ink tabular">{household?.inviteCode}</span>
+        </p>
+        <JoinHouseholdForm />
       </section>
 
-      <PrivateModeRow privateMode={settings.privateMode} />
-
-      <SettingsForm
-        timezone={settings.timezone}
-        weekStartsOn={settings.weekStartsOn}
-        timezones={Intl.supportedValuesOf("timeZone")}
-      />
-
-      <form action={signOutAction}>
-        <button
-          type="submit"
-          className="ios-list flex w-full items-center justify-center gap-2 px-4 py-3 text-[17px] text-danger active:bg-surface-2"
-        >
-          <LogOut className="size-5" />
+      <form action={signOutAction} className="mt-auto">
+        <Button type="submit" variant="dark" className="w-full">
           Log out
-        </button>
+        </Button>
       </form>
-    </div>
+    </Screen>
   );
 }

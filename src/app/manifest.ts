@@ -6,13 +6,13 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Cadence",
     short_name: "Cadence",
-    description: "One calm place for your plans, habits, home and money.",
-    start_url: "/today",
+    description: "Log food, weight and movement by voice.",
+    start_url: "/home",
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#ffc300",
-    theme_color: "#ffc300",
+    background_color: "#8fcf72",
+    theme_color: "#8fcf72",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },

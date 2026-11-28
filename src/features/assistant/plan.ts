@@ -1,71 +1,48 @@
 import { z } from "zod";
+import { MEAL_SLOTS, SLOT_LABELS } from "@/features/food/kcal";
 
-// The assistant turns free text ("tengo que poner la lavadora cada semana y hoy
-// gasté 40 € en el súper") into a PLAN: a list of small, typed actions.
+// The assistant turns what you say ("I walked 40 minutes and had a chicken
+// salad for lunch") into a PLAN: a list of small, typed actions.
 // Nothing is saved until the user reviews the plan and confirms it.
 //
-// This schema is sent to Claude as a "structured output": the API guarantees
-// the answer is JSON matching it. Every field is required; "no value" is null
-// (structured outputs work best without optional fields).
+// This schema is sent to the model as a "structured output": the API
+// guarantees the answer is JSON matching it. Every field is required; "no
+// value" is null (structured outputs work best without optional fields).
 
 const dayKey = z.string().describe("Date as YYYY-MM-DD");
-const time = z.string().nullable().describe("24h time HH:mm, or null if no time was mentioned");
-const areaName = z.string().nullable().describe("One of the user's area names, exactly as listed, or null");
 
 export const actionSchema = z.discriminatedUnion("kind", [
   z.object({
-    kind: z.literal("create_task"),
-    title: z.string(),
+    kind: z.literal("log_food"),
+    food: z.string().describe("Simple food name in the user's language, e.g. 'chicken salad'. Use a known food name exactly if it matches."),
+    grams: z.number().int().nullable().describe("Portion in grams if said or obvious, else null"),
+    kcal: z.number().int().describe("Realistic estimated kcal for the whole portion (a normal home portion if not said)"),
+    slot: z.enum(MEAL_SLOTS),
     date: dayKey,
-    time,
-    area: areaName,
+    planned: z.boolean().describe("true if they're PLANNING to eat it later, false if they already ate it"),
   }),
   z.object({
-    kind: z.literal("create_recurring_task"),
-    title: z.string(),
-    frequency: z.enum(["DAILY", "WEEKLY", "MONTHLY"]),
-    daysOfWeek: z.array(z.number().int()).describe("For WEEKLY: 0=Sunday … 6=Saturday. Empty otherwise."),
-    dayOfMonth: z.number().int().nullable().describe("For MONTHLY: 1-31. Null otherwise."),
-    time,
-    area: areaName,
+    kind: z.literal("add_shopping"),
+    item: z.string(),
+    quantity: z.string().nullable().describe("e.g. '500 g', '2', or null"),
   }),
   z.object({
-    kind: z.literal("add_expense"),
-    amountEuros: z.number(),
-    category: z.string().nullable().describe("One of the user's expense category names, or null"),
-    note: z.string().nullable().describe("A short description, e.g. 'supermercado'"),
+    kind: z.literal("log_weight"),
+    kg: z.number().describe("Body weight in kg, e.g. 117.4"),
+  }),
+  z.object({
+    kind: z.literal("log_move"),
+    activity: z.string().describe("Short activity name, e.g. 'walk', 'weights', 'dance'"),
+    amount: z.number().int().nullable().describe("How much, if said, else null"),
+    unit: z.string().nullable().describe("min, steps, km, sets, reps… or null"),
     date: dayKey,
-  }),
-  z.object({
-    kind: z.literal("set_budget"),
-    amountEuros: z.number().describe("Monthly budget in euros"),
-  }),
-  z.object({
-    kind: z.literal("chore_done"),
-    chore: z.string().describe("One of the user's chore names"),
-  }),
-  z.object({
-    kind: z.literal("create_chore"),
-    name: z.string(),
-    frequencyDays: z.number().int().nullable().describe("Ideal frequency in days (weekly = 7), or null"),
-  }),
-  z.object({
-    kind: z.literal("log_workout"),
-    type: z.string().describe("e.g. walk, run, gym, yoga"),
-    minutes: z.number().int(),
-    date: dayKey,
-  }),
-  z.object({
-    kind: z.literal("log_pages"),
-    book: z.string().describe("Title of one of the user's books being read"),
-    pages: z.number().int(),
   }),
 ]);
 
 export type AssistantAction = z.infer<typeof actionSchema>;
 
 export const planSchema = z.object({
-  reply: z.string().describe("One or two short, warm sentences to the user, in the user's language"),
+  reply: z.string().describe("One short, warm sentence to the user, in the user's language"),
   actions: z.array(actionSchema),
 });
 
@@ -74,14 +51,12 @@ export type AssistantPlan = z.infer<typeof planSchema>;
 /** What the model needs to know about this user to map words to real things. */
 export type AssistantContext = {
   today: string; // YYYY-MM-DD
-  weekday: string; // e.g. "Tuesday"
-  areas: string[];
-  categories: string[];
-  chores: string[];
-  books: string[]; // books being read
+  weekday: string;
+  hour: number; // user's local hour, to guess the meal
+  foods: { name: string; kcalPer100g: number }[];
 };
 
-/** Case- and accent-insensitive comparison: "Lavadora" matches "lavadora". */
+/** Case- and accent-insensitive comparison: "Pollo" matches "pollo". */
 export function normalize(text: string): string {
   return text
     .normalize("NFD")
@@ -90,7 +65,7 @@ export function normalize(text: string): string {
     .toLowerCase();
 }
 
-/** Finds the item whose name matches; also accepts partial matches ("lavadora" → "Poner lavadora"). */
+/** Finds the item whose name matches; also accepts partial matches. */
 export function findByName<T extends { name: string }>(items: T[], name: string | null): T | null {
   if (!name) return null;
   const wanted = normalize(name);
@@ -104,29 +79,13 @@ export function findByName<T extends { name: string }>(items: T[], name: string 
 /** Short human description of an action, shown in the review list. */
 export function describeAction(action: AssistantAction): string {
   switch (action.kind) {
-    case "create_task":
-      return `Task: ${action.title} · ${action.date}${action.time ? ` ${action.time}` : ""}`;
-    case "create_recurring_task": {
-      const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-      const when =
-        action.frequency === "DAILY"
-          ? "every day"
-          : action.frequency === "WEEKLY"
-            ? `every ${action.daysOfWeek.map((d) => days[d] ?? "?").join(", ")}`
-            : `monthly on day ${action.dayOfMonth ?? "?"}`;
-      return `Repeating: ${action.title} · ${when}`;
-    }
-    case "add_expense":
-      return `Expense: ${action.amountEuros.toFixed(2).replace(".", ",")} €${action.note ? ` · ${action.note}` : ""}${action.category ? ` (${action.category})` : ""}`;
-    case "set_budget":
-      return `Monthly budget: ${action.amountEuros} €`;
-    case "chore_done":
-      return `Chore done: ${action.chore}`;
-    case "create_chore":
-      return `New chore: ${action.name}${action.frequencyDays ? ` · every ${action.frequencyDays} days` : ""}`;
-    case "log_workout":
-      return `Workout: ${action.type} · ${action.minutes} min`;
-    case "log_pages":
-      return `Reading: ${action.pages} pages of ${action.book}`;
+    case "log_food":
+      return `${action.planned ? "Plan" : SLOT_LABELS[action.slot]}: ${action.food}${action.grams ? ` (${action.grams} g)` : ""} · ${action.kcal} kcal`;
+    case "add_shopping":
+      return `Shopping: ${action.item}${action.quantity ? ` · ${action.quantity}` : ""}`;
+    case "log_weight":
+      return `Weight: ${action.kg.toFixed(1)} kg`;
+    case "log_move":
+      return `Move: ${action.activity}${action.amount ? ` · ${action.amount}${action.unit ? ` ${action.unit}` : ""}` : ""}`;
   }
 }
