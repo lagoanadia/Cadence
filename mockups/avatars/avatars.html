@@ -1,0 +1,121 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,sans-serif;background:#eef1ec;display:flex;gap:24px;padding:24px}
+.phone{width:390px;height:844px;background:linear-gradient(180deg,#fbfcfa,#f1f5ef);padding:16px 14px;display:flex;flex-direction:column}
+.card{flex:1;background:rgba(255,255,255,.75);border:1px solid #fff;border-radius:38px;box-shadow:0 24px 60px -24px rgba(40,80,30,.22);padding:24px;display:flex;flex-direction:column;align-items:center;color:#1b2a1a}
+.top{width:100%;display:flex;justify-content:space-between;font-size:15px}
+.top b{font-weight:600}.soft{color:rgba(27,42,26,.55)}
+.bubble{margin-top:22px;background:#fff;border-radius:22px;padding:10px 16px;font-weight:600;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.hero{flex:1;display:flex;align-items:center;justify-content:center;width:100%}
+.variants{display:flex;gap:10px;margin-bottom:18px}
+.variants div{width:62px;height:62px;border-radius:18px;background:#fff;border:1px solid rgba(0,0,0,.05);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.mic{width:80px;height:80px;border-radius:28px;background:linear-gradient(160deg,#7fd468,#5fbf4a);box-shadow:0 8px 22px rgba(95,191,74,.35)}
+.label{margin-top:14px;font-size:14px}
+.name{margin-top:10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:rgba(27,42,26,.45);font-weight:600}
+</style></head><body>
+
+<!-- A: blob buddy -->
+<div class="phone" id="a"><div class="card">
+ <div class="top"><b>Level 6</b><span class="soft">Saturday 28</span><span class="soft">⚙</span></div>
+ <div class="bubble">3 days moved this week!</div>
+ <div class="hero"><svg class="blob" data-acc="glasses" data-color="#7ccd5e" width="230" viewBox="0 0 200 220"></svg></div>
+ <div class="variants">
+  <div><svg class="blob" data-acc="none" data-color="#9be07f" width="56" viewBox="0 0 200 220"></svg></div>
+  <div><svg class="blob" data-acc="hat" data-color="#5fbf4a" width="56" viewBox="0 0 200 220"></svg></div>
+  <div><svg class="blob" data-acc="bow" data-color="#b9e8a0" width="56" viewBox="0 0 200 220"></svg></div>
+  <div><svg class="blob" data-acc="headband" data-color="#3fa58a" width="56" viewBox="0 0 200 220"></svg></div>
+ </div>
+ <div class="mic"></div><div class="label soft">Tell me what you ate, weighed or did</div>
+ <div class="name">A · Blob buddy</div>
+</div></div>
+
+<!-- B: flat portrait -->
+<div class="phone" id="b"><div class="card">
+ <div class="top"><b>Level 6</b><span class="soft">Saturday 28</span><span class="soft">⚙</span></div>
+ <div class="bubble">3 days moved this week!</div>
+ <div class="hero"><svg class="flat" data-skin="#f3c9a8" data-hair="#3b2418" data-glasses="1" width="250" viewBox="0 0 200 200"></svg></div>
+ <div class="variants">
+  <div><svg class="flat" data-skin="#d9a079" data-hair="#1d1a1a" data-glasses="0" width="58" viewBox="0 0 200 200"></svg></div>
+  <div><svg class="flat" data-skin="#ffe1cc" data-hair="#c99555" data-glasses="0" width="58" viewBox="0 0 200 200"></svg></div>
+  <div><svg class="flat" data-skin="#8a5a3c" data-hair="#1d1a1a" data-glasses="1" width="58" viewBox="0 0 200 200"></svg></div>
+  <div><svg class="flat" data-skin="#f3c39d" data-hair="#a8442a" data-glasses="0" width="58" viewBox="0 0 200 200"></svg></div>
+ </div>
+ <div class="mic"></div><div class="label soft">Tell me what you ate, weighed or did</div>
+ <div class="name">B · Flat portrait</div>
+</div></div>
+
+<!-- C: sticker chibi -->
+<div class="phone" id="c"><div class="card">
+ <div class="top"><b>Level 6</b><span class="soft">Saturday 28</span><span class="soft">⚙</span></div>
+ <div class="bubble">3 days moved this week!</div>
+ <div class="hero"><svg class="sticker" data-skin="#f3c9a8" data-hair="#3b2418" data-top="#6fbf5a" width="210" viewBox="0 0 200 280"></svg></div>
+ <div class="variants">
+  <div><svg class="sticker" data-skin="#d9a079" data-hair="#1d1a1a" data-top="#3d4a5c" width="44" viewBox="0 0 200 280"></svg></div>
+  <div><svg class="sticker" data-skin="#ffe1cc" data-hair="#c99555" data-top="#ece6d6" width="44" viewBox="0 0 200 280"></svg></div>
+  <div><svg class="sticker" data-skin="#8a5a3c" data-hair="#1d1a1a" data-top="#5fbf4a" width="44" viewBox="0 0 200 280"></svg></div>
+  <div><svg class="sticker" data-skin="#f3c39d" data-hair="#a8442a" data-top="#6f8f78" width="44" viewBox="0 0 200 280"></svg></div>
+ </div>
+ <div class="mic"></div><div class="label soft">Tell me what you ate, weighed or did</div>
+ <div class="name">C · Sticker</div>
+</div></div>
+
+<script>
+function shade(hex,a){const n=parseInt(hex.slice(1),16),t=a>0?255:0,k=Math.abs(a),m=c=>Math.round(c+(t-c)*k);return '#'+[n>>16&255,n>>8&255,n&255].map(m).map(v=>v.toString(16).padStart(2,'0')).join('')}
+let uid=0;
+// A: soft glossy blob creature
+document.querySelectorAll('svg.blob').forEach(s=>{const c=s.dataset.color,id='b'+(uid++),acc=s.dataset.acc;
+s.innerHTML=`<defs><radialGradient id="${id}" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="${shade(c,.45)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,-.25)}"/></radialGradient>
+<filter id="${id}f"><feGaussianBlur stdDeviation="5"/></filter></defs>
+<ellipse cx="100" cy="206" rx="58" ry="8" fill="rgba(30,60,20,.15)" filter="url(#${id}f)"/>
+<path d="M100 34 C150 34 176 80 176 130 C176 178 146 200 100 200 C54 200 24 178 24 130 C24 80 50 34 100 34Z" fill="url(#${id})"/>
+<ellipse cx="72" cy="70" rx="22" ry="12" fill="#fff" opacity=".35" transform="rotate(-25 72 70)"/>
+<path d="M100 36 C98 22 106 12 118 10 C116 22 110 30 100 36Z" fill="${shade(c,-.15)}"/>
+<ellipse cx="34" cy="142" rx="12" ry="18" fill="url(#${id})" transform="rotate(20 34 142)"/><ellipse cx="166" cy="142" rx="12" ry="18" fill="url(#${id})" transform="rotate(-20 166 142)"/>
+<ellipse cx="78" cy="118" rx="12" ry="14" fill="#1f2a1c"/><ellipse cx="122" cy="118" rx="12" ry="14" fill="#1f2a1c"/>
+<circle cx="74" cy="112" r="4.5" fill="#fff"/><circle cx="118" cy="112" r="4.5" fill="#fff"/>
+<ellipse cx="62" cy="142" rx="11" ry="6" fill="#ff9a8a" opacity=".5"/><ellipse cx="138" cy="142" rx="11" ry="6" fill="#ff9a8a" opacity=".5"/>
+<path d="M90 142 Q100 152 110 142" stroke="#1f2a1c" stroke-width="4" fill="none" stroke-linecap="round"/>
+${acc==='glasses'?`<g stroke="#1f2a1c" stroke-width="4" fill="rgba(255,255,255,.15)"><circle cx="78" cy="118" r="21"/><circle cx="122" cy="118" r="21"/><path d="M99 116 Q100 112 101 116"/></g>`:''}
+${acc==='hat'?`<path d="M52 66 Q100 20 148 66 Q100 54 52 66Z" fill="#2f6b2a"/><rect x="40" y="62" width="120" height="12" rx="6" fill="#244f20"/>`:''}
+${acc==='bow'?`<path d="M100 44 L76 30 Q70 46 76 58Z M100 44 L124 30 Q130 46 124 58Z" fill="#ff8fa8"/><circle cx="100" cy="44" r="7" fill="#ff6f90"/>`:''}
+${acc==='headband'?`<path d="M38 92 Q100 40 162 92" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round"/>`:''}`});
+// B: flat vector bust in a circle; same-colour circles merge into one curly silhouette
+document.querySelectorAll('svg.flat').forEach(s=>{const sk=s.dataset.skin,h=s.dataset.hair,id='f'+(uid++);
+const curls=[[56,62],[72,44],[94,36],[118,38],[138,50],[150,70],[48,86],[156,94],[46,112],[158,120],[52,136],[150,140],[62,52],[130,40],[108,32]];
+s.innerHTML=`<defs><clipPath id="${id}"><circle cx="100" cy="100" r="96"/></clipPath></defs>
+<circle cx="100" cy="100" r="96" fill="#e3f6dc"/>
+<g clip-path="url(#${id})">
+ ${curls.map(([x,y])=>`<circle cx="${x}" cy="${y+8}" r="20" fill="${h}"/>`).join('')}
+ <path d="M38 210 Q40 160 100 156 Q160 160 162 210Z" fill="#6fae5a"/>
+ <path d="M86 150 L86 132 L114 132 L114 150 Q100 162 86 150Z" fill="${shade(sk,-.12)}"/>
+ <ellipse cx="100" cy="104" rx="40" ry="44" fill="${sk}"/>
+ <ellipse cx="60" cy="108" rx="8" ry="11" fill="${sk}"/><ellipse cx="140" cy="108" rx="8" ry="11" fill="${sk}"/>
+ ${[[70,62],[88,54],[108,52],[126,58],[138,72],[62,76],[100,60]].map(([x,y])=>`<circle cx="${x}" cy="${y+4}" r="15" fill="${h}"/>`).join('')}
+ ${[[70,66],[96,58],[124,64],[52,100],[148,104],[56,128]].map(([x,y])=>`<path d="M${x-6} ${y+2} q2 -8 9 -6 q6 2 2 8" stroke="${shade(h,.3)}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`).join('')}
+ <circle cx="84" cy="106" r="4.5" fill="#1f1a17"/><circle cx="116" cy="106" r="4.5" fill="#1f1a17"/>
+ <ellipse cx="76" cy="122" rx="8" ry="5" fill="#ff9a8a" opacity=".45"/><ellipse cx="124" cy="122" rx="8" ry="5" fill="#ff9a8a" opacity=".45"/>
+ <path d="M92 126 Q100 133 108 126" stroke="#1f1a17" stroke-width="3" fill="none" stroke-linecap="round"/>
+ ${s.dataset.glasses==='1'?`<g stroke="#1f1a17" stroke-width="3" fill="none"><circle cx="84" cy="106" r="12"/><circle cx="116" cy="106" r="12"/><path d="M96 105 H104"/></g>`:''}
+</g>`});
+// C: sticker chibi, flat colours with a thick outline and a white sticker edge
+document.querySelectorAll('svg.sticker').forEach(s=>{const sk=s.dataset.skin,h=s.dataset.hair,t=s.dataset.top,o='#1f3a1c';
+const curls=[[58,70],[72,50],[94,40],[118,42],[138,54],[150,76],[50,96],[154,100],[48,122],[154,126],[56,144],[148,146]];
+const body=`
+ ${curls.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="20" fill="${h}"/>`).join('')}
+ <rect x="82" y="210" width="16" height="40" rx="8" fill="${sk}"/><rect x="104" y="210" width="16" height="40" rx="8" fill="${sk}"/>
+ <path d="M70 252 Q86 240 100 252 Q98 262 84 262 Q70 262 70 252Z" fill="#fff"/><path d="M102 252 Q116 240 132 252 Q132 262 118 262 Q102 262 102 252Z" fill="#fff"/>
+ <path d="M72 196 H130 L134 222 H104 L101 212 L98 222 H68Z" fill="#8a8574"/>
+ <path d="M60 148 Q100 130 140 148 L146 200 Q100 210 56 200Z" fill="${t}"/>
+ <path d="M60 150 Q48 170 52 196 Q58 204 64 196 Q64 176 70 162Z" fill="${sk}"/><path d="M140 150 Q152 170 148 196 Q142 204 136 196 Q136 176 130 162Z" fill="${sk}"/>
+ <ellipse cx="100" cy="98" rx="48" ry="46" fill="${sk}"/>
+ ${[[66,64],[84,52],[104,48],[124,52],[140,66],[100,58]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="17" fill="${h}"/>`).join('')}
+ <ellipse cx="84" cy="102" rx="5" ry="6.5" fill="${o}"/><ellipse cx="116" cy="102" rx="5" ry="6.5" fill="${o}"/>
+ <circle cx="82" cy="99" r="1.8" fill="#fff"/><circle cx="114" cy="99" r="1.8" fill="#fff"/>
+ <ellipse cx="72" cy="118" rx="9" ry="5" fill="#ff9a8a" opacity=".55"/><ellipse cx="128" cy="118" rx="9" ry="5" fill="#ff9a8a" opacity=".55"/>
+ <path d="M93 120 Q100 127 107 120" stroke="${o}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+s.innerHTML=`<g stroke="#fff" stroke-width="16" stroke-linejoin="round">${body}</g><g stroke="${o}" stroke-width="3.5" stroke-linejoin="round">${body}</g>`});
+</script>
+</body></html>
