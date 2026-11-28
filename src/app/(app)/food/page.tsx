@@ -54,7 +54,7 @@ export default async function FoodPage({ searchParams }: PageProps<"/food">) {
 
       <DayStrip selected={day} today={today} marked={new Set(marked)} hrefFor={(d) => (d === today ? "/food" : `/food?date=${d}`)} />
 
-      <ul className="mt-4 flex flex-1 flex-col">
+      <ul className="no-scrollbar mt-4 flex min-h-0 flex-1 flex-col overflow-y-auto">
         {sorted.map((meal) => (
           <MealRow key={meal.id} meal={meal} />
         ))}

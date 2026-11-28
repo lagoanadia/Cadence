@@ -12,7 +12,7 @@
   --ink: #ffffff;
   --ink-soft: rgba(255, 255, 255, 0.62);
   --ink-faint: rgba(255, 255, 255, 0.38);
-  --glass: rgba(70, 130, 55, 0.12);
+  --glass: rgba(255, 255, 255, 0.02);
   --glass-strong: rgba(40, 54, 38, 0.62);
   --glass-line: rgba(255, 255, 255, 0.2);
   --tile: rgba(255, 255, 255, 0.08);
@@ -34,30 +34,32 @@
 }
 
 html {
-  background: #8fcf72;
+  background: #a3d18c;
   color-scheme: dark; /* native controls (date pickers, keyboards) match the white-on-glass look */
 }
 
 body {
   color: var(--ink);
+  /* White text on a light, see-through card needs a soft shadow to stay readable */
+  text-shadow: 0 1px 10px rgba(40, 80, 30, 0.28);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
-  /* Fresh green landscape: light sky, bright leaf greens, deep moss at the bottom */
+  /* Light, airy green: pale mint at the top, soft leaf green lower down */
   background:
-    radial-gradient(55% 35% at 78% 6%, rgba(255, 255, 255, 0.45), transparent 70%),
-    radial-gradient(50% 40% at 8% 38%, rgba(150, 215, 110, 0.9), transparent 70%),
-    radial-gradient(60% 45% at 100% 60%, rgba(70, 160, 60, 0.85), transparent 70%),
-    radial-gradient(70% 40% at 20% 92%, rgba(25, 90, 30, 0.95), transparent 70%),
-    linear-gradient(180deg, #a9d98f 0%, #7cc35e 45%, #3f8a35 100%);
+    radial-gradient(55% 35% at 78% 6%, rgba(255, 255, 255, 0.5), transparent 70%),
+    radial-gradient(50% 40% at 8% 40%, rgba(170, 225, 140, 0.6), transparent 70%),
+    radial-gradient(60% 45% at 100% 65%, rgba(130, 195, 105, 0.55), transparent 70%),
+    radial-gradient(70% 40% at 20% 95%, rgba(80, 140, 65, 0.6), transparent 70%),
+    linear-gradient(180deg, #c6e3b6 0%, #a3d18c 50%, #77ad62 100%);
   background-attachment: fixed;
   min-height: 100dvh;
 }
 
 /* The one big frosted card each screen is built around */
 @utility glass-card {
-  background: linear-gradient(170deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.02) 45%), var(--glass);
-  backdrop-filter: blur(22px) saturate(1.6);
-  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  background: linear-gradient(170deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 45%), var(--glass);
+  backdrop-filter: blur(12px) saturate(1.4);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
   border: 1px solid rgba(255, 255, 255, 0.35);
   border-radius: 38px;
   box-shadow:

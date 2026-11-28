@@ -32,7 +32,7 @@ export function ShoppingList({ items }: Props) {
 
   return (
     <>
-      <ul className="flex flex-1 flex-col">
+      <ul className="no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto">
         {optimistic.map((item) => (
           <li key={item.id}>
             <button
