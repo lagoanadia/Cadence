@@ -121,10 +121,12 @@ Her references (Nov 2026): visionOS frosted panels, translucent moss-green glass
   only her own. Calendar icon opens `/move/calendar`, the monthly recap.
 - **Only green.** She rejected peach/orange/pink accents and "too much color". No dark-mode variant (the design
   is a single look; `color-scheme: dark` only so native controls are light-on-dark).
-- **Pixel art ONLY for the avatar.** She explicitly rejected pixel icons and dot-matrix fonts elsewhere. Icons =
+- No pixel art anywhere now (she rejected pixel icons/dot fonts; later replaced the pixel avatar too). Icons =
   lucide line icons. Font = Inter.
-- Avatar: female/male × 3 skins × 3 faces × 3 hairs × 3 clothes. Female hair 2 = curly (she asked for cute curly
-  hair). Outline is dark green (Game Boy feel).
+- Avatar (Nov 2026, her reference: a soft 3D "clay toy" character): SVG figure with radial-gradient shading
+  (`components/ui/avatar.tsx`), options in `features/avatar/figure.ts` (body, 5 skins, 5 hair styles incl. curly,
+  5 hair colors, eyes, glasses, top/bottom/shoes colors, bottom style, bag). Stored as JSON in
+  `UserSettings.avatar` (the old `avatarBody/Skin/Face/Hair/Clothes` columns are unused leftovers).
 - Tone: calm, encouraging, never guilt, **never comment on the body/dieting** (assistant prompt enforces it).
 - Mockups she approved along the way are in `mockups/` (HTML + PNG); the real app supersedes them.
 

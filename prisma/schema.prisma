@@ -57,7 +57,9 @@ model UserSettings {
   userId        String @id
   timezone      String @default("Europe/Madrid")
   kcalGoal      Int    @default(1800) // set by the user, never suggested by the app
-  // Pixel avatar: see src/features/avatar/sprite.ts
+  // Avatar choices as a JSON object of option indexes (see src/features/avatar/figure.ts).
+  // The five avatar* columns below are from the old pixel avatar and are no longer read.
+  avatar        Json?
   avatarBody    String @default("f") // "f" | "m"
   avatarSkin    Int    @default(0)
   avatarFace    Int    @default(0)

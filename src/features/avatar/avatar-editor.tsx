@@ -5,27 +5,38 @@ import { useState, useTransition } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { saveAvatarAction } from "@/features/tracking/actions";
-import { type AvatarConfig, OPTION_COUNT, SKIN_TONES } from "./sprite";
+import { AVATAR_OPTIONS, type AvatarConfig, type AvatarPart } from "./figure";
 
 type Props = {
   initial: AvatarConfig;
 };
 
-type Part = "face" | "hair" | "clothes";
-const PARTS: { key: Part; label: string }[] = [
-  { key: "face", label: "Face" },
-  { key: "hair", label: "Hair" },
-  { key: "clothes", label: "Clothes" },
+// Parts whose options are colors get round swatches; the rest get little
+// previews of the avatar itself with that option applied.
+const COLOR_PARTS = new Set<AvatarPart>(["skin", "hairColor", "top", "bottom", "shoes"]);
+
+const TABS: { label: string; rows: { part: AvatarPart; label: string }[] }[] = [
+  { label: "Body", rows: [{ part: "body", label: "Body" }, { part: "skin", label: "Skin" }] },
+  { label: "Hair", rows: [{ part: "hairStyle", label: "Style" }, { part: "hairColor", label: "Color" }] },
+  { label: "Face", rows: [{ part: "eyes", label: "Eyes" }, { part: "glasses", label: "Glasses" }] },
+  {
+    label: "Outfit",
+    rows: [
+      { part: "top", label: "Top" },
+      { part: "bottomStyle", label: "Bottom" },
+      { part: "bottom", label: "Color" },
+      { part: "shoes", label: "Shoes" },
+      { part: "accessory", label: "Extra" },
+    ],
+  },
 ];
 
-const options = Array.from({ length: OPTION_COUNT }, (_, i) => i);
-
-/** Pick body, skin, face, hair and clothes. Each option shows the real avatar with that change. */
+/** Big live preview on top, one tab per group of options below. */
 export function AvatarEditor({ initial }: Props) {
   const router = useRouter();
   const [config, setConfig] = useState(initial);
+  const [tab, setTab] = useState(0);
   const [pending, startTransition] = useTransition();
-  const selected = "outline-[3px] outline-offset-2 outline-[var(--accent)]";
 
   function save() {
     startTransition(async () => {
@@ -35,74 +46,70 @@ export function AvatarEditor({ initial }: Props) {
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-4">
-      <div className="flex justify-center">
-        <Avatar config={config} className="w-[150px] drop-shadow-[0_14px_20px_rgba(20,40,20,0.35)]" />
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex min-h-0 flex-1 items-center justify-center py-2">
+        <Avatar config={config} className="h-full max-h-[300px] w-auto drop-shadow-[0_16px_24px_rgba(40,70,30,0.18)]" />
       </div>
 
-      <div className="pill-dark flex p-1" role="radiogroup" aria-label="Body">
-        {(["f", "m"] as const).map((body) => (
+      <div className="pill-dark flex shrink-0 p-1" role="tablist">
+        {TABS.map((t, i) => (
           <button
-            key={body}
+            key={t.label}
             type="button"
-            role="radio"
-            aria-checked={config.body === body}
-            onClick={() => setConfig({ ...config, body })}
-            className={`flex-1 rounded-full py-2.5 text-[15px] font-semibold ${config.body === body ? "bg-white text-ink shadow-[0_2px_10px_rgba(0,0,0,0.08)]" : "text-ink-soft"}`}
+            role="tab"
+            aria-selected={tab === i}
+            onClick={() => setTab(i)}
+            className={`flex-1 rounded-full py-2.5 text-[15px] font-semibold ${tab === i ? "bg-white text-ink shadow-[0_2px_10px_rgba(0,0,0,0.08)]" : "text-ink-soft"}`}
           >
-            {body === "f" ? "Female" : "Male"}
+            {t.label}
           </button>
         ))}
       </div>
 
-      <Row label="Skin">
-        {SKIN_TONES.map((tone, i) => (
-          <button
-            key={tone}
-            type="button"
-            aria-label={`Skin tone ${i + 1}`}
-            aria-pressed={config.skin === i}
-            onClick={() => setConfig({ ...config, skin: i })}
-            style={{ background: tone }}
-            className={`h-14 rounded-[18px] ${config.skin === i ? selected : ""}`}
-          />
+      <div className="mt-5 flex shrink-0 flex-col gap-4">
+        {TABS[tab].rows.map(({ part, label }) => (
+          <div key={part} className="flex items-center gap-3">
+            <span className="w-16 shrink-0 text-[14px] text-ink-soft">{label}</span>
+            <div className="no-scrollbar -mx-1 flex flex-1 gap-2.5 overflow-x-auto px-1.5 py-1.5">
+              {AVATAR_OPTIONS[part].map((option, i) => {
+                const selected = config[part] === i;
+                const ring = selected ? "ring-[3px] ring-[var(--accent)] ring-offset-2" : "";
+                return COLOR_PARTS.has(part) ? (
+                  <button
+                    key={option}
+                    type="button"
+                    aria-label={`${label} ${i + 1}`}
+                    aria-pressed={selected}
+                    onClick={() => setConfig({ ...config, [part]: i })}
+                    style={{ background: option }}
+                    className={`size-10 shrink-0 rounded-full border border-black/10 ${ring}`}
+                  />
+                ) : (
+                  <button
+                    key={option}
+                    type="button"
+                    aria-label={`${label}: ${option}`}
+                    aria-pressed={selected}
+                    onClick={() => setConfig({ ...config, [part]: i })}
+                    className={`tile flex h-16 w-14 shrink-0 items-start justify-center overflow-hidden pt-1 ${ring}`}
+                  >
+                    {/* Zoomed preview: the head for face/hair, the whole figure for clothes */}
+                    <Avatar
+                      config={{ ...config, [part]: i }}
+                      label=""
+                      className={part === "bottomStyle" || part === "accessory" || part === "body" ? "h-14 w-auto" : "h-[118px] w-auto"}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         ))}
-      </Row>
+      </div>
 
-      {PARTS.map((part) => (
-        <Row key={part.key} label={part.label}>
-          {options.map((i) => (
-            <button
-              key={i}
-              type="button"
-              aria-label={`${part.label} ${i + 1}`}
-              aria-pressed={config[part.key] === i}
-              onClick={() => setConfig({ ...config, [part.key]: i })}
-              className={`tile flex items-center justify-center p-1.5 ${config[part.key] === i ? selected : ""}`}
-            >
-              <Avatar config={{ ...config, [part.key]: i }} className="w-full max-w-[64px]" label="" />
-            </button>
-          ))}
-        </Row>
-      ))}
-
-      <Button type="button" onClick={save} disabled={pending} className="mt-auto">
+      <Button type="button" onClick={save} disabled={pending} className="mt-6 w-full shrink-0">
         {pending ? "Saving…" : "Save"}
       </Button>
-    </div>
-  );
-}
-
-type RowProps = {
-  label: string;
-  children: React.ReactNode;
-};
-
-function Row({ label, children }: RowProps) {
-  return (
-    <div className="flex items-center gap-3">
-      <span className="w-16 text-[14px] text-ink-soft">{label}</span>
-      <div className="grid flex-1 grid-cols-3 gap-2.5">{children}</div>
     </div>
   );
 }

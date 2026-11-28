@@ -46,7 +46,7 @@ async function main() {
       email: DEMO_EMAIL,
       passwordHash,
       householdId: household.id,
-      settings: { create: { kcalGoal: 1800, avatarHair: 1 } },
+      settings: { create: { kcalGoal: 1800, avatar: { hairStyle: 1, glasses: 1, accessory: 1 } } },
     },
   });
   await db.user.create({
@@ -56,7 +56,7 @@ async function main() {
       email: "alex@cadence.app",
       passwordHash,
       householdId: household.id,
-      settings: { create: { kcalGoal: 2400, avatarBody: "m", avatarHair: 0, avatarClothes: 1 } },
+      settings: { create: { kcalGoal: 2400, avatar: { body: 1, hairStyle: 0, top: 3, bottomStyle: 1 } } },
     },
   });
 

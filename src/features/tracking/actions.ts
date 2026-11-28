@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { normalizeAvatar } from "@/features/avatar/sprite";
+import { normalizeAvatar } from "@/features/avatar/figure";
 import { parseKg } from "@/features/weight/weight";
 import { db } from "@/lib/db";
 import { dayKeyToDate, isDayKey } from "@/lib/dates";
@@ -65,16 +65,9 @@ export async function deleteMoveAction(entryId: string): Promise<void> {
 
 export async function saveAvatarAction(config: unknown): Promise<void> {
   const userId = await requireUserId();
-  const input = z.record(z.string(), z.unknown()).safeParse(config);
-  const avatar = normalizeAvatar(input.success ? input.data : {});
-  const data = {
-    avatarBody: avatar.body,
-    avatarSkin: avatar.skin,
-    avatarFace: avatar.face,
-    avatarHair: avatar.hair,
-    avatarClothes: avatar.clothes,
-  };
-  await db.userSettings.upsert({ where: { userId }, create: { userId, ...data }, update: data });
+  // normalizeAvatar keeps only known parts with in-range indexes: the browser can't store anything else
+  const avatar = normalizeAvatar(config);
+  await db.userSettings.upsert({ where: { userId }, create: { userId, avatar }, update: { avatar } });
   revalidatePath("/", "layout");
 }
 

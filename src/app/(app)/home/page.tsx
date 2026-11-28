@@ -32,8 +32,8 @@ export default async function HomePage() {
           {progress.message}
           <span className="absolute -bottom-1.5 left-1/2 size-3 -translate-x-1/2 rotate-45 bg-white" />
         </p>
-        <Link href="/avatar" aria-label="Edit your avatar" className="block w-[min(50vw,190px,26dvh)] shrink transition active:scale-[0.98]">
-          <Avatar config={progress.avatar} className="w-full drop-shadow-[0_18px_24px_rgba(20,40,20,0.35)]" />
+        <Link href="/avatar" aria-label="Edit your avatar" className="block h-[min(34dvh,300px)] shrink transition active:scale-[0.98]">
+          <Avatar config={progress.avatar} className="h-full w-auto drop-shadow-[0_16px_24px_rgba(40,70,30,0.18)]" />
         </Link>
         <div className="flex w-full max-w-[280px] flex-col gap-2">
           <div className="flex gap-1.5" aria-label={`This week: ${progress.week.filter((d) => d.logged).length} of 7 days logged`}>
