@@ -39,7 +39,9 @@ body{font-family:Inter,system-ui;background:#eee;display:flex;flex-wrap:wrap;gap
 .pi{color:#3f8a33}.pi svg{width:100%;height:auto;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ic{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex:none}
 .bubble{background:#fff;border-radius:18px 18px 18px 4px;padding:10px 14px;font-size:14px;font-weight:600;color:var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.08)}
-.center{position:absolute;left:18px;right:18px;top:40px;bottom:110px;display:flex;flex-direction:column;justify-content:center}
+.center{position:absolute;left:14px;right:14px;top:54px;bottom:104px;display:flex;flex-direction:column}
+.center>.glow{flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.center>.glow>div[style*='flex-direction:column']{flex:1;justify-content:space-evenly}
 .halo{position:absolute;left:10%;right:10%;bottom:-40px;height:120px;border-radius:50%;background:radial-gradient(closest-side,rgba(108,191,90,.45),rgba(255,171,133,.35),transparent);filter:blur(30px);z-index:-1}
 .week{display:flex;justify-content:space-between;text-align:center;margin-top:14px}
 .week div{font-size:12px;color:var(--mute);width:38px}.week b{display:block;font-size:17px;color:var(--ink);margin-top:6px;height:38px;line-height:38px;border-radius:50%}
@@ -60,7 +62,7 @@ body{font-family:Inter,system-ui;background:#eee;display:flex;flex-wrap:wrap;gap
  <div class="center"><div class="glow" style="padding:22px"><div class="row" style="justify-content:space-between"><b class="px" style="font-size:12px">LVL 4</b><span class="mute">Saturday 28</span></div>
   <div style="display:flex;flex-direction:column;align-items:center;margin-top:10px">
    <div class="bubble" style="margin-bottom:12px">4 days moved this week!</div>
-   <div style="width:150px"><div class="pixel avatar" data-cfg="f,0,0,1,0"></div></div>
+   <div style="width:230px"><div class="pixel avatar" data-cfg="f,0,0,1,0"></div></div>
    <div style="display:flex;gap:4px;width:100%;margin:18px 0"><span style="flex:1;height:8px;border-radius:3px;background:#1f4a34"></span><span style="flex:1;height:8px;border-radius:3px;background:#1f4a34"></span><span style="flex:1;height:8px;border-radius:3px;background:#1f4a34"></span><span style="flex:1;height:8px;border-radius:3px;background:#1f4a34"></span><span style="flex:1;height:8px;border-radius:3px;background:#1f4a34"></span><span style="flex:1;height:8px;border-radius:3px;background:#1f4a34"></span><span style="flex:1;height:8px;border-radius:3px;background:#1f4a34"></span><span style="flex:1;height:8px;border-radius:3px;background:rgba(255,255,255,.5)"></span><span style="flex:1;height:8px;border-radius:3px;background:rgba(255,255,255,.5)"></span><span style="flex:1;height:8px;border-radius:3px;background:rgba(255,255,255,.5)"></span></div>
    <div class="puff acc" style="width:84px;height:84px;border-radius:30px;display:flex;align-items:center;justify-content:center"><svg class="ico" style="width:34px;height:34px"><use href="#i-mic"/></svg></div>
    <div class="mute" style="margin-top:10px">Tap and tell me what you did</div>
@@ -82,11 +84,11 @@ body{font-family:Inter,system-ui;background:#eee;display:flex;flex-wrap:wrap;gap
 <!-- FOOD -->
 <div class="screen" id="food">
  <div class="center"><div class="glow" style="padding:22px"><div class="row"><div class="seg" style="background:rgba(255,255,255,.45);flex:1"><div class="on">Meals</div><div class="">Shopping</div></div><div style="width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;flex:none"><svg class="ico"><use href="#i-plus"/></svg></div></div>
-  <div style="text-align:center;margin-top:18px"><div class="dot" style="font-size:96px">560</div><div style="font-weight:600;margin-top:6px">kcal left today</div></div>
+  <div style="text-align:center;margin-top:18px"><div class="dot" style="font-size:128px">560</div><div style="font-weight:600;margin-top:6px">kcal left today</div></div>
   <div class="week"><div class="">Wed<b>25</b></div><div class="">Thu<b>26</b></div><div class="">Fri<b>27</b></div><div class="on">Sat<b>28</b></div><div class="">Sun<b>29</b></div></div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px">
-   <div class="pill"><div class="pi" data-i="egg" style="width:22px"></div>380</div><div class="pill"><div class="pi" data-i="drumstick" style="width:22px"></div>620</div>
-   <div class="pill"><div class="pi" data-i="apple" style="width:22px"></div>240</div><div class="pill" style="opacity:.6"><div class="pi" data-i="fish" style="width:22px"></div>550 · Alex</div>
+   <div class="pill" style="padding:16px;font-size:17px"><div class="pi" data-i="egg" style="width:22px"></div>380</div><div class="pill" style="padding:16px;font-size:17px"><div class="pi" data-i="drumstick" style="width:22px"></div>620</div>
+   <div class="pill" style="padding:16px;font-size:17px"><div class="pi" data-i="apple" style="width:22px"></div>240</div><div class="pill" style="opacity:.6;padding:16px;font-size:17px"><div class="pi" data-i="fish" style="width:22px"></div>550 · Alex</div>
   </div></div><div class="halo"></div></div>
  <div class="tabbar glass"></div>
 </div>
@@ -96,7 +98,7 @@ body{font-family:Inter,system-ui;background:#eee;display:flex;flex-wrap:wrap;gap
  <div class="center"><div class="glow" style="padding:22px"><div class="pill" style="width:100%;padding:13px 16px;font-weight:500">chicken breast</div>
   <div style="display:flex;flex-direction:column;align-items:center;margin-top:20px">
    <div class="pi" data-i="drumstick" style="width:70px"></div>
-   <div class="dot" style="font-size:88px;margin-top:10px">248</div><div style="font-weight:600;margin-top:4px">kcal</div>
+   <div class="dot" style="font-size:120px;margin-top:10px">248</div><div style="font-weight:600;margin-top:4px">kcal</div>
    <div class="row" style="gap:16px;margin-top:18px"><div class="pill" style="width:46px;height:46px;justify-content:center;font-size:22px">−</div><div class="dot" style="font-size:40px">150g</div><div class="pill" style="width:46px;height:46px;justify-content:center;font-size:22px">+</div></div>
   </div>
   <div class="row" style="margin-top:20px;gap:8px"><div class="pill">Scan</div><div class="pill">Label</div><div style="flex:1"><div class="puff acc" style="padding:14px 20px;border-radius:18px;font-weight:700;text-align:center">Log lunch</div></div></div></div><div class="halo"></div></div>
@@ -105,8 +107,8 @@ body{font-family:Inter,system-ui;background:#eee;display:flex;flex-wrap:wrap;gap
 <!-- SHOPPING -->
 <div class="screen" id="shopping">
  <div class="center"><div class="glow" style="padding:22px"><div class="row"><div class="seg" style="background:rgba(255,255,255,.45);flex:1"><div class="">Meals</div><div class="on">Shopping</div></div><div style="width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;flex:none"><svg class="ico"><use href="#i-plus"/></svg></div></div>
-  <div style="text-align:center;margin:18px 0 8px"><div class="dot" style="font-size:80px">6</div><div style="font-weight:600;margin-top:4px">things to get</div></div>
-  <div class="row" style="padding:11px 0;border-bottom:1px solid rgba(255,255,255,.5);"><span style="width:22px;height:22px;border-radius:7px;border:2px solid rgba(31,74,52,.35)"></span><span style="flex:1;font-weight:600">Chicken</span><span class="mute">500 g</span></div><div class="row" style="padding:11px 0;border-bottom:1px solid rgba(255,255,255,.5);"><span style="width:22px;height:22px;border-radius:7px;border:2px solid rgba(31,74,52,.35)"></span><span style="flex:1;font-weight:600">Salmon</span><span class="mute">2</span></div><div class="row" style="padding:11px 0;border-bottom:1px solid rgba(255,255,255,.5);"><span style="width:22px;height:22px;border-radius:7px;border:2px solid rgba(31,74,52,.35)"></span><span style="flex:1;font-weight:600">Rice</span><span class="mute">1 kg</span></div><div class="row" style="padding:11px 0;border-bottom:1px solid rgba(255,255,255,.5);"><span style="width:22px;height:22px;border-radius:7px;border:2px solid rgba(31,74,52,.35)"></span><span style="flex:1;font-weight:600">Spinach</span><span class="mute">1 bag</span></div><div class="row" style="padding:11px 0;border-bottom:1px solid rgba(255,255,255,.5);opacity:.4"><span style="width:22px;height:22px;border-radius:7px;background:#5fb34c"></span><span style="flex:1;font-weight:600"><s>Oats</s></span><span class="mute">1</span></div>
+  <div style="text-align:center;margin:18px 0 8px"><div class="dot" style="font-size:110px">6</div><div style="font-weight:600;margin-top:4px">things to get</div></div>
+  <div class="row" style="padding:15px 0;font-size:17px;border-bottom:1px solid rgba(255,255,255,.5);"><span style="width:22px;height:22px;border-radius:7px;border:2px solid rgba(31,74,52,.35)"></span><span style="flex:1;font-weight:600">Chicken</span><span class="mute">500 g</span></div><div class="row" style="padding:15px 0;font-size:17px;border-bottom:1px solid rgba(255,255,255,.5);"><span style="width:22px;height:22px;border-radius:7px;border:2px solid rgba(31,74,52,.35)"></span><span style="flex:1;font-weight:600">Salmon</span><span class="mute">2</span></div><div class="row" style="padding:15px 0;font-size:17px;border-bottom:1px solid rgba(255,255,255,.5);"><span style="width:22px;height:22px;border-radius:7px;border:2px solid rgba(31,74,52,.35)"></span><span style="flex:1;font-weight:600">Rice</span><span class="mute">1 kg</span></div><div class="row" style="padding:15px 0;font-size:17px;border-bottom:1px solid rgba(255,255,255,.5);"><span style="width:22px;height:22px;border-radius:7px;border:2px solid rgba(31,74,52,.35)"></span><span style="flex:1;font-weight:600">Spinach</span><span class="mute">1 bag</span></div><div class="row" style="padding:15px 0;font-size:17px;border-bottom:1px solid rgba(255,255,255,.5);opacity:.4"><span style="width:22px;height:22px;border-radius:7px;background:#5fb34c"></span><span style="flex:1;font-weight:600"><s>Oats</s></span><span class="mute">1</span></div>
   <div class="mute" style="margin-top:12px">+ Add item</div></div><div class="halo"></div></div>
  <div class="tabbar glass"></div>
 </div>
@@ -114,8 +116,8 @@ body{font-family:Inter,system-ui;background:#eee;display:flex;flex-wrap:wrap;gap
 <!-- WEIGHT -->
 <div class="screen" id="weight">
  <div class="center"><div class="glow" style="padding:22px"><div class="row" style="justify-content:space-between"><b>Weight</b><span class="pill" style="padding:6px 12px;font-size:12px">−2.6 kg</span></div>
-  <div style="text-align:center;margin-top:14px"><div class="dot" style="font-size:96px">117.4</div><div style="font-weight:600;margin-top:6px">kg today</div></div>
-  <svg viewBox="0 0 300 80" style="width:100%;margin-top:16px"><path d="M0 14 C40 18,60 24,90 32 S150 44,180 52 S240 62,300 68" stroke="#1f4a34" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="296" cy="67" r="6" fill="#1f4a34"/></svg>
+  <div style="text-align:center;margin-top:14px"><div class="dot" style="font-size:128px">117.4</div><div style="font-weight:600;margin-top:6px">kg today</div></div>
+  <svg viewBox="0 0 300 80" style="width:100%;height:170px;margin-top:16px" preserveAspectRatio="none"><path d="M0 14 C40 18,60 24,90 32 S150 44,180 52 S240 62,300 68" stroke="#1f4a34" stroke-width="4" fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
   <div class="row" style="margin-top:16px;gap:10px"><div class="pill" style="width:46px;height:46px;justify-content:center;font-size:22px">−</div><div class="dot" style="flex:1;text-align:center;font-size:32px">117.4</div><div class="pill" style="width:46px;height:46px;justify-content:center;font-size:22px">+</div><div class="puff acc" style="padding:14px 20px;border-radius:18px;font-weight:700;text-align:center">Save</div></div></div><div class="halo"></div></div>
  <div class="tabbar glass"></div>
 </div>
@@ -123,7 +125,7 @@ body{font-family:Inter,system-ui;background:#eee;display:flex;flex-wrap:wrap;gap
 <!-- MOVE -->
 <div class="screen" id="move">
  <div class="center"><div class="glow" style="padding:22px"><div class="row" style="justify-content:space-between"><b>November</b><span class="mute">14 days moved</span></div>
-  <div style="text-align:center;margin-top:12px"><div class="dot" style="font-size:96px">40</div><div style="font-weight:600;margin-top:6px">min walked today</div></div>
+  <div style="text-align:center;margin-top:12px"><div class="dot" style="font-size:128px">40</div><div style="font-weight:600;margin-top:6px">min walked today</div></div>
   <div class="week"><div class="">Wed<b>25</b></div><div class="">Thu<b>26</b></div><div class="">Fri<b>27</b></div><div class="on">Sat<b>28</b></div><div class="">Sun<b>29</b></div></div>
   <div class="row" style="margin-top:16px;gap:8px;flex-wrap:wrap;justify-content:center"><span class="pill" style="background:#fff"><div class="pi" data-i="shoe" style="width:20px"></div>Walk</span><span class="pill"><div class="pi" data-i="dumbbell" style="width:20px"></div>Weights</span><span class="pill">+ New</span></div>
   <div style="margin-top:14px"><div class="puff acc" style="padding:14px 20px;border-radius:18px;font-weight:700;text-align:center">Count it</div></div></div><div class="halo"></div></div>
