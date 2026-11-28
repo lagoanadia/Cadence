@@ -178,11 +178,11 @@ body{font-family:Inter,system-ui;background:#eee;display:flex;flex-wrap:wrap;gap
 
 <!-- AVATAR -->
 <div class="screen" id="avatar">
- <div class="gb" style="width:200px;margin:0 auto"><div class="pixel avatar" data-cfg="f,0,0,0,0"></div></div>
+ <div class="gb" style="width:200px;margin:0 auto"><div class="pixel avatar" data-cfg="f,0,0,1,0"></div></div>
  <div class="seg glass" style="margin-top:16px"><div class="on">Female</div><div>Male</div></div>
  <div class="row" style="margin-top:12px;align-items:center"><div class="mute" style="width:58px">Skin</div><div style="flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px"><div style="aspect-ratio:1;border-radius:18px;background:#ffe0c8;outline:3px solid var(--orange);outline-offset:3px"></div><div style="aspect-ratio:1;border-radius:18px;background:#d9a27a;"></div><div style="aspect-ratio:1;border-radius:18px;background:#8d5b3e;"></div></div></div>
  <div class="row" style="margin-top:12px;align-items:center"><div class="mute" style="width:58px">Face</div><div style="flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px"><div class="gb opt" data-part="face" data-i="0" style="padding:6px;outline:3px solid var(--orange);outline-offset:-1px"><div class="pixel avatar" data-cfg="f,0,0,0,0" data-only="face:0"></div></div><div class="gb opt" data-part="face" data-i="1" style="padding:6px;"><div class="pixel avatar" data-cfg="f,0,0,0,0" data-only="face:1"></div></div><div class="gb opt" data-part="face" data-i="2" style="padding:6px;"><div class="pixel avatar" data-cfg="f,0,0,0,0" data-only="face:2"></div></div></div></div>
- <div class="row" style="margin-top:12px;align-items:center"><div class="mute" style="width:58px">Hair</div><div style="flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px"><div class="gb opt" data-part="hair" data-i="0" style="padding:6px;outline:3px solid var(--orange);outline-offset:-1px"><div class="pixel avatar" data-cfg="f,0,0,0,0" data-only="hair:0"></div></div><div class="gb opt" data-part="hair" data-i="1" style="padding:6px;"><div class="pixel avatar" data-cfg="f,0,0,0,0" data-only="hair:1"></div></div><div class="gb opt" data-part="hair" data-i="2" style="padding:6px;"><div class="pixel avatar" data-cfg="f,0,0,0,0" data-only="hair:2"></div></div></div></div>
+ <div class="row" style="margin-top:12px;align-items:center"><div class="mute" style="width:58px">Hair</div><div style="flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px"><div class="gb opt" data-part="hair" data-i="0" style="padding:6px;"><div class="pixel avatar" data-cfg="f,0,0,0,0" data-only="hair:0"></div></div><div class="gb opt" data-part="hair" data-i="1" style="padding:6px;outline:3px solid var(--orange);outline-offset:-1px"><div class="pixel avatar" data-cfg="f,0,0,0,0" data-only="hair:1"></div></div><div class="gb opt" data-part="hair" data-i="2" style="padding:6px;"><div class="pixel avatar" data-cfg="f,0,0,0,0" data-only="hair:2"></div></div></div></div>
  <div class="row" style="margin-top:12px;align-items:center"><div class="mute" style="width:58px">Clothes</div><div style="flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px"><div class="gb opt" data-part="clothes" data-i="0" style="padding:6px;outline:3px solid var(--orange);outline-offset:-1px"><div class="pixel avatar" data-cfg="f,0,0,0,0" data-only="clothes:0"></div></div><div class="gb opt" data-part="clothes" data-i="1" style="padding:6px;"><div class="pixel avatar" data-cfg="f,0,0,0,0" data-only="clothes:1"></div></div><div class="gb opt" data-part="clothes" data-i="2" style="padding:6px;"><div class="pixel avatar" data-cfg="f,0,0,0,0" data-only="clothes:2"></div></div></div></div>
  <div class="puff acc" style="margin-top:16px;padding:15px;text-align:center;font-weight:700;border-radius:18px">Save</div>
 </div>
@@ -210,7 +210,7 @@ const HEAD=["","","     ssssss","    ssssssss","   ssssssssss","   ssssssssss","
 const BODY={13:"    cccccccc",14:"  cccccccccccc",15:"  cccccccccccc",16:"  cccccccccccc",17:"  cccccccccccc"};
 const HAIR={f:[
  {1:"     hhhhhh",2:"    hhhhhhhh",3:"   hhhhhhhhhh",4:"   hhhhhhhhhh",5:"   hh      hh",6:"  hh        hh",7:"  hh        hh",8:"  hh        hh",9:"  hh        hh",10:"  hh        hh",11:"  hh        hh",12:"  hh        hh",13:"  hh        hh",14:"  hh        hh"},
- {1:"     hhhhhh",2:"    hhhhhhhh",3:"   hhhhhhhhhh",4:"   hhhhhhhhhh",5:"  hhh      hhh",6:"  hh        hh",7:"  hh        hh",8:"  hhh      hhh"},
+ {0:"   hH hhHh hH",1:"  hhhhhhhhhhhh",2:" hhHhhhhhhhHhhh",3:" hhhhhHhhhhhhhh",4:" hHh hhHhhh hHh",5:" hhh        hhh",6:"  hH        Hh",7:" hhh        hhh",8:" hHh        hHh",9:"  hh        hh",10:" hhH        Hhh",11:" hhh        hhh",12:"  hH        Hh",13:"   h        h"},
  {0:"  hhh      hhh",1:"  hhhhhhhhhhhh",2:"   hhhhhhhhhh",3:"   hhhhhhhhhh",4:"   h hhhhhh h",5:"   h        h"}],
  m:[
  {1:"     hhhhhh",2:"    hhhhhhhh",3:"   hhhhhhhhhh",4:"   hh hhhh hh",5:"   h        h"},
@@ -225,13 +225,13 @@ const CLOTHES=[
  g=>{paint(g,BODY,"p");for(let c=4;c<12;c++)g[13][c]="P";g[14][6]=g[15][6]=g[14][9]=g[15][9]="w"},
  g=>{paint(g,BODY,"w");for(let r=15;r<18;r++)for(let c=4;c<12;c++)g[r][c]="g";g[13][5]=g[14][5]=g[13][10]=g[14][10]="g"}];
 const SKIN=["#ffe0c8","#d9a27a","#8d5b3e"];
-function paint(g,rows,ch){for(const r in rows)[...rows[r]].forEach((x,c)=>{if(x!==" ")g[r][c]=x==="s"?"s":x==="h"?"h":ch})}
+function paint(g,rows,ch){for(const r in rows)[...rows[r]].forEach((x,c)=>{if(x!==" ")g[r][c]="sHh".includes(x)?x:ch})}
 function build([sex,skin,face,hair,clothes]){
  const g=Array.from({length:18},()=>Array(16).fill(""));
  paint(g,HEAD.reduce((o,r,i)=>(o[i]=r,o),{}),"s");CLOTHES[clothes](g);paint(g,HAIR[sex][hair],"h");
  FACE[face].forEach(([r,c,x])=>{if(x==="e"&&sex==="f"&&face===0&&(c===5||c===10)&&r===6)g[5][c===5?4:11]="e";g[r][c]=x});
  for(let r=0;r<18;r++)for(let c=0;c<16;c++)if(!g[r][c]&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>{const x=g[r+a]?.[c+b];return x&&x!=="o"}))g[r][c]="o";
- const col={o:"#1f4a34",e:"#1f4a34",s:SKIN[skin],h:"#4a3226",g:"#6cbf5a",p:"#ffab85",P:"#f08f6a",w:"#ffffff",b:"#ff9f8a",m:"#e0705a","":"transparent"};
+ const col={o:"#1f4a34",e:"#1f4a34",s:SKIN[skin],h:"#4a3226",H:"#8a5a40",g:"#6cbf5a",p:"#ffab85",P:"#f08f6a",w:"#ffffff",b:"#ff9f8a",m:"#e0705a","":"transparent"};
  return g.flat().map(v=>`<span style="background:${col[v]}"></span>`).join("")}
 document.querySelectorAll(".avatar").forEach(a=>{a.style.gridTemplateColumns="repeat(16,1fr)";
  const cfg=(a.dataset.cfg||"f,0,0,0,0").split(",").map((v,i)=>i?+v:v);
