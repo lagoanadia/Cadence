@@ -66,3 +66,35 @@ export function shade(hex: string, amount: number): string {
 export function avatarKey(config: AvatarConfig): string {
   return (Object.keys(AVATAR_OPTIONS) as AvatarPart[]).map((part) => config[part]).join("");
 }
+
+type Point = [number, number];
+
+/** Turns points into one smooth closed curve (Catmull-Rom → cubic Bézier), so blobs have no corners. */
+export function smoothPath(points: Point[]): string {
+  const n = points.length;
+  const at = (i: number) => points[(i + n) % n];
+  let d = `M${at(0)[0].toFixed(1)} ${at(0)[1].toFixed(1)}`;
+  for (let i = 0; i < n; i++) {
+    const [p0, p1, p2, p3] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    const c1: Point = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2: Point = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+  }
+  return `${d} Z`;
+}
+
+/**
+ * Curly hair as ONE shape: an ellipse whose edge ripples in and out (a sine
+ * wave around the outline), smoothed into a single curve. `bumps` = number of
+ * curls around the edge, `depth` = how deep each curl goes.
+ */
+export function wavyBlob(cx: number, cy: number, rx: number, ry: number, bumps: number, depth: number, samples = 120): string {
+  const points: Point[] = [];
+  for (let i = 0; i < samples; i++) {
+    const t = (i / samples) * Math.PI * 2;
+    // |sin| makes round lobes with small dips between them, like curls
+    const wobble = 1 + depth * (Math.abs(Math.sin((t * bumps) / 2)) - 0.5);
+    points.push([cx + Math.cos(t) * rx * wobble, cy + Math.sin(t) * ry * wobble]);
+  }
+  return smoothPath(points);
+}

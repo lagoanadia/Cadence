@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AVATAR_OPTIONS, avatarKey, DEFAULT_AVATAR, normalizeAvatar, pick, shade } from "./figure";
+import { AVATAR_OPTIONS, avatarKey, DEFAULT_AVATAR, normalizeAvatar, pick, shade, wavyBlob } from "./figure";
 
 describe("normalizeAvatar", () => {
   it("falls back to defaults for junk", () => {
@@ -30,5 +30,15 @@ describe("shade", () => {
 describe("avatarKey", () => {
   it("differs when any choice differs", () => {
     expect(avatarKey(DEFAULT_AVATAR)).not.toBe(avatarKey({ ...DEFAULT_AVATAR, shoes: 2 }));
+  });
+});
+
+describe("wavyBlob / smoothPath", () => {
+  it("draws one closed curve made only of smooth Bézier segments", () => {
+    const d = wavyBlob(100, 90, 60, 60, 14, 0.12);
+    expect(d.startsWith("M")).toBe(true);
+    expect(d.endsWith("Z")).toBe(true);
+    expect(d).not.toContain("L"); // no straight lines = no corners
+    expect(d.match(/C/g)).toHaveLength(120);
   });
 });
