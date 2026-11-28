@@ -4,6 +4,8 @@ type Props = {
   config: AvatarConfig;
   className?: string;
   label?: string;
+  /** "head" zooms in on the face and hair (for option thumbnails). */
+  crop?: "full" | "head";
 };
 
 type Point = [number, number];
@@ -34,7 +36,7 @@ const CURLS: Point[] = [[62, 50], [82, 36], [104, 32], [126, 38], [142, 52], [50
  * soft shadow under the head, and a tiny blur on the whole figure so edges
  * look moulded instead of cut. It renders on the server: no JavaScript.
  */
-export function Avatar({ config, className = "", label = "Your avatar" }: Props) {
+export function Avatar({ config, className = "", label = "Your avatar", crop = "full" }: Props) {
   const k = `av${avatarKey(config)}`;
   const skin = pick(config, "skin");
   const hair = pick(config, "hairColor");
@@ -53,7 +55,7 @@ export function Avatar({ config, className = "", label = "Your avatar" }: Props)
   );
 
   return (
-    <svg viewBox="0 0 200 280" className={className} role="img" aria-label={label}>
+    <svg viewBox={crop === "head" ? "28 14 144 144" : "0 0 200 280"} className={className} role="img" aria-label={label}>
       <defs>
         <Clay id={`${k}-skin`} color={skin} />
         <Clay id={`${k}-hair`} color={hair} />
