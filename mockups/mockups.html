@@ -45,7 +45,7 @@ body{font-family:Inter,system-ui;background:#eee;display:flex;flex-wrap:wrap;gap
 <!-- HOME -->
 <div class="screen" id="home">
  <div class="glass" style="padding:16px;display:flex;gap:16px;align-items:center">
-  <div class="gb" style="width:132px"><div class="pixel avatar" data-mood="happy"></div></div>
+  <div class="gb" style="width:132px"><div class="pixel avatar" data-cfg="f,0,0,0,0"></div></div>
   <div style="flex:1">
    <div class="px" style="font-size:12px;color:var(--mute)">LVL 4</div>
    <div style="font-size:22px;font-weight:800;margin:2px 0 10px">Feeling good</div>
@@ -178,28 +178,18 @@ body{font-family:Inter,system-ui;background:#eee;display:flex;flex-wrap:wrap;gap
 
 <!-- AVATAR -->
 <div class="screen" id="avatar">
- <div style="display:flex;justify-content:center"><div class="gb" style="width:220px"><div class="pixel avatar" data-mood="star"></div></div></div>
- <div class="px" style="text-align:center;margin-top:16px;font-size:14px">LVL 4 · NEW LOW!</div>
- <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px">
-  <div class="gb" style="padding:5px"><div class="pixel avatar" data-mood="happy"></div></div>
-  <div class="gb" style="padding:5px"><div class="pixel avatar" data-mood="sweat"></div></div>
-  <div class="gb" style="padding:5px"><div class="pixel avatar" data-mood="sleepy"></div></div>
-  <div class="gb" style="padding:5px"><div class="pixel avatar" data-mood="star"></div></div>
- </div>
- <div class="glass" style="margin-top:22px;padding:18px">
-  <div class="px" style="font-size:12px;margin-bottom:12px">UNLOCKS</div>
-  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center" class="px">
-   <div><div class="gb" style="aspect-ratio:1;padding:0;display:flex;align-items:center;justify-content:center;font-size:18px">♥</div><div style="font-size:9px;margin-top:6px">BOW</div></div>
-   <div><div class="gb" style="aspect-ratio:1;padding:0;display:flex;align-items:center;justify-content:center;font-size:14px">■-■</div><div style="font-size:9px;margin-top:6px">SHADES</div></div>
-   <div style="opacity:.4"><div class="gb" style="aspect-ratio:1;padding:0;display:flex;align-items:center;justify-content:center;font-size:18px">?</div><div style="font-size:9px;margin-top:6px">LVL 8</div></div>
-   <div style="opacity:.4"><div class="gb" style="aspect-ratio:1;padding:0;display:flex;align-items:center;justify-content:center;font-size:18px">?</div><div style="font-size:9px;margin-top:6px">LVL 12</div></div>
-  </div>
- </div>
+ <div class="gb" style="width:200px;margin:0 auto"><div class="pixel avatar" data-cfg="f,0,0,0,0"></div></div>
+ <div class="seg glass" style="margin-top:16px"><div class="on">Female</div><div>Male</div></div>
+ <div class="row" style="margin-top:12px;align-items:center"><div class="mute" style="width:58px">Skin</div><div style="flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px"><div style="aspect-ratio:1;border-radius:18px;background:#ffe0c8;outline:3px solid var(--orange);outline-offset:3px"></div><div style="aspect-ratio:1;border-radius:18px;background:#d9a27a;"></div><div style="aspect-ratio:1;border-radius:18px;background:#8d5b3e;"></div></div></div>
+ <div class="row" style="margin-top:12px;align-items:center"><div class="mute" style="width:58px">Face</div><div style="flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px"><div class="gb opt" data-part="face" data-i="0" style="padding:6px;outline:3px solid var(--orange);outline-offset:-1px"><div class="pixel avatar" data-cfg="f,0,0,0,0" data-only="face:0"></div></div><div class="gb opt" data-part="face" data-i="1" style="padding:6px;"><div class="pixel avatar" data-cfg="f,0,0,0,0" data-only="face:1"></div></div><div class="gb opt" data-part="face" data-i="2" style="padding:6px;"><div class="pixel avatar" data-cfg="f,0,0,0,0" data-only="face:2"></div></div></div></div>
+ <div class="row" style="margin-top:12px;align-items:center"><div class="mute" style="width:58px">Hair</div><div style="flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px"><div class="gb opt" data-part="hair" data-i="0" style="padding:6px;outline:3px solid var(--orange);outline-offset:-1px"><div class="pixel avatar" data-cfg="f,0,0,0,0" data-only="hair:0"></div></div><div class="gb opt" data-part="hair" data-i="1" style="padding:6px;"><div class="pixel avatar" data-cfg="f,0,0,0,0" data-only="hair:1"></div></div><div class="gb opt" data-part="hair" data-i="2" style="padding:6px;"><div class="pixel avatar" data-cfg="f,0,0,0,0" data-only="hair:2"></div></div></div></div>
+ <div class="row" style="margin-top:12px;align-items:center"><div class="mute" style="width:58px">Clothes</div><div style="flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px"><div class="gb opt" data-part="clothes" data-i="0" style="padding:6px;outline:3px solid var(--orange);outline-offset:-1px"><div class="pixel avatar" data-cfg="f,0,0,0,0" data-only="clothes:0"></div></div><div class="gb opt" data-part="clothes" data-i="1" style="padding:6px;"><div class="pixel avatar" data-cfg="f,0,0,0,0" data-only="clothes:1"></div></div><div class="gb opt" data-part="clothes" data-i="2" style="padding:6px;"><div class="pixel avatar" data-cfg="f,0,0,0,0" data-only="clothes:2"></div></div></div></div>
+ <div class="puff acc" style="margin-top:16px;padding:15px;text-align:center;font-weight:700;border-radius:18px">Save</div>
 </div>
 
 <!-- LOGIN -->
 <div class="screen" id="login" style="padding-top:130px">
- <div style="display:flex;justify-content:center"><div class="gb" style="width:130px"><div class="pixel avatar" data-mood="happy"></div></div></div>
+ <div style="display:flex;justify-content:center"><div class="gb" style="width:130px"><div class="pixel avatar" data-cfg="f,0,0,0,0"></div></div></div>
  <div style="text-align:center;font-size:34px;font-weight:800;margin:26px 0 30px;letter-spacing:-1px">Peach</div>
  <div class="glass" style="padding:16px;border-radius:20px"><span class="mute" style="font-size:15px">Email</span></div>
  <div class="glass" style="padding:16px;border-radius:20px;margin-top:10px"><span class="mute" style="font-size:15px">Password</span></div>
@@ -215,21 +205,37 @@ document.querySelectorAll(".tabbar").forEach(t=>{const id=t.closest(".screen").i
 const ACC=1;const moved=[1,2,4,6,8,9,11,13,15,16,18,21,23,25,28];const cal=document.getElementById("cal");
 for(let d=1;d<=30;d++){const m=moved.includes(d),cls="acc";
  cal.innerHTML+=`<div class="${m?"puff "+cls:"glass"}" style="aspect-ratio:1;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:${m?"#fff":"#8a7166"};${d===28?"outline:3px solid #5fb34c;outline-offset:2px":""}">${d}</div>`}
-// 16x16 cute sprout buddy. 3=outline 2=leaf 0=body 1=shade 4=peach blush 6=white shine 5=empty
-const base=[
-"5555555223555555","5555552222355555","5555553223555555","5555333333335555",
-"5553000000000355","5530000000000035","5300000000000003","5300000000000003",
-"5300000000000003","5300000000000003","5300000000000003","5301000000000103",
-"5530110000001135","5553311111113355","5555533333335555","5555555555555555"];
-const E=(r,c)=>[[r,c],[r,c+1],[r+1,c],[r+1,c+1]];
-const faces={
- happy:{3:[...E(7,4),...E(7,10),[11,7],[11,8],[10,6],[10,9]],6:[[7,4],[7,10]],4:[[10,3],[10,4],[10,11],[10,12]]},
- star:{3:[[7,5],[8,4],[8,5],[8,6],[9,5],[7,11],[8,10],[8,11],[8,12],[9,11],[10,6],[10,7],[10,8],[10,9],[11,7],[11,8]],4:[[10,3],[10,12],[11,7],[11,8]]},
- sleepy:{3:[[8,4],[8,5],[8,10],[8,11],[11,7],[11,8]],4:[[10,3],[10,4],[10,11],[10,12]]},
- sweat:{3:[...E(7,4),...E(7,10),[11,6],[11,7],[11,8],[11,9]],6:[[7,4],[7,10],[5,13],[6,13]],4:[[10,3],[10,4],[10,11],[10,12]]}};
-const col={0:"#d8f5c4",1:"#a8dc8c",2:"#6cbf5a",3:"#1f4a34",4:"#ffab85",6:"#ffffff",5:"transparent"};
-document.querySelectorAll(".avatar").forEach(a=>{a.style.gridTemplateColumns="repeat(16,1fr)";const g=base.map(r=>r.split(""));const f=faces[a.dataset.mood];
- for(const k of ["3","4","6"])(f[k]||[]).forEach(([r,c])=>g[r][c]=k);
- a.innerHTML=g.flat().map(v=>`<span style="background:${col[v]}"></span>`).join("")});
+// Pixel person: cfg = sex,skin,face,hair,clothes. Layers are filled, then an outline is auto-traced.
+const HEAD=["","","     ssssss","    ssssssss","   ssssssssss","   ssssssssss","   ssssssssss","   ssssssssss","   ssssssssss","   ssssssssss","    ssssssss","     ssssss","       ss"];
+const BODY={13:"    cccccccc",14:"  cccccccccccc",15:"  cccccccccccc",16:"  cccccccccccc",17:"  cccccccccccc"};
+const HAIR={f:[
+ {1:"     hhhhhh",2:"    hhhhhhhh",3:"   hhhhhhhhhh",4:"   hhhhhhhhhh",5:"   hh      hh",6:"  hh        hh",7:"  hh        hh",8:"  hh        hh",9:"  hh        hh",10:"  hh        hh",11:"  hh        hh",12:"  hh        hh",13:"  hh        hh",14:"  hh        hh"},
+ {1:"     hhhhhh",2:"    hhhhhhhh",3:"   hhhhhhhhhh",4:"   hhhhhhhhhh",5:"  hhh      hhh",6:"  hh        hh",7:"  hh        hh",8:"  hhh      hhh"},
+ {0:"  hhh      hhh",1:"  hhhhhhhhhhhh",2:"   hhhhhhhhhh",3:"   hhhhhhhhhh",4:"   h hhhhhh h",5:"   h        h"}],
+ m:[
+ {1:"     hhhhhh",2:"    hhhhhhhh",3:"   hhhhhhhhhh",4:"   hh hhhh hh",5:"   h        h"},
+ {0:"    h h h h h",1:"    hhhhhhhhh",2:"   hhhhhhhhhh",3:"   hhhhhhhhhh",4:"   hhhhhhhhhh",5:"   h        h"},
+ {0:"     hh hh hh",1:"    hhhhhhhhhh",2:"  hhhhhhhhhhhh",3:"  hhhhhhhhhhhh",4:"  hh hh hh hhh",5:"  hh        hh",6:"  h          h"}]};
+const FACE=[ // [row,col,color]
+ [[6,5,"w"],[6,6,"e"],[7,5,"e"],[7,6,"e"],[6,9,"w"],[6,10,"e"],[7,9,"e"],[7,10,"e"],[9,7,"e"],[9,8,"e"],[8,4,"b"],[8,11,"b"]],
+ [[7,4,"e"],[6,5,"e"],[7,6,"e"],[7,9,"e"],[6,10,"e"],[7,11,"e"],[9,6,"e"],[10,7,"e"],[10,8,"e"],[9,9,"e"],[8,4,"b"],[8,11,"b"]],
+ [[6,5,"e"],[7,5,"e"],[6,10,"e"],[7,10,"e"],[9,7,"m"],[9,8,"m"],[8,4,"b"],[8,3,"b"],[8,11,"b"],[8,12,"b"]]];
+const CLOTHES=[
+ g=>{paint(g,BODY,"g");g[13][7]=g[13][8]="s"},
+ g=>{paint(g,BODY,"p");for(let c=4;c<12;c++)g[13][c]="P";g[14][6]=g[15][6]=g[14][9]=g[15][9]="w"},
+ g=>{paint(g,BODY,"w");for(let r=15;r<18;r++)for(let c=4;c<12;c++)g[r][c]="g";g[13][5]=g[14][5]=g[13][10]=g[14][10]="g"}];
+const SKIN=["#ffe0c8","#d9a27a","#8d5b3e"];
+function paint(g,rows,ch){for(const r in rows)[...rows[r]].forEach((x,c)=>{if(x!==" ")g[r][c]=x==="s"?"s":x==="h"?"h":ch})}
+function build([sex,skin,face,hair,clothes]){
+ const g=Array.from({length:18},()=>Array(16).fill(""));
+ paint(g,HEAD.reduce((o,r,i)=>(o[i]=r,o),{}),"s");CLOTHES[clothes](g);paint(g,HAIR[sex][hair],"h");
+ FACE[face].forEach(([r,c,x])=>{if(x==="e"&&sex==="f"&&face===0&&(c===5||c===10)&&r===6)g[5][c===5?4:11]="e";g[r][c]=x});
+ for(let r=0;r<18;r++)for(let c=0;c<16;c++)if(!g[r][c]&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>{const x=g[r+a]?.[c+b];return x&&x!=="o"}))g[r][c]="o";
+ const col={o:"#1f4a34",e:"#1f4a34",s:SKIN[skin],h:"#4a3226",g:"#6cbf5a",p:"#ffab85",P:"#f08f6a",w:"#ffffff",b:"#ff9f8a",m:"#e0705a","":"transparent"};
+ return g.flat().map(v=>`<span style="background:${col[v]}"></span>`).join("")}
+document.querySelectorAll(".avatar").forEach(a=>{a.style.gridTemplateColumns="repeat(16,1fr)";
+ const cfg=(a.dataset.cfg||"f,0,0,0,0").split(",").map((v,i)=>i?+v:v);
+ if(a.dataset.only){const [p,i]=a.dataset.only.split(":");cfg[{face:2,hair:3,clothes:4}[p]]=+i}
+ a.innerHTML=build(cfg)});
 </script>
 </body></html>
