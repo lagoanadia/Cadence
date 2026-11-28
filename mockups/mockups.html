@@ -2,19 +2,19 @@
 <html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Silkscreen&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#2b1d17;--mute:#8a7166;--glass:rgba(255,255,255,.42);--line:rgba(255,255,255,.75);--orange:#ff8a3d;--pink:#ff8fb1;
+:root{--ink:#2b1d17;--mute:#8a7166;--glass:rgba(255,255,255,.16);--line:rgba(255,255,255,.55);--orange:#ff8a3d;--pink:#ff8fb1;
  --gb0:#e0f8d0;--gb1:#88c070;--gb2:#346856;--gb3:#081820}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Inter,system-ui;background:#eee;display:flex;flex-wrap:wrap;gap:20px;padding:20px;color:var(--ink)}
-.screen{width:390px;height:844px;position:relative;overflow:hidden;background:#fff8f3;padding:60px 18px 0}
+.screen{width:390px;height:844px;position:relative;overflow:hidden;background:#fbf7f5;padding:60px 18px 0}
 .screen::before{content:"";position:absolute;inset:-20%;z-index:0;filter:blur(60px);
- background:radial-gradient(40% 30% at 15% 85%,#ff9a5a,transparent 70%),radial-gradient(35% 28% at 90% 25%,#ff9fc0,transparent 70%),radial-gradient(30% 25% at 30% 30%,#ffd29a,transparent 70%)}
+ background:radial-gradient(45% 30% at 15% 80%,#ff8a4c,transparent 70%),radial-gradient(40% 30% at 85% 30%,#ff7fae,transparent 70%),radial-gradient(35% 25% at 30% 35%,#ffc08a,transparent 70%),radial-gradient(35% 25% at 75% 65%,#e78ac8,transparent 70%)}
 .screen>*{position:relative;z-index:1}
-.glass{background:var(--glass);backdrop-filter:blur(24px) saturate(1.4);border:1px solid var(--line);border-radius:28px;box-shadow:0 8px 30px rgba(180,90,50,.12),inset 0 1px 0 rgba(255,255,255,.9)}
-.puff{border-radius:26px;color:#fff;box-shadow:inset 0 2px 12px rgba(255,255,255,.6),0 8px 22px rgba(255,120,80,.25)}
-.p-peach{background:radial-gradient(circle at 30% 25%,#ffe0cc,#ff9a6a)}
-.p-pink{background:radial-gradient(circle at 30% 25%,#ffd6e3,#ff7ea6)}
-.p-orange{background:radial-gradient(circle at 30% 25%,#ffcf9a,#ff7a30)}
+.glass{background:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,.08));backdrop-filter:blur(30px) saturate(1.6);border:1px solid var(--line);border-radius:28px;box-shadow:0 8px 30px rgba(180,90,50,.12),inset 0 1px 0 rgba(255,255,255,.9)}
+.puff{border-radius:26px;color:#fff;backdrop-filter:blur(30px) saturate(1.6);border:1px solid rgba(255,255,255,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 8px 22px rgba(255,120,80,.12);text-shadow:0 1px 8px rgba(120,40,20,.2)}
+.p-peach{background:radial-gradient(circle at 30% 25%,rgba(255,224,204,.35),rgba(255,154,106,.55))}
+.p-pink{background:radial-gradient(circle at 30% 25%,rgba(255,214,227,.35),rgba(255,126,166,.55))}
+.p-orange{background:radial-gradient(circle at 30% 25%,rgba(255,207,154,.4),rgba(255,122,48,.6))}
 .orb{border-radius:50%;filter:blur(.3px);box-shadow:inset 0 -10px 20px rgba(0,0,0,.06),inset 0 8px 16px rgba(255,255,255,.7)}
 .big{font-weight:800;letter-spacing:-2px;line-height:.95}
 .mute{color:var(--mute);font-size:13px}
@@ -25,7 +25,7 @@ body{font-family:Inter,system-ui;background:#eee;display:flex;flex-wrap:wrap;gap
 .tab.on{background:#fff;color:var(--orange);box-shadow:0 2px 10px rgba(0,0,0,.08)}
 .tab.mic{width:62px;height:62px;border-radius:50%;margin:0 4px;color:#fff;background:radial-gradient(circle at 30% 25%,#ffcf9a,#ff7a30);box-shadow:0 8px 20px rgba(255,122,48,.45),inset 0 2px 8px rgba(255,255,255,.6);transform:translateY(-14px)}
 .px{font-family:Silkscreen,monospace}
-.gb{background:var(--gb0);border:4px solid var(--gb3);border-radius:10px;padding:10px;image-rendering:pixelated;box-shadow:4px 4px 0 var(--gb2)}
+.gb{background:linear-gradient(160deg,rgba(255,255,255,.4),rgba(255,255,255,.1));backdrop-filter:blur(30px);border:1px solid rgba(255,255,255,.6);border-radius:24px;padding:12px;image-rendering:pixelated}
 .pixel{display:grid;grid-template-columns:repeat(20,1fr)}
 .pixel span{aspect-ratio:1}
 .chip{padding:7px 13px;border-radius:14px;background:rgba(255,255,255,.65);font-size:12px;font-weight:600;white-space:nowrap}
@@ -49,7 +49,7 @@ body{font-family:Inter,system-ui;background:#eee;display:flex;flex-wrap:wrap;gap
    <div class="px" style="font-size:12px;color:var(--mute)">LVL 4</div>
    <div style="font-size:22px;font-weight:800;margin:2px 0 10px">Feeling good</div>
    <div class="row" style="gap:4px">
-    <span style="flex:1;height:12px;background:var(--gb2);border:2px solid var(--gb3)"></span><span style="flex:1;height:12px;background:var(--gb2);border:2px solid var(--gb3)"></span><span style="flex:1;height:12px;background:var(--gb2);border:2px solid var(--gb3)"></span><span style="flex:1;height:12px;background:var(--gb0);border:2px solid var(--gb3)"></span><span style="flex:1;height:12px;background:var(--gb0);border:2px solid var(--gb3)"></span>
+    <span style="flex:1;height:12px;background:#ffa47a;border-radius:3px"></span><span style="flex:1;height:12px;background:#ffa47a;border-radius:3px"></span><span style="flex:1;height:12px;background:#ffa47a;border-radius:3px"></span><span style="flex:1;height:12px;background:rgba(255,255,255,.4);border-radius:3px"></span><span style="flex:1;height:12px;background:rgba(255,255,255,.4);border-radius:3px"></span>
    </div>
    <div class="px" style="font-size:10px;margin-top:8px;color:var(--mute)">3 DAY STREAK</div>
   </div>
@@ -220,21 +220,21 @@ document.querySelectorAll(".tabbar").forEach(t=>{const id=t.closest(".screen").i
 const moved=[1,2,4,6,8,9,11,13,15,16,18,21,23,25,28];const cal=document.getElementById("cal");
 for(let d=1;d<=30;d++){const m=moved.includes(d),cls=["p-orange","p-pink","p-peach"][d%3];
  cal.innerHTML+=`<div class="${m?"orb "+cls:"glass"}" style="aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:${m?"#fff":"#8a7166"};${d===28?"outline:3px solid #2b1d17;outline-offset:2px":""}">${d}</div>`}
-// 20x20 Game Boy head. 3=outline 2=hair 0=face 1=shade 5=bg
+// 16x16 cute sprout buddy. 3=outline 2=leaf 0=body 1=shade 4=peach blush 6=white shine 5=empty
 const base=[
-"55555333333333555555","55533222222222335555","55322222222222223555","53222222222222222355",
-"53222222222222222235","32222222222222222223","32220000000000002223","32200000000000000223",
-"32000000000000000023","32000000000000000023","32000000000000000023","32000000000000000023",
-"53000000000000000035","53000000000000000035","55300000000000000355","55530000000000003555",
-"55553300000000335555","55555533333333555555","55553311111111335555","55531111111111113555"];
+"5555555223555555","5555552222355555","5555553223555555","5555333333335555",
+"5553000000000355","5530000000000035","5300000000000003","5300000000000003",
+"5300000000000003","5300000000000003","5300000000000003","5301000000000103",
+"5530110000001135","5553311111113355","5555533333335555","5555555555555555"];
+const E=(r,c)=>[[r,c],[r,c+1],[r+1,c],[r+1,c+1]];
 const faces={
- happy:{3:[[9,6],[10,6],[9,13],[10,13],[14,7],[15,8],[15,9],[15,10],[15,11],[14,12]],1:[[12,4],[12,5],[12,14],[12,15]]},
- star:{3:[[8,6],[9,5],[9,6],[9,7],[10,6],[8,13],[9,12],[9,13],[9,14],[10,13],[13,7],[13,12],[14,7],[14,8],[14,9],[14,10],[14,11],[14,12],[15,9],[15,10]],1:[[12,4],[12,5],[12,14],[12,15]]},
- sleepy:{3:[[10,5],[10,6],[10,7],[10,12],[10,13],[10,14],[14,9],[14,10]],2:[[3,16],[2,17]]},
- sweat:{3:[[9,6],[10,6],[9,13],[10,13],[14,7],[14,8],[14,9],[14,10],[14,11],[14,12]],1:[[7,16],[8,16],[8,15]]}};
-const col={0:"var(--gb0)",1:"var(--gb1)",2:"var(--gb2)",3:"var(--gb3)",5:"transparent"};
-document.querySelectorAll(".avatar").forEach(a=>{const g=base.map(r=>r.split(""));const f=faces[a.dataset.mood];
- for(const k in f)f[k].forEach(([r,c])=>g[r][c]=k);
+ happy:{3:[...E(7,4),...E(7,10),[11,7],[11,8],[10,6],[10,9]],6:[[7,4],[7,10]],4:[[10,3],[10,4],[10,11],[10,12]]},
+ star:{3:[[7,5],[8,4],[8,5],[8,6],[9,5],[7,11],[8,10],[8,11],[8,12],[9,11],[10,6],[10,7],[10,8],[10,9],[11,7],[11,8]],4:[[10,3],[10,12],[11,7],[11,8]]},
+ sleepy:{3:[[8,4],[8,5],[8,10],[8,11],[11,7],[11,8]],4:[[10,3],[10,4],[10,11],[10,12]]},
+ sweat:{3:[...E(7,4),...E(7,10),[11,6],[11,7],[11,8],[11,9]],6:[[7,4],[7,10],[5,13],[6,13]],4:[[10,3],[10,4],[10,11],[10,12]]}};
+const col={0:"#d8f5c4",1:"#a8dc8c",2:"#6cbf5a",3:"#1f4a34",4:"#ffab85",6:"#ffffff",5:"transparent"};
+document.querySelectorAll(".avatar").forEach(a=>{a.style.gridTemplateColumns="repeat(16,1fr)";const g=base.map(r=>r.split(""));const f=faces[a.dataset.mood];
+ for(const k of ["3","4","6"])(f[k]||[]).forEach(([r,c])=>g[r][c]=k);
  a.innerHTML=g.flat().map(v=>`<span style="background:${col[v]}"></span>`).join("")});
 </script>
 </body></html>
