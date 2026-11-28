@@ -9,7 +9,8 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   await requireUserId();
   return (
     <>
-      <main className="pb-28">{children}</main>
+      {/* Exactly one screen tall: the page itself never scrolls, only the content inside the card */}
+      <main className="h-dvh overflow-hidden">{children}</main>
       <VoiceOverlay enabled={assistantEnabled} />
       <BottomNav />
     </>

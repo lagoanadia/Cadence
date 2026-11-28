@@ -27,15 +27,15 @@ export default async function HomePage() {
         </Link>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-5 py-4">
-        <p className="relative rounded-[22px] bg-white px-4 py-2.5 text-[15px] font-semibold text-[#1d2b1b] shadow-[0_10px_30px_rgba(0,0,0,0.15)]">
+      <div className="flex min-h-0 flex-1 flex-col items-center gap-4 py-4">
+        <p className="relative shrink-0 rounded-[22px] bg-white px-4 py-2.5 text-[15px] font-semibold text-[#1d2b1b] shadow-[0_10px_30px_rgba(0,0,0,0.15)]">
           {progress.message}
           <span className="absolute -bottom-1.5 left-1/2 size-3 -translate-x-1/2 rotate-45 bg-white" />
         </p>
-        <Link href="/avatar" aria-label="Edit your avatar" className="block h-[min(34dvh,300px)] shrink transition active:scale-[0.98]">
-          <Avatar config={progress.avatar} className="h-full w-auto drop-shadow-[0_16px_24px_rgba(40,70,30,0.18)]" />
+        <Link href="/avatar" aria-label="Edit your avatar" className="flex min-h-0 w-full flex-1 justify-center transition active:scale-[0.98]">
+          <Avatar config={progress.avatar} className="h-full max-h-[300px] w-auto drop-shadow-[0_16px_24px_rgba(40,70,30,0.18)]" />
         </Link>
-        <div className="flex w-full max-w-[280px] flex-col gap-2">
+        <div className="flex w-full max-w-[280px] shrink-0 flex-col gap-2">
           <div className="flex gap-1.5" aria-label={`This week: ${progress.week.filter((d) => d.logged).length} of 7 days logged`}>
             {progress.week.map((day) => (
               <span
@@ -52,7 +52,7 @@ export default async function HomePage() {
 
       <div className="flex shrink-0 flex-col items-center gap-3">
         <MicButton />
-        <p className="text-[15px] text-ink-soft">Tell me what you ate, weighed or did</p>
+        <p className="text-[14px] text-ink-soft">Tell me what you ate, weighed or did</p>
       </div>
     </Screen>
   );

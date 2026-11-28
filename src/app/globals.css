@@ -39,6 +39,7 @@ html {
 
 body {
   color: var(--ink);
+  overscroll-behavior: none; /* no rubber-band scrolling past the end */
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   /* Almost white, with a faint green glow so the glass has something to blur */
