@@ -27,8 +27,12 @@ const LONG_BACK: Point[] = [[42, 74], [60, 40], [100, 30], [140, 40], [158, 74],
 const BOB_BACK: Point[] = [[42, 74], [60, 40], [100, 30], [140, 40], [158, 74], [160, 136], [140, 146], [60, 146], [40, 136]];
 const BOB_FRONT: Point[] = [[44, 96], [46, 56], [72, 34], [100, 30], [128, 34], [154, 56], [156, 96], [150, 98], [146, 78], [128, 70], [72, 70], [54, 78], [50, 98]];
 
-// Where the little curl highlights go on curly hair (fixed, so the avatar never "jumps")
-const CURLS: Point[] = [[62, 50], [82, 36], [104, 32], [126, 38], [142, 52], [50, 78], [150, 78], [44, 108], [156, 108], [48, 136], [152, 136], [72, 28], [116, 26]];
+// Curly hair = ONE outline (wavyBlob) filled with curl clumps. Each clump has
+// its own light and a thin darker edge, so you see defined curls, but they're
+// clipped to the outline, so the hair still reads as one mass.
+// Positions are fixed, so the avatar never "jumps" between renders.
+const BACK_CLUMPS: Point[] = [[50, 78], [43, 100], [44, 124], [52, 146], [150, 78], [157, 100], [156, 124], [148, 146], [70, 156], [130, 156], [100, 160]];
+const FRONT_CLUMPS: Point[] = [[60, 56], [78, 40], [100, 33], [122, 40], [140, 56], [68, 70], [90, 62], [112, 62], [132, 70], [100, 50], [80, 54], [120, 54]];
 
 /**
  * The avatar as a soft "clay toy" figure, drawn with SVG.
@@ -75,7 +79,9 @@ export function Avatar({ config, className = "", label = "Your avatar", crop = "
 
       <g filter={`url(#${k}-soft)`}>
         {/* Hair behind the head */}
-        {style === "curly" && <path d={wavyBlob(100, 98, 68, 68, 18, 0.16)} fill={g("hair")} />}
+        {style === "curly" && (
+          <Curls id={`${k}-back`} outline={wavyBlob(100, 94, 66, 70, 12, 0.24)} clumps={BACK_CLUMPS} hair={hair} fill={g("hair")} />
+        )}
         {style === "long" && <path d={smoothPath(LONG_BACK)} fill={g("hair")} />}
         {style === "bob" && <path d={smoothPath(BOB_BACK)} fill={g("hair")} />}
 
@@ -109,17 +115,13 @@ export function Avatar({ config, className = "", label = "Your avatar", crop = "
 
         {/* Hair on top of the head */}
         {style === "curly" ? (
-          <path d={wavyBlob(100, 52, 58, 30, 11, 0.24)} fill={g("hair")} />
+          <Curls id={`${k}-front`} outline={wavyBlob(100, 50, 50, 28, 9, 0.22)} clumps={FRONT_CLUMPS} hair={hair} fill={g("hair")} />
         ) : style === "bob" ? (
           <path d={smoothPath(BOB_FRONT)} fill={g("hair")} />
         ) : (
           <path d={smoothPath(CAP)} fill={g("hair")} />
         )}
         {style === "bun" && <circle cx="100" cy="26" r="17" fill={g("hair")} />}
-        {style === "curly" &&
-          CURLS.map(([x, y]) => (
-            <path key={`${x}-${y}`} d={`M${x - 5} ${y + 2} q5 -8 10 0`} stroke={shade(hair, 0.22)} strokeWidth="2.2" fill="none" strokeLinecap="round" opacity="0.55" />
-          ))}
 
         {/* Face */}
         <path d="M71 84 Q80 79 89 84" stroke={shade(hair, -0.1)} strokeWidth="3" fill="none" strokeLinecap="round" />
@@ -162,6 +164,35 @@ export function Avatar({ config, className = "", label = "Your avatar", crop = "
         )}
       </g>
     </svg>
+  );
+}
+
+type CurlsProps = {
+  id: string;
+  outline: string;
+  clumps: Point[];
+  hair: string;
+  fill: string;
+};
+
+/** One hair mass: the outline, then rounded curl clumps clipped inside it. */
+function Curls({ id, outline, clumps, hair, fill }: CurlsProps) {
+  return (
+    <>
+      <clipPath id={id}>
+        <path d={outline} />
+      </clipPath>
+      <path d={outline} fill={shade(hair, -0.15)} />
+      <g clipPath={`url(#${id})`}>
+        {clumps.map(([x, y], i) => (
+          <g key={`${x}-${y}`} transform={`rotate(${(i * 37) % 60 - 30} ${x} ${y})`}>
+            <ellipse cx={x} cy={y} rx="15" ry="12.5" fill={fill} stroke={shade(hair, -0.35)} strokeWidth="1.2" strokeOpacity="0.55" />
+            {/* A small curl-shaped highlight */}
+            <path d={`M${x - 6} ${y + 1} q2 -7 8 -5 q5 2 2 7`} stroke={shade(hair, 0.35)} strokeWidth="2" fill="none" strokeLinecap="round" opacity="0.5" />
+          </g>
+        ))}
+      </g>
+    </>
   );
 }
 
