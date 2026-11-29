@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,7 +6,9 @@ import { DOT } from "@/components/ui/ios";
 import { Screen } from "@/components/ui/screen";
 import { SLOT_COLOR } from "@/features/food/components/meal-icon";
 import { MealRow } from "@/features/food/components/meal-row";
+import { CopyWeekButton } from "@/features/food/components/copy-week-button";
 import { MealsTabs } from "@/features/food/components/meals-tabs";
+import { weekName } from "@/features/food/planner";
 import { dayTotals, formatKcal, MEAL_SLOTS } from "@/features/food/kcal";
 import { listMeals, listShopping, weekSlots } from "@/features/food/queries";
 import { addDays, formatDay, isDayKey, startOfWeek } from "@/lib/dates";
@@ -48,7 +50,14 @@ export default async function FoodPage({ searchParams }: PageProps<"/food">) {
       <MealsTabs active="week" toBuy={toBuy} />
 
       {/* Week: a dot per meal slot (filled = eaten, ring = planned) */}
-      <div className="card flex justify-between px-3 py-2.5">
+      <p className="-mb-2 text-[13px] text-soft">
+        {weekName(monday, startOfWeek(today, 1)) ?? `Week of ${formatDay(monday, { day: "numeric", month: "short" })}`}
+      </p>
+      <div className="card flex items-center px-1 py-2.5">
+        <Link href={href(addDays(monday, -7))} aria-label="Previous week" className="px-1 text-soft">
+          <ChevronLeft className="size-5" />
+        </Link>
+        <div className="flex flex-1 justify-between">
         {week.map((d) => {
           const daySlots = slots.get(d);
           return (
@@ -73,6 +82,10 @@ export default async function FoodPage({ searchParams }: PageProps<"/food">) {
             </Link>
           );
         })}
+        </div>
+        <Link href={href(addDays(monday, 7))} aria-label="Next week" className="px-1 text-soft">
+          <ChevronRight className="size-5" />
+        </Link>
       </div>
 
       {kcalMode && (
@@ -101,6 +114,11 @@ export default async function FoodPage({ searchParams }: PageProps<"/food">) {
             {day > today ? "Plan a meal" : "Add a meal"}
           </Link>
         </li>
+        {monday >= startOfWeek(today, 1) && (
+          <li className="hairline relative">
+            <CopyWeekButton fromMonday={addDays(monday, -7)} toMonday={monday} />
+          </li>
+        )}
       </ul>
       <p className="text-center text-[12px] text-soft">
         {meals.filter((m) => m.eaten).length} of {meals.length} logged {day === today ? "today" : formatDay(day, { weekday: "long" })}
