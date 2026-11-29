@@ -4,12 +4,12 @@ import type { MealSlotKey } from "../kcal";
 
 const ICONS = { BREAKFAST: Coffee, SNACK: Apple, LUNCH: Salad, DINNER: Soup };
 
-/** Each meal slot has one Notion color, used for its tag and its icon. */
+/** Each meal slot has one color (coral, matcha, cream; grey for snacks), used for its tag and its icon. */
 export const SLOT_COLOR: Record<MealSlotKey, TagColor> = {
   BREAKFAST: "orange",
-  SNACK: "yellow",
+  SNACK: "gray",
   LUNCH: "green",
-  DINNER: "blue",
+  DINNER: "yellow",
 };
 
 type Props = {

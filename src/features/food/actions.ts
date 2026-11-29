@@ -3,12 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { dayKeyToDate, isDayKey } from "@/lib/dates";
+import { addDays, dateToDayKey, dayKeyToDate, isDayKey } from "@/lib/dates";
 import { errorState, type FormState, formValue, successState, validationError } from "@/lib/form";
 import { requireHouseholdId } from "@/lib/ownership";
 import { requireUserId } from "@/lib/session";
 import { guessCategory, parseIngredients, readIngredients } from "@/features/shopping/category";
 import { kcalForPortion, MEAL_SLOTS } from "./kcal";
+import { copyWeek, PLANNER_SLOTS, slotKey } from "./planner";
 
 const mealSchema = z
   .object({
@@ -166,4 +167,67 @@ export async function addIngredientsAction(mealId: string, only?: string): Promi
     });
   }
   revalidatePath("/", "layout");
+}
+
+/**
+ * Reuse a week of meals: copies them (as plans) into another week, filling only
+ * empty slots. Optionally puts their ingredients on the shopping list.
+ */
+export async function copyWeekAction(fromMonday: string, toMonday: string, withShopping: boolean): Promise<number> {
+  const userId = await requireUserId();
+  const householdId = await requireHouseholdId(userId);
+  if (!isDayKey(fromMonday) || !isDayKey(toMonday) || fromMonday === toMonday) return 0;
+  const slots = [...PLANNER_SLOTS];
+  const [source, existing] = await Promise.all([
+    db.mealEntry.findMany({
+      where: { householdId, userId, slot: { in: slots }, date: { gte: dayKeyToDate(fromMonday), lte: dayKeyToDate(addDays(fromMonday, 6)) } },
+      orderBy: [{ date: "asc" }, { createdAt: "asc" }],
+    }),
+    db.mealEntry.findMany({
+      where: { householdId, userId, date: { gte: dayKeyToDate(toMonday), lte: dayKeyToDate(addDays(toMonday, 6)) } },
+      select: { date: true, slot: true },
+    }),
+  ]);
+  const taken = new Set(existing.map((m) => slotKey(dateToDayKey(m.date), m.slot)));
+  const copies = copyWeek(
+    source.map((m) => ({ ...m, date: dateToDayKey(m.date) })),
+    fromMonday,
+    toMonday,
+    taken,
+  );
+  if (copies.length === 0) return 0;
+  await db.mealEntry.createMany({
+    data: copies.map((m) => ({
+      householdId,
+      userId,
+      createdById: userId,
+      date: dayKeyToDate(m.date),
+      slot: m.slot,
+      foodId: m.foodId,
+      name: m.name,
+      grams: m.grams,
+      kcal: m.kcal,
+      eaten: false, // a reused meal is a plan until you tick it
+      time: m.time,
+      ingredients: m.ingredients ?? undefined,
+    })),
+  });
+
+  if (withShopping) {
+    const pending = await db.shoppingItem.findMany({ where: { householdId, done: false }, select: { name: true } });
+    const onList = new Set(pending.map((item) => item.name.toLowerCase()));
+    const toAdd = copies.flatMap((m) => readIngredients(m.ingredients)).filter((ingredient) => {
+      const key = ingredient.name.toLowerCase();
+      if (onList.has(key)) return false;
+      onList.add(key);
+      return true;
+    });
+    if (toAdd.length > 0) {
+      await db.shoppingItem.createMany({
+        data: toAdd.map((ingredient) => ({ householdId, name: ingredient.name, quantity: ingredient.quantity, category: guessCategory(ingredient.name) })),
+      });
+    }
+  }
+  revalidatePath("/", "layout");
+  return copies.length;
 }

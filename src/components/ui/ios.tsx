@@ -9,9 +9,9 @@ export type TagColor = (typeof TAG_COLORS)[number];
 /** Strong versions of the tag colors, for little dots and lines in charts and calendars. */
 export const DOT: Record<TagColor, string> = {
   gray: "#9b9a97",
-  orange: "#d9894a",
-  yellow: "#cb9b2c",
-  green: "#5a9a5f",
+  orange: "#e07a5f",
+  yellow: "#b8a47a",
+  green: "#7a9a4a",
   blue: "#4a86b8",
   purple: "#9a6fbf",
   red: "#d0584a",
