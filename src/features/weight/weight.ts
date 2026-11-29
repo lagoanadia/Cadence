@@ -48,3 +48,28 @@ export function chartPath(values: number[], width: number, height: number): stri
     })
     .join(" ");
 }
+
+/** The [x, y] of each point in the chart, same scale as chartPath (for the little square markers). */
+export function chartPoints(values: number[], width: number, height: number): [number, number][] {
+  return chartPath(values, width, height)
+    .split(/[ML]/)
+    .filter(Boolean)
+    .map((pair) => pair.trim().split(" ").map(Number) as [number, number]);
+}
+
+export const RANGES = ["1m", "3m", "all"] as const;
+export type Range = (typeof RANGES)[number];
+
+/** Entries inside the range, counting back from today (DayKeys compare as strings). */
+export function inRange<T extends { date: string }>(entries: T[], range: Range, today: string): T[] {
+  if (range === "all") return entries;
+  const months = range === "1m" ? 1 : 3;
+  const [y, m, d] = today.split("-").map(Number);
+  const start = new Date(Date.UTC(y, m - 1 - months, d)).toISOString().slice(0, 10);
+  return entries.filter((entry) => entry.date >= start);
+}
+
+/** Newest first, each with the change from the weigh-in before it (null for the first ever). */
+export function withDeltas(entries: Entry[]): (Entry & { delta: number | null })[] {
+  return entries.map((entry, i) => ({ ...entry, delta: i === 0 ? null : entry.kgTenths - entries[i - 1].kgTenths })).reverse();
+}

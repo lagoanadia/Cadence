@@ -25,7 +25,7 @@ export function BottomNav() {
             key={href}
             href={href}
             aria-current={active ? "page" : undefined}
-            className={`flex flex-1 flex-col items-center gap-1 rounded-[2px] py-2 text-[12px] ${active ? "bg-ink text-white" : "text-ink-soft"}`}
+            className={`flex flex-1 flex-col items-center gap-1 rounded-[2px] py-2 text-[12px] ${active ? "bg-ink text-on-ink" : "text-ink-soft"}`}
           >
             <Icon className="size-5" strokeWidth={1.8} />
             {label}

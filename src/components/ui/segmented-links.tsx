@@ -15,7 +15,7 @@ export function SegmentedLinks({ items }: Props) {
           key={item.href}
           href={item.href}
           aria-current={item.active ? "page" : undefined}
-          className={`flex-1 py-3 text-center text-[15px] font-semibold ${item.active ? "bg-ink text-white" : "text-ink"}`}
+          className={`flex-1 py-3 text-center text-[15px] font-semibold ${item.active ? "bg-ink text-on-ink" : "text-ink"}`}
         >
           {item.label}
         </Link>

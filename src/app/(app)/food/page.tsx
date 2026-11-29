@@ -29,8 +29,9 @@ export default async function FoodPage({ searchParams }: PageProps<"/food">) {
   const { date, mode } = await searchParams;
   if (date !== undefined && (typeof date !== "string" || !isDayKey(date))) notFound();
   const day = date ?? today;
-  // Two ways to use it: just tick meals off, or also count kcal against your goal
-  const kcalMode = mode === "kcal";
+  // Two ways to use it: just tick meals off, or also count kcal against your goal.
+  // The default comes from settings; the toggle here switches it for this visit.
+  const kcalMode = mode === "kcal" || (mode !== "simple" && settings.mealMode === "kcal");
 
   const monday = startOfWeek(day, 1);
   const week = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
@@ -42,10 +43,10 @@ export default async function FoodPage({ searchParams }: PageProps<"/food">) {
   const totals = dayTotals(meals, settings.kcalGoal);
   const sorted = [...meals].sort((a, b) => MEAL_SLOTS.indexOf(a.slot) - MEAL_SLOTS.indexOf(b.slot) || (a.time ?? "").localeCompare(b.time ?? ""));
   const toBuy = shopping.filter((item) => !item.done).length;
-  const href = (params: { date?: string; kcal?: boolean }) => {
+  const href = (params: { date?: string; kcal: boolean }) => {
     const query = new URLSearchParams();
     if (params.date && params.date !== today) query.set("date", params.date);
-    if (params.kcal) query.set("mode", "kcal");
+    if (params.kcal !== (settings.mealMode === "kcal")) query.set("mode", params.kcal ? "kcal" : "simple");
     const qs = query.toString();
     return qs ? `/food?${qs}` : "/food";
   };
@@ -73,7 +74,7 @@ export default async function FoodPage({ searchParams }: PageProps<"/food">) {
       <div className="mt-5">
         <SegmentedLinks
           items={[
-            { href: href({ date: day }), label: "simple tracker", active: !kcalMode },
+            { href: href({ date: day, kcal: false }), label: "simple tracker", active: !kcalMode },
             { href: href({ date: day, kcal: true }), label: "kcal goal", active: kcalMode },
           ]}
         />

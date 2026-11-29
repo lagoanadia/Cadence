@@ -59,7 +59,7 @@ export default async function HomePage() {
           </Link>
           <div className="mt-2 flex items-center justify-between">
             <span className="hand text-[20px] text-ink">me, day {progress.loggedDays}</span>
-            <Link href="/avatar" aria-label="Edit your avatar" className="flex size-8 items-center justify-center rounded-full bg-ink text-white">
+            <Link href="/avatar" aria-label="Edit your avatar" className="flex size-8 items-center justify-center rounded-full bg-ink text-on-ink">
               <Pencil className="size-3.5" />
             </Link>
           </div>

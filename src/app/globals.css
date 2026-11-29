@@ -23,6 +23,34 @@
   --c-lunch: #7aa65a;
   --c-dinner: #6f7fd1;
   --danger: #b3261e;
+  --on-ink: #ffffff; /* text on black buttons */
+}
+
+/* Dark: the same scrapbook at night. "auto" follows the phone; the settings
+   toggle forces one with <html data-theme="dark|light">. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #1c1b19;
+    --card: #282724;
+    --ink: #f0ece3;
+    --ink-soft: rgba(240, 236, 227, 0.6);
+    --ink-faint: rgba(240, 236, 227, 0.32);
+    --line: rgba(240, 236, 227, 0.14);
+    --tape: rgba(160, 148, 115, 0.5);
+    --on-ink: #1a1a1a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #1c1b19;
+  --card: #282724;
+  --ink: #f0ece3;
+  --ink-soft: rgba(240, 236, 227, 0.6);
+  --ink-faint: rgba(240, 236, 227, 0.32);
+  --line: rgba(240, 236, 227, 0.14);
+  --tape: rgba(160, 148, 115, 0.5);
+  --on-ink: #1a1a1a;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -35,6 +63,7 @@
   --color-terracotta: var(--terracotta);
   --color-check: var(--check);
   --color-danger: var(--danger);
+  --color-on-ink: var(--on-ink);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-display), var(--font-inter), sans-serif;
   --font-mono: var(--font-mono), ui-monospace, monospace;
@@ -43,7 +72,6 @@
 
 html {
   background: var(--paper);
-  color-scheme: light;
 }
 
 body {

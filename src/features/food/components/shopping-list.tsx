@@ -58,7 +58,7 @@ export function ShoppingList({ items }: Props) {
               {group.items.map((item) => (
                 <li key={item.id}>
                   <button type="button" onClick={() => toggle(item)} aria-pressed={item.done} className="flex w-full items-center gap-3 py-2.5 text-left">
-                    <span className={`flex size-6 shrink-0 items-center justify-center border-2 ${item.done ? "border-ink bg-ink text-white" : "border-ink/70"}`}>
+                    <span className={`flex size-6 shrink-0 items-center justify-center border-2 ${item.done ? "border-ink bg-ink text-on-ink" : "border-ink/70"}`}>
                       {item.done && <Check className="size-4" strokeWidth={3} />}
                     </span>
                     <span className={`flex-1 text-[16px] ${item.done ? "text-ink-soft line-through" : ""}`}>{item.name}</span>

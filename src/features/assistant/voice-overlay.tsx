@@ -181,7 +181,7 @@ export function VoiceOverlay({ enabled }: Props) {
               onClick={listening ? stopListening : startListening}
               aria-pressed={listening}
               aria-label={listening ? "Stop listening" : "Start listening"}
-              className={`flex size-20 items-center justify-center rounded-full bg-ink text-white transition active:scale-95 ${listening ? "animate-[pulse-ring_1.4s_ease-out_infinite]" : ""}`}
+              className={`flex size-20 items-center justify-center rounded-full bg-ink text-on-ink transition active:scale-95 ${listening ? "animate-[pulse-ring_1.4s_ease-out_infinite]" : ""}`}
             >
               <Mic className="size-8" strokeWidth={2} />
             </button>

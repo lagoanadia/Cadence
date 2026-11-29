@@ -4,7 +4,7 @@ type Variant = "black" | "outline" | "white";
 
 // Black block = the main action, outlined = secondary, white = quiet
 const VARIANTS: Record<Variant, string> = {
-  black: "bg-ink text-white active:opacity-85",
+  black: "bg-ink text-on-ink active:opacity-85",
   outline: "border-2 border-ink bg-card text-ink active:bg-paper",
   white: "paper text-ink active:opacity-80",
 };

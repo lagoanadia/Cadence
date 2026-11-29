@@ -26,3 +26,26 @@ export function formatAmount(amount: number | null, unit: string | null): string
   const number = String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   return unit ? `${number} ${unit}` : number;
 }
+
+/** Longest run of consecutive days with movement. Days are DayKeys; order doesn't matter. */
+export function bestStreak(days: Iterable<string>): number {
+  const sorted = [...new Set(days)].sort();
+  let best = 0;
+  let run = 0;
+  let previous: number | null = null;
+  for (const day of sorted) {
+    const time = Date.parse(`${day}T00:00:00Z`);
+    run = previous !== null && time - previous === 86_400_000 ? run + 1 : 1;
+    best = Math.max(best, run);
+    previous = time;
+  }
+  return best;
+}
+
+/** The activity done on the most days (ties: alphabetical), or null if none. */
+export function favouriteActivity(entries: { date: string; activity: string }[]): string | null {
+  const days = new Map<string, Set<string>>();
+  for (const entry of entries) days.set(entry.activity, (days.get(entry.activity) ?? new Set()).add(entry.date));
+  const ranked = [...days.entries()].sort((a, b) => b[1].size - a[1].size || a[0].localeCompare(b[0]));
+  return ranked[0]?.[0] ?? null;
+}

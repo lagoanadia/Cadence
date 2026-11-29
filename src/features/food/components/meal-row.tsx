@@ -50,7 +50,7 @@ export function MealRow({ meal, showKcal }: Props) {
             <CheckMark done />
           </button>
         ) : (
-          <button type="button" onClick={toggle} className="rounded-[2px] bg-ink px-4 py-2 text-[15px] font-semibold text-white">
+          <button type="button" onClick={toggle} className="rounded-[2px] bg-ink px-4 py-2 text-[15px] font-semibold text-on-ink">
             log
           </button>
         )}

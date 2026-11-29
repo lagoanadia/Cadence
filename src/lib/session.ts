@@ -18,6 +18,8 @@ export async function requireUserId(): Promise<string> {
 export type UserSettingsData = {
   timezone: string;
   kcalGoal: number;
+  weightGoalTenths: number | null;
+  mealMode: "simple" | "kcal";
 };
 
 export async function getUserSettings(userId: string): Promise<UserSettingsData> {
@@ -25,5 +27,7 @@ export async function getUserSettings(userId: string): Promise<UserSettingsData>
   return {
     timezone: settings?.timezone ?? "Europe/Madrid",
     kcalGoal: settings?.kcalGoal ?? 1800,
+    weightGoalTenths: settings?.weightGoalTenths ?? null,
+    mealMode: settings?.mealMode === "kcal" ? "kcal" : "simple",
   };
 }

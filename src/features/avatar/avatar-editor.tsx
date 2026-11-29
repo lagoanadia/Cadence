@@ -83,7 +83,7 @@ export function AvatarEditor({ initial }: Props) {
             aria-selected={tab === i}
             onClick={() => setTab(i)}
             className={`flex min-w-[60px] flex-1 flex-col items-center gap-1 rounded-[2px] px-2 py-2 text-[12px] font-semibold transition ${
-              tab === i ? "bg-ink text-white" : "text-ink-soft"
+              tab === i ? "bg-ink text-on-ink" : "text-ink-soft"
             }`}
           >
             <t.Icon className="size-5" />

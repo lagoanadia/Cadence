@@ -47,7 +47,7 @@ async function main() {
       email: DEMO_EMAIL,
       passwordHash,
       householdId: household.id,
-      settings: { create: { kcalGoal: 1800, avatar: { hairStyle: 1, glasses: 1, accessory: 1 } } },
+      settings: { create: { kcalGoal: 1800, weightGoalTenths: 1100, avatar: { hairStyle: 1, glasses: 1, accessory: 1 } } },
     },
   });
   await db.user.create({
@@ -133,9 +133,11 @@ async function main() {
 
   const moves = [];
   for (let offset = -27; offset <= 0; offset++) {
-    if (random() < 0.45 || offset === 0) moves.push({ userId: DEMO_ID, date: day(offset), activity: "walk", amount: 20 + Math.round(random() * 4) * 10, unit: "min" });
+    if (random() < 0.45 || offset === 0) moves.push({ userId: DEMO_ID, date: day(offset), activity: "walk", amount: 20 + Math.round(random() * 4) * 10, unit: "min", time: "08:00" });
     if (random() < 0.15) moves.push({ userId: DEMO_ID, date: day(offset), activity: "weights", amount: 3, unit: "sets" });
   }
+  // Something planned for tonight, so the "planned" stamp shows
+  moves.push({ userId: DEMO_ID, date: day(0), activity: "yoga", amount: 20, unit: "min", time: "19:00", done: false });
   await db.moveEntry.createMany({ data: moves });
 
   console.log(`Demo ready: ${DEMO_EMAIL} / ${DEMO_PASSWORD}`);

@@ -27,7 +27,15 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${display.variable} ${mono.variable} ${hand.variable} h-full`}>
+    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${display.variable} ${mono.variable} ${hand.variable} h-full`}>
+      <head>
+        {/* Applies the saved appearance before the first paint, so dark mode never flashes white */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="min-h-full font-sans">
         {children}
         <ServiceWorkerRegister />

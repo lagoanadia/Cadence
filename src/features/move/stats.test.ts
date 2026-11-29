@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatAmount, movedDays, todayHeadline } from "./stats";
+import { bestStreak, favouriteActivity, formatAmount, movedDays, todayHeadline } from "./stats";
 
 describe("movedDays", () => {
   it("counts each day once, whatever was done", () => {
@@ -35,5 +35,26 @@ describe("formatAmount", () => {
     expect(formatAmount(40, "min")).toBe("40 min");
     expect(formatAmount(null, "min")).toBe("");
     expect(formatAmount(3, null)).toBe("3");
+  });
+});
+
+describe("bestStreak", () => {
+  it("finds the longest run of consecutive days", () => {
+    expect(bestStreak(["2026-11-01", "2026-11-02", "2026-11-03", "2026-11-05", "2026-11-06"])).toBe(3);
+    expect(bestStreak([])).toBe(0);
+  });
+});
+
+describe("favouriteActivity", () => {
+  it("counts days, not entries", () => {
+    expect(
+      favouriteActivity([
+        { date: "a", activity: "walk" },
+        { date: "b", activity: "walk" },
+        { date: "a", activity: "yoga" },
+        { date: "a", activity: "yoga" },
+      ]),
+    ).toBe("walk");
+    expect(favouriteActivity([])).toBeNull();
   });
 });

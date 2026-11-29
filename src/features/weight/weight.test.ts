@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changeSinceStart, chartPath, formatChange, formatKg, parseKg } from "./weight";
+import { changeSinceStart, chartPath, chartPoints, formatChange, formatKg, inRange, parseKg, withDeltas } from "./weight";
 
 describe("parseKg", () => {
   it("accepts dots and commas", () => {
@@ -46,5 +46,34 @@ describe("chartPath", () => {
   it("handles a single value and no values", () => {
     expect(chartPath([1174], 300, 100)).toBe("M150.0 90.0");
     expect(chartPath([], 300, 100)).toBe("");
+  });
+});
+
+describe("chartPoints", () => {
+  it("matches the path's points", () => {
+    expect(chartPoints([1200, 1174], 300, 100)).toEqual([
+      [0, 10],
+      [300, 90],
+    ]);
+  });
+});
+
+describe("inRange", () => {
+  const entries = [{ date: "2026-08-01" }, { date: "2026-10-15" }, { date: "2026-11-20" }];
+  it("keeps the last month, three months, or everything", () => {
+    expect(inRange(entries, "1m", "2026-11-29")).toHaveLength(1);
+    expect(inRange(entries, "3m", "2026-11-29")).toHaveLength(2);
+    expect(inRange(entries, "all", "2026-11-29")).toHaveLength(3);
+  });
+});
+
+describe("withDeltas", () => {
+  it("lists newest first with the change from the previous weigh-in", () => {
+    const result = withDeltas([
+      { date: "2026-11-01", kgTenths: 1200 },
+      { date: "2026-11-08", kgTenths: 1195 },
+      { date: "2026-11-15", kgTenths: 1197 },
+    ]);
+    expect(result.map((r) => r.delta)).toEqual([2, -5, null]);
   });
 });

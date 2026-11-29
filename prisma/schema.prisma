@@ -57,6 +57,8 @@ model UserSettings {
   userId        String @id
   timezone      String @default("Europe/Madrid")
   kcalGoal      Int    @default(1800) // set by the user, never suggested by the app
+  weightGoalTenths Int? // optional goal weight, in tenths of a kilo (64 kg → 640)
+  mealMode      String @default("simple") // "simple" (just tick meals) | "kcal" (count against the goal)
   // Avatar choices as a JSON object of option indexes (see src/features/avatar/figure.ts).
   // The five avatar* columns below are from the old pixel avatar and are no longer read.
   avatar        Json?
@@ -168,6 +170,8 @@ model MoveEntry {
   activity  String
   amount    Int?
   unit      String?
+  time      String? // "19:00"
+  done      Boolean  @default(true) // false = planned for later
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 

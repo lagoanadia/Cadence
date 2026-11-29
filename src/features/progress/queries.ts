@@ -10,7 +10,7 @@ export async function getProgress(userId: string, today: DayKey) {
     db.userSettings.findUnique({ where: { userId } }),
     db.mealEntry.findMany({ where: { userId, eaten: true }, select: { date: true }, distinct: ["date"] }),
     db.weightEntry.findMany({ where: { userId }, select: { date: true } }),
-    db.moveEntry.findMany({ where: { userId }, select: { date: true }, distinct: ["date"] }),
+    db.moveEntry.findMany({ where: { userId, done: true }, select: { date: true }, distinct: ["date"] }),
   ]);
 
   const days = new Set([...meals, ...weights, ...moves].map((row) => dateToDayKey(row.date)));
