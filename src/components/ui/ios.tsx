@@ -45,10 +45,10 @@ type IconTileProps = {
 export function IconTile({ Icon, color, size = "sm" }: IconTileProps) {
   return (
     <span
-      className={`flex shrink-0 items-center justify-center ${size === "lg" ? "size-12 rounded-[12px]" : "size-7 rounded-[7px]"}`}
+      className={`flex shrink-0 items-center justify-center ${size === "lg" ? "size-12 rounded-[6px]" : "size-6 rounded-[4px]"}`}
       style={tagStyle(color)}
     >
-      <Icon className={size === "lg" ? "size-6" : "size-[17px]"} strokeWidth={2} />
+      <Icon className={size === "lg" ? "size-6" : "size-[15px]"} strokeWidth={2} />
     </span>
   );
 }
@@ -131,16 +131,16 @@ type SegmentedProps = {
   className?: string;
 };
 
-/** iOS segmented control where each segment is a link. */
+/** Notion view tabs: plain text, the active one underlined in ink. */
 export function SegmentedLinks({ items, className = "" }: SegmentedProps) {
   return (
-    <nav className={`flex rounded-[9px] bg-fill p-[2px] ${className}`}>
+    <nav className={`flex gap-4 border-b border-line ${className}`}>
       {items.map((item) => (
         <Link
           key={item.href}
           href={item.href}
           aria-current={item.active ? "page" : undefined}
-          className={`flex-1 rounded-[7px] py-1.5 text-center text-[13px] font-semibold ${item.active ? "bg-card shadow-[0_2px_6px_rgba(0,0,0,0.08)]" : ""}`}
+          className={`-mb-px border-b-2 pb-2 text-[14px] font-medium ${item.active ? "border-ink text-ink" : "border-transparent text-soft"}`}
         >
           {item.label}
         </Link>
@@ -157,8 +157,8 @@ type StatProps = {
 /** One number in a row of stats (separated by hairlines). */
 export function Stat({ value, label }: StatProps) {
   return (
-    <div className="min-w-0 flex-1 px-3.5 py-3 not-first:border-l-[0.5px] not-first:border-line">
-      <p className="truncate text-[24px] font-bold tracking-tight tabular">{value}</p>
+    <div className="min-w-0 flex-1 px-3.5 py-2.5">
+      <p className="truncate text-[22px] font-semibold tabular">{value}</p>
       <p className="truncate text-[12px] text-soft">{label}</p>
     </div>
   );

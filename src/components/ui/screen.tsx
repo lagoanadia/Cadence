@@ -1,4 +1,4 @@
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 
 type NavProps = {
@@ -12,7 +12,7 @@ type NavProps = {
 /** The small bar at the top: back link or a left action, an optional title, right actions. */
 export function NavBar({ back, left, right, center }: NavProps) {
   return (
-    <div className="relative flex h-11 items-center justify-between text-[17px] text-tint">
+    <div className="relative flex h-11 items-center justify-between text-[16px] text-soft">
       <div className="flex items-center">
         {back ? (
           <Link href={back.href} className="-ml-2 flex items-center">
@@ -31,6 +31,8 @@ export function NavBar({ back, left, right, center }: NavProps) {
 
 type Props = {
   children: React.ReactNode;
+  /** The page icon shown above the title, like a Notion page */
+  icon?: LucideIcon;
   title?: string;
   subtitle?: string;
   nav?: NavProps;
@@ -41,10 +43,11 @@ type Props = {
  * A page: nav bar, large title, then the content. It is exactly one screen
  * tall above the tab bar; only the content area scrolls, and only if needed.
  */
-export function Screen({ children, title, subtitle, nav, className = "" }: Props) {
+export function Screen({ children, icon: Icon, title, subtitle, nav, className = "" }: Props) {
   return (
     <div className="mx-auto flex h-[calc(100dvh-83px)] w-full max-w-md flex-col px-4 pt-[max(0.5rem,env(safe-area-inset-top))]">
       <NavBar {...nav} />
+      {Icon && <Icon className="mt-1 mb-2 size-11 text-soft" strokeWidth={1.4} />}
       {title && <h1 className="large-title">{title}</h1>}
       {subtitle && <p className="mt-0.5 text-[15px] text-soft">{subtitle}</p>}
       <div className={`no-scrollbar mt-3 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pb-4 ${className}`}>{children}</div>
@@ -62,7 +65,7 @@ type SheetProps = {
 export function SheetScreen({ children, nav, className = "" }: SheetProps) {
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-black/35 pt-[max(3rem,calc(env(safe-area-inset-top)+0.75rem))]">
-      <div className="mx-auto flex w-full max-w-md flex-1 animate-[sheet-up_0.3s_ease-out] flex-col overflow-hidden rounded-t-[12px] bg-bg px-4">
+      <div className="mx-auto flex w-full max-w-md flex-1 animate-[sheet-up_0.3s_ease-out] flex-col overflow-hidden rounded-t-[10px] bg-bg px-4">
         <div className="mx-auto mt-1.5 h-[5px] w-9 rounded-full bg-faint" />
         <NavBar {...nav} />
         <div className={`no-scrollbar flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))] ${className}`}>{children}</div>

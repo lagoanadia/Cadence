@@ -26,7 +26,7 @@ export function WeightForm({ last }: Props) {
   return (
     <form onSubmit={onSubmit}>
       <div className="flex items-center gap-2">
-        <div className="card row flex-1">
+        <div className="callout row min-w-0 flex-1 px-3">
           <button type="button" onClick={() => step(-1)} aria-label="0.1 kg less" className="text-tint">
             <Minus className="size-5" />
           </button>

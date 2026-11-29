@@ -1,4 +1,4 @@
-import { Globe, Lock, Moon, Utensils } from "lucide-react";
+import { Globe, Lock, Moon, Utensils, Settings2 } from "lucide-react";
 import type { Metadata } from "next";
 import { Avatar } from "@/components/ui/avatar";
 import { IconTile, Row } from "@/components/ui/ios";
@@ -27,7 +27,7 @@ export default async function SettingsPage() {
   const partners = members.filter((m) => m.id !== userId);
 
   return (
-    <Screen title="Settings" nav={{ back: { href: "/home", label: "Today" } }}>
+    <Screen icon={Settings2} title="Settings" nav={{ back: { href: "/home", label: "Today" } }}>
       <div className="card">
         <Row href="/settings/profile" chevron className="min-h-16 py-2.5">
           <span className="size-11 shrink-0 overflow-hidden rounded-full bg-[#e9e5dc]">

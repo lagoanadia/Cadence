@@ -107,9 +107,9 @@ src/lib/                  db, auth, session, ownership (requireHouseholdId/userT
 - When restarting `next start` in the sandbox, make sure the OLD server process is dead (find it in /proc by
   cmdline `next-server`): a stale server serving a new build gives 500s on chunks.
 
-## 6. Design system: iOS + Notion (Nov 2026, her pick from `mockups/notion-ios/`)
+## 6. Design system: Notion (Nov 2026; she rejected the iOS version as "not Notion")
 
-- iOS "inset grouped" look: grey background (`--bg`), white 12px cards (`card`), 44px rows with hairlines
+- Notion look: white page, warm ink #37352F, blocks between thin lines (`card`), grey `callout`, underlined view tabs; formerly iOS cards (`card`), 44px rows with hairlines
   (`row`, `hairline`/`hairline-full`), uppercase section labels, 32px large titles, translucent tab bar
   (Today, Meals, Weight, Move), blue tint (`--tint`) for anything tappable.
 - Notion touches: soft colored tags (`<Tag color>`; colors gray/orange/yellow/green/blue/purple/red/pink, CSS vars
