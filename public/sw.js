@@ -5,7 +5,7 @@
 //   2. Shows /offline.html when a page can't load because there's no internet.
 // Your data is never cached here: pages always come fresh from the server.
 
-const CACHE = "cadence-v2";
+const CACHE = "cadence-v3";
 const OFFLINE_URL = "/offline.html";
 
 self.addEventListener("install", (event) => {

@@ -20,7 +20,7 @@ export function SideNav() {
     <nav className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col gap-1 border-r border-line bg-fill/60 px-3 py-5 lg:flex">
       <Link href="/home" className="mb-4 flex items-center gap-2.5 px-2 text-[15px] font-semibold">
         {/* eslint-disable-next-line @next/next/no-img-element -- tiny static logo */}
-        <img src="/icons/icon-192.png" alt="" className="size-6 rounded-[6px]" />
+        <img src="/icons/icon-192-v3.png" alt="" className="size-6 rounded-[6px]" />
         Cadence
       </Link>
       {ITEMS.map(({ href, label, Icon }) => {

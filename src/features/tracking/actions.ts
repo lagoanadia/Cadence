@@ -3,7 +3,7 @@
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { normalizeAvatar } from "@/features/avatar/figure";
+import { parseAvatar } from "@/features/avatar/drawn";
 import { parseKg } from "@/features/weight/weight";
 import { db } from "@/lib/db";
 import { dayKeyToDate, isDayKey } from "@/lib/dates";
@@ -79,8 +79,8 @@ export async function deleteMoveAction(entryId: string): Promise<void> {
 
 export async function saveAvatarAction(config: unknown): Promise<void> {
   const userId = await requireUserId();
-  // normalizeAvatar keeps only known parts with in-range indexes: the browser can't store anything else
-  const avatar = normalizeAvatar(config);
+  // parseAvatar keeps only known options: the browser can't store anything else
+  const avatar = parseAvatar(config);
   await db.userSettings.upsert({ where: { userId }, create: { userId, avatar }, update: { avatar } });
   revalidatePath("/", "layout");
 }

@@ -1,7 +1,7 @@
 import { Settings } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Avatar } from "@/components/ui/avatar";
+import { AvatarFace } from "@/components/ui/avatar-face";
 import { Stat, Tag } from "@/components/ui/ios";
 import { Screen } from "@/components/ui/screen";
 import { MicButton } from "@/features/assistant/mic-button";
@@ -75,8 +75,8 @@ export default async function TodayPage() {
       className="pb-24"
     >
       <Link href="/avatar" className="card row min-h-16 gap-3 py-2.5">
-        <span className="size-11 shrink-0 overflow-hidden rounded-full bg-[#e9e5dc]">
-          <Avatar config={progress.avatar} label="Your avatar" className="size-full" />
+        <span className="size-11 shrink-0 overflow-hidden rounded-full">
+          <AvatarFace avatar={progress.avatar} uid="home" className="size-full" />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-semibold">{progress.streak > 0 ? `${progress.streak}-day streak` : "A fresh start"}</span>

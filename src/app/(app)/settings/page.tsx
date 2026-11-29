@@ -1,9 +1,9 @@
 import { Globe, Lock, Moon, Utensils, Settings2, Users } from "lucide-react";
 import type { Metadata } from "next";
-import { Avatar } from "@/components/ui/avatar";
+import { AvatarFace } from "@/components/ui/avatar-face";
 import { IconTile, Row } from "@/components/ui/ios";
 import { Screen } from "@/components/ui/screen";
-import { normalizeAvatar } from "@/features/avatar/figure";
+import { parseAvatar } from "@/features/avatar/drawn";
 import { signOutAction } from "@/features/auth/actions";
 import { listMembers } from "@/features/food/queries";
 import { AppearanceToggle, GoalsForm, JoinHouseholdForm, MealModeToggle, PartnerKcalToggle } from "@/features/tracking/settings-forms";
@@ -30,8 +30,8 @@ export default async function SettingsPage() {
     <Screen icon={Settings2} title="Settings" nav={{ back: { href: "/home", label: "Today" } }}>
       <div className="card">
         <Row href="/settings/profile" chevron className="min-h-16 py-2.5">
-          <span className="size-11 shrink-0 overflow-hidden rounded-full bg-[#e9e5dc]">
-            <Avatar config={normalizeAvatar(raw?.avatar)} label="" className="size-full" />
+          <span className="size-11 shrink-0 overflow-hidden rounded-full">
+            <AvatarFace avatar={parseAvatar(raw?.avatar)} uid="settings" className="size-full" />
           </span>
           <span className="flex-1">
             <span className="block font-semibold">{user?.name ?? "You"}</span>

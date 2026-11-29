@@ -1,4 +1,4 @@
-import { randomAvatar } from "@/features/avatar/figure";
+import { randomAvatar } from "@/features/avatar/drawn";
 import { db } from "@/lib/db";
 import { createHousehold } from "@/lib/household";
 

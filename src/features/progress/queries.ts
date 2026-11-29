@@ -1,5 +1,5 @@
 import "server-only";
-import { normalizeAvatar } from "@/features/avatar/figure";
+import { parseAvatar } from "@/features/avatar/drawn";
 import { db } from "@/lib/db";
 import { addDays, type DayKey, dateToDayKey, startOfWeek } from "@/lib/dates";
 import { avatarMessage, currentStreak, levelFor } from "./progress";
@@ -20,7 +20,7 @@ export async function getProgress(userId: string, today: DayKey) {
   const streak = currentStreak(days, today);
 
   return {
-    avatar: normalizeAvatar(settings?.avatar),
+    avatar: parseAvatar(settings?.avatar),
     streak,
     ...levelFor(days.size),
     loggedDays: days.size,
