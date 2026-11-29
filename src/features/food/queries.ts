@@ -6,6 +6,7 @@ import type { MealSlotKey } from "./kcal";
 
 export type MealView = {
   id: string;
+  date: DayKey;
   slot: MealSlotKey;
   name: string;
   grams: number | null;
@@ -21,10 +22,19 @@ export type MealView = {
 
 /** One person's meals for one day. Filtered by household AND user: both must match. */
 export async function listMeals(householdId: string, userId: string, date: DayKey): Promise<MealView[]> {
+  return listMealsBetween(householdId, userId, date, date);
+}
+
+/** The meal planner: meals not eaten yet, from `from` to `to`, in date order. */
+export async function listPlanned(householdId: string, userId: string, from: DayKey, to: DayKey): Promise<MealView[]> {
+  return listMealsBetween(householdId, userId, from, to, false);
+}
+
+async function listMealsBetween(householdId: string, userId: string, from: DayKey, to: DayKey, eaten?: boolean): Promise<MealView[]> {
   const [meals, members, sharers] = await Promise.all([
     db.mealEntry.findMany({
-      where: { householdId, userId, date: dayKeyToDate(date) },
-      orderBy: { createdAt: "asc" },
+      where: { householdId, userId, date: { gte: dayKeyToDate(from), lte: dayKeyToDate(to) }, ...(eaten === undefined ? {} : { eaten }) },
+      orderBy: [{ date: "asc" }, { createdAt: "asc" }],
     }),
     listMembers(householdId),
     // Members who let their partner see kcal on the meals they plan
@@ -34,6 +44,7 @@ export async function listMeals(householdId: string, userId: string, date: DayKe
   const sharesKcal = new Set(sharers.map((s) => s.userId));
   return meals.map((meal) => ({
     id: meal.id,
+    date: dateToDayKey(meal.date),
     slot: meal.slot,
     name: meal.name,
     grams: meal.grams,
@@ -85,6 +96,7 @@ export async function getMeal(householdId: string, userId: string, mealId: strin
   ]);
   return {
     id: meal.id,
+    date: dateToDayKey(meal.date),
     slot: meal.slot,
     name: meal.name,
     grams: meal.grams,

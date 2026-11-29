@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}body{font-family:Inter,-apple-system,sans-serif;background:#e9e9e7;color:#37352f;display:flex;gap:28px;padding:28px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center}.cap{font-weight:600;font-size:15px}
+.ph{width:390px;height:844px;background:#fff;border-radius:36px;overflow:hidden;position:relative;padding:54px 16px 0}
+h1{font-size:36px;font-weight:700;margin:6px 0 10px}.tabs{display:flex;gap:16px;border-bottom:1px solid #e9e9e7;font-size:14px;font-weight:500;color:#787774;margin-bottom:14px}
+.tabs span{padding-bottom:8px}.tabs .on{color:#37352f;border-bottom:2px solid #37352f}
+h2{font-size:18px;font-weight:600;margin:14px 2px 6px;display:flex;justify-content:space-between;align-items:baseline}h2 small{font-size:13px;color:#787774;font-weight:400}
+.list{border-top:1px solid #e9e9e7}.r{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid #e9e9e7;padding:0 2px;font-size:15px}
+.r .t{flex:1}.r .s{display:block;font-size:12px;color:#787774}.cb{width:18px;height:18px;border:1.5px solid #c3c2bf;border-radius:3px}.cb.on{background:#2383e2;border-color:#2383e2}
+.tag{font-size:12px;padding:2px 6px;border-radius:3px}.o{background:#fadec9}.y{background:#fdecc8}.g{background:#dbeddb}.b{background:#d3e5ef}.gr{background:#e3e2e0}
+.add{color:#2383e2}.day{font-size:12px;font-weight:600;color:#787774;text-transform:uppercase;margin:10px 2px 2px}
+.bar{position:absolute;left:0;right:0;bottom:0;height:83px;border-top:1px solid #e9e9e7;display:flex;justify-content:space-around;padding-top:12px;font-size:11px;color:#c3c2bf}.bar .on{color:#37352f}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{border:1px solid #e9e9e7;padding:5px 4px;vertical-align:top;text-align:left}th{color:#787774;font-weight:500}
+td .tag{display:inline-block;margin:1px 0;font-size:11px}.now td:first-child{font-weight:700}
+.seg{display:flex;background:#f1f1ef;border-radius:6px;padding:2px;font-size:13px;font-weight:600;margin-bottom:6px}.seg span{flex:1;text-align:center;padding:5px}.seg .on{background:#fff;border-radius:5px;box-shadow:0 1px 3px #0001}
+.strip{display:flex;gap:6px;margin:4px 0 8px}.strip span{flex:1;text-align:center;font-size:12px;color:#787774;padding:6px 0;border-radius:6px}.strip .on{background:#37352f;color:#fff}.strip b{display:block;font-size:15px;color:inherit}
+</style></head><body>
+
+<div class="col"><div class="cap">A · Two sections, one page</div><div class="ph">
+<h1>Meals</h1><div class="tabs"><span class="on">Meals</span><span>Shopping list · 5</span></div>
+<h2>Eaten today <small>3 of 5</small></h2><div class="list">
+<div class="r"><div class="cb on"></div><span class="t">Eggs</span><span class="tag o">Breakfast</span></div>
+<div class="r"><div class="cb on"></div><span class="t">Chicken breast</span><span class="tag g">Lunch</span></div>
+<div class="r"><div class="cb on"></div><span class="t">Apple</span><span class="tag y">Snack</span></div>
+<div class="r add">+ Add what I ate</div></div>
+<h2>Planned <small>next 7 days</small></h2><div class="list">
+<div class="r"><div class="cb"></div><span class="t">Salmon with quinoa<span class="s">Today · by Alex</span></span><span class="tag b">Dinner</span></div>
+<div class="r"><div class="cb"></div><span class="t">Overnight oats<span class="s">Tomorrow</span></span><span class="tag o">Breakfast</span></div>
+<div class="r"><div class="cb"></div><span class="t">Lentil soup<span class="s">Tomorrow</span></span><span class="tag g">Lunch</span></div>
+<div class="r"><div class="cb"></div><span class="t">Pasta<span class="s">Wed 2</span></span><span class="tag b">Dinner</span></div>
+<div class="r add">+ Plan a meal</div></div>
+<div class="bar"><span>Today</span><span class="on">Meals</span><span>Weight</span><span>Move</span></div></div></div>
+
+<div class="col"><div class="cap">B · Toggle: Today / Planner</div><div class="ph">
+<h1>Meals</h1><div class="tabs"><span class="on">Meals</span><span>Shopping list · 5</span></div>
+<div class="seg"><span>Today</span><span class="on">Planner</span></div>
+<div class="day">Tomorrow · Mon 30</div><div class="list">
+<div class="r"><span class="t">Overnight oats</span><span class="tag o">Breakfast</span></div>
+<div class="r"><span class="t">Lentil soup</span><span class="tag g">Lunch</span></div>
+<div class="r add">+ Add to Monday</div></div>
+<div class="day">Tue 1</div><div class="list">
+<div class="r"><span class="t">Chicken wrap</span><span class="tag g">Lunch</span></div>
+<div class="r add">+ Add to Tuesday</div></div>
+<div class="day">Wed 2</div><div class="list">
+<div class="r"><span class="t">Pasta</span><span class="tag b">Dinner</span></div>
+<div class="r add">+ Add to Wednesday</div></div>
+<div class="day">Thu 3</div><div class="list"><div class="r add">+ Add to Thursday</div></div>
+<div class="bar"><span>Today</span><span class="on">Meals</span><span>Weight</span><span>Move</span></div></div></div>
+
+<div class="col"><div class="cap">C · Week table + today below</div><div class="ph">
+<h1>Meals</h1><div class="tabs"><span class="on">Meals</span><span>Shopping list · 5</span></div>
+<h2>This week</h2>
+<table><tr><th></th><th>Breakfast</th><th>Lunch</th><th>Dinner</th></tr>
+<tr class="now"><td>Sun</td><td><span class="tag o">Eggs</span></td><td><span class="tag g">Chicken</span></td><td><span class="tag b">Salmon</span></td></tr>
+<tr><td>Mon</td><td><span class="tag o">Oats</span></td><td><span class="tag g">Lentils</span></td><td style="color:#c3c2bf">+</td></tr>
+<tr><td>Tue</td><td style="color:#c3c2bf">+</td><td><span class="tag g">Wrap</span></td><td style="color:#c3c2bf">+</td></tr>
+<tr><td>Wed</td><td style="color:#c3c2bf">+</td><td style="color:#c3c2bf">+</td><td><span class="tag b">Pasta</span></td></tr>
+<tr><td>Thu</td><td style="color:#c3c2bf">+</td><td style="color:#c3c2bf">+</td><td style="color:#c3c2bf">+</td></tr></table>
+<h2>Today <small>3 of 5</small></h2><div class="list">
+<div class="r"><div class="cb on"></div><span class="t">Eggs</span><span class="tag o">Breakfast</span></div>
+<div class="r"><div class="cb on"></div><span class="t">Chicken breast</span><span class="tag g">Lunch</span></div>
+<div class="r"><div class="cb"></div><span class="t">Salmon with quinoa<span class="s">by Alex</span></span><span class="tag b">Dinner</span></div>
+<div class="r add">+ Add what I ate</div></div>
+<div class="bar"><span>Today</span><span class="on">Meals</span><span>Weight</span><span>Move</span></div></div></div>
+</body></html>

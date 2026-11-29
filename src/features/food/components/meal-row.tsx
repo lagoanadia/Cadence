@@ -12,6 +12,8 @@ type Props = {
   meal: MealView;
   showKcal: boolean;
   divider: boolean;
+  /** In the planner: which day it's for ("Tomorrow", "Wed 2"). Formatted on the server. */
+  dayLabel?: string;
 };
 
 /**
@@ -19,7 +21,7 @@ type Props = {
  * dinner your partner is cooking) shows a "Planned" tag until you tick it.
  * Tapping the text opens the meal.
  */
-export function MealRow({ meal, showKcal, divider }: Props) {
+export function MealRow({ meal, showKcal, divider, dayLabel }: Props) {
   const [eaten, setEaten] = useOptimistic(meal.eaten);
   const [, startTransition] = useTransition();
 
@@ -36,7 +38,7 @@ export function MealRow({ meal, showKcal, divider }: Props) {
       <Link href={`/food/meal/${meal.id}`} className="min-w-0 flex-1">
         <span className="block truncate">{meal.name}</span>
         <span className="block truncate text-[13px] text-soft">
-          {[SLOT_LABELS[meal.slot], meal.time, meal.byPartner && `by ${meal.byPartner}`, showKcal && meal.kcalShared && `${meal.kcal} kcal`].filter(Boolean).join(" · ")}
+          {[dayLabel, SLOT_LABELS[meal.slot], meal.time, meal.byPartner && `by ${meal.byPartner}`, showKcal && meal.kcalShared && `${meal.kcal} kcal`].filter(Boolean).join(" · ")}
         </span>
       </Link>
       {!eaten && <Tag color={SLOT_COLOR[meal.slot]}>Planned</Tag>}
