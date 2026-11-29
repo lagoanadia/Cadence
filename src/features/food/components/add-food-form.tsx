@@ -12,6 +12,7 @@ import { barcodeSupported, readBarcode, resizeImage } from "@/lib/resize-image";
 import { useActionForm } from "@/lib/use-action-form";
 import { logMealAction } from "../actions";
 import { kcalForPortion, MEAL_SLOTS, type MealSlotKey, SLOT_LABELS, slotForHour } from "../kcal";
+import { estimateFood } from "../estimate";
 import { lookupBarcode, readLabel, type ScanResult } from "../scan";
 
 const noSubscribe = () => () => {};
@@ -65,6 +66,30 @@ export function AddFoodForm({ foods, members, date, today, showKcal }: Props) {
   }, [name, foods]);
 
   const known = foods.find((f) => normalize(f.name) === normalize(name));
+
+  // AI estimate: a moment after you stop typing an unknown food, ask for its
+  // kcal per 100 g and a normal portion. Your own edits always win.
+  const [estimating, startEstimate] = useTransition();
+  const [estimated, setEstimated] = useState(false);
+  const estimateTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const per100Edited = useRef(false);
+  const latestName = useRef("");
+
+  function scheduleEstimate(value: string) {
+    latestName.current = value;
+    if (estimateTimer.current) clearTimeout(estimateTimer.current);
+    if (!showKcal || per100Edited.current || value.trim().length < 3) return;
+    estimateTimer.current = setTimeout(() => {
+      startEstimate(async () => {
+        const result = await estimateFood(value);
+        // Ignore answers for a name the user has already changed
+        if (result.status !== "ok" || latestName.current !== value || per100Edited.current) return;
+        setPer100(String(result.kcalPer100g));
+        setGrams(result.portionGrams);
+        setEstimated(true);
+      });
+    }, 700);
+  }
   const kcal = per100 ? kcalForPortion(Number(per100), grams) : 0;
 
   function applyScan(result: ScanResult) {
@@ -75,6 +100,9 @@ export function AddFoodForm({ foods, members, date, today, showKcal }: Props) {
     setScanMessage(null);
     setName((current) => current || result.name);
     setPer100(String(result.kcalPer100g));
+    // A real label beats an AI guess
+    per100Edited.current = true;
+    setEstimated(false);
   }
 
   function onBarcodePhoto(event: ChangeEvent<HTMLInputElement>) {
@@ -149,7 +177,12 @@ export function AddFoodForm({ foods, members, date, today, showKcal }: Props) {
         onChange={(event) => {
           setName(event.target.value);
           const match = foods.find((f) => normalize(f.name) === normalize(event.target.value));
-          if (match) setPer100(String(match.kcalPer100g));
+          if (match) {
+            setPer100(String(match.kcalPer100g));
+            setEstimated(false);
+          } else {
+            scheduleEstimate(event.target.value);
+          }
         }}
         placeholder="what did you eat?"
         aria-label="Food name"
@@ -205,13 +238,18 @@ export function AddFoodForm({ foods, members, date, today, showKcal }: Props) {
           <label className="mt-3 flex items-center gap-2 font-mono text-[13px] text-ink-soft">
             <input
               value={per100}
-              onChange={(event) => setPer100(event.target.value.replace(/\D/g, ""))}
+              onChange={(event) => {
+                per100Edited.current = true;
+                setEstimated(false);
+                setPer100(event.target.value.replace(/\D/g, ""));
+              }}
               inputMode="numeric"
               placeholder="?"
               aria-label="kcal per 100 g"
               className="w-14 border-b-2 border-ink bg-transparent py-1 text-center text-[15px] text-ink outline-none"
             />
             kcal per 100 g
+            {estimating ? <span className="hand text-[17px]">estimating…</span> : estimated && <span className="hand text-[17px]">AI estimate</span>}
           </label>
         )}
         <FieldErrors errors={errors.kcal} />
