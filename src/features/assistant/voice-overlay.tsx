@@ -150,7 +150,7 @@ export function VoiceOverlay({ enabled }: Props) {
       aria-label="Assistant"
       className="fixed inset-0 z-50 flex flex-col bg-black/35 px-0 pt-[max(0.9rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-md"
     >
-      <section className="relative mx-auto mt-12 flex w-full max-w-md flex-1 animate-[sheet-up_0.3s_ease-out] flex-col rounded-t-[12px] bg-bg p-5">
+      <section className="relative mx-auto mt-12 flex w-full max-w-md flex-1 animate-[sheet-up_0.3s_ease-out] flex-col rounded-t-[12px] bg-bg p-5 lg:my-auto lg:max-h-[640px] lg:max-w-lg lg:rounded-[10px] lg:shadow-2xl">
         <button
           type="button"
           onClick={close}

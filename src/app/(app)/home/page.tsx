@@ -100,7 +100,7 @@ export default async function TodayPage() {
         <TodayList items={items} />
       </section>
 
-      <div className="pointer-events-none fixed inset-x-0 bottom-[96px] z-30 flex justify-center">
+      <div className="pointer-events-none fixed inset-x-0 bottom-[96px] z-30 flex justify-center lg:hidden">
         <div className="pointer-events-auto">
           <MicButton />
         </div>

@@ -15,7 +15,7 @@ const TABS = [
 export function BottomNav() {
   const pathname = usePathname();
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-[var(--bar)]">
+    <nav className="fixed inset-x-0 bottom-0 z-40 border-t lg:hidden border-line bg-[var(--bar)]">
       <div className="mx-auto flex h-[83px] max-w-md justify-around pt-[7px] pb-[env(safe-area-inset-bottom)]">
         {TABS.map(({ href, label, Icon }) => {
           const active = pathname === href || pathname.startsWith(`${href}/`) || (href === "/home" && pathname.startsWith("/settings"));
