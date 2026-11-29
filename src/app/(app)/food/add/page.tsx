@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { AddFoodForm } from "@/features/food/components/add-food-form";
+import { MEAL_SLOTS } from "@/features/food/kcal";
 import { listFoods, listMembers } from "@/features/food/queries";
 import { isDayKey } from "@/lib/dates";
 import { requireHouseholdId, userToday } from "@/lib/ownership";
@@ -12,7 +13,7 @@ export const metadata: Metadata = { title: "Add food" };
 export default async function AddFoodPage({ searchParams }: PageProps<"/food/add">) {
   const userId = await requireUserId();
   const [today, householdId] = await Promise.all([userToday(userId), requireHouseholdId(userId)]);
-  const { date, plan } = await searchParams;
+  const { date, plan, slot } = await searchParams;
   const settings = await getUserSettings(userId);
   // Simple mode hides everything about kcal; the mode only changes in Settings
   const showKcal = settings.mealMode === "kcal";
@@ -29,6 +30,7 @@ export default async function AddFoodPage({ searchParams }: PageProps<"/food/add
         date={date ?? today}
         today={today}
         showKcal={showKcal}
+        initialSlot={MEAL_SLOTS.find((s) => s === slot)}
         startPlanned={plan === "1" || (date ?? today) > today}
       />
       </div>

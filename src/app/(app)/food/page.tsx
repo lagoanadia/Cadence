@@ -2,15 +2,15 @@ import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { DOT } from "@/components/ui/ios";
+import { Tag } from "@/components/ui/ios";
 import { Screen } from "@/components/ui/screen";
 import { SLOT_COLOR } from "@/features/food/components/meal-icon";
 import { MealRow } from "@/features/food/components/meal-row";
 import { CopyWeekButton } from "@/features/food/components/copy-week-button";
 import { MealsTabs } from "@/features/food/components/meals-tabs";
-import { weekName } from "@/features/food/planner";
-import { dayTotals, formatKcal, MEAL_SLOTS } from "@/features/food/kcal";
-import { listMeals, listShopping, weekSlots } from "@/features/food/queries";
+import { PLANNER_SLOTS, weekName } from "@/features/food/planner";
+import { dayTotals, formatKcal, MEAL_SLOTS, SLOT_LABELS } from "@/features/food/kcal";
+import { listMeals, listMealsBetween, listShopping } from "@/features/food/queries";
 import { addDays, formatDay, isDayKey, startOfWeek } from "@/lib/dates";
 import { requireHouseholdId, userToday } from "@/lib/ownership";
 import { getUserSettings, requireUserId } from "@/lib/session";
@@ -29,7 +29,8 @@ export default async function FoodPage({ searchParams }: PageProps<"/food">) {
 
   const monday = startOfWeek(day, 1);
   const week = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
-  const [meals, slots, shopping] = await Promise.all([listMeals(householdId, userId, day), weekSlots(householdId, userId, monday, week[6]), listShopping(householdId)]);
+  const thisMonday = startOfWeek(today, 1);
+  const [meals, weekMeals, shopping] = await Promise.all([listMeals(householdId, userId, day), listMealsBetween(householdId, userId, monday, week[6]), listShopping(householdId)]);
   const totals = dayTotals(meals.filter((m) => m.kcalShared), settings.kcalGoal);
   const sorted = [...meals].sort((a, b) => MEAL_SLOTS.indexOf(a.slot) - MEAL_SLOTS.indexOf(b.slot) || (a.time ?? "").localeCompare(b.time ?? ""));
   const toBuy = shopping.filter((item) => !item.done).length;
@@ -49,45 +50,83 @@ export default async function FoodPage({ searchParams }: PageProps<"/food">) {
     >
       <MealsTabs active="week" toBuy={toBuy} />
 
-      {/* Week: a dot per meal slot (filled = eaten, ring = planned) */}
-      <p className="-mb-2 text-[13px] text-soft">
-        {weekName(monday, startOfWeek(today, 1)) ?? `Week of ${formatDay(monday, { day: "numeric", month: "short" })}`}
-      </p>
-      <div className="card flex items-center px-1 py-2.5">
-        <Link href={href(addDays(monday, -7))} aria-label="Previous week" className="px-1 text-soft">
+      {/* Week planner: one row per day, one column per meal, like a Notion table */}
+      <div className="flex items-center justify-between">
+        <Link href={href(addDays(monday, -7))} aria-label="Previous week" className="p-1 text-tint">
           <ChevronLeft className="size-5" />
         </Link>
-        <div className="flex flex-1 justify-between">
-        {week.map((d) => {
-          const daySlots = slots.get(d);
-          return (
-            <Link key={d} href={href(d)} aria-current={d === day ? "date" : undefined} className="flex w-[38px] flex-col items-center gap-1 text-[12px] text-soft">
-              {formatDay(d, { weekday: "narrow" })}
-              <span className={`flex size-8 items-center justify-center rounded-full text-[16px] font-semibold tabular ${d === day ? "bg-ink text-bg" : d === today ? "text-tint" : "text-ink"}`}>
-                {Number(d.slice(8))}
-              </span>
-              <span className="flex h-[5px] gap-[2px]">
-                {MEAL_SLOTS.map((slot) => {
-                  const state = daySlots?.get(slot);
-                  const color = DOT[SLOT_COLOR[slot]];
-                  return (
-                    <span
-                      key={slot}
-                      className="size-[5px] rounded-full"
-                      style={state === true ? { background: color } : state === false ? { boxShadow: `inset 0 0 0 1px ${color}` } : { background: "var(--line)" }}
-                    />
-                  );
-                })}
-              </span>
-            </Link>
-          );
-        })}
-        </div>
-        <Link href={href(addDays(monday, 7))} aria-label="Next week" className="px-1 text-soft">
+        <p className="text-center">
+          <span className="block text-[17px] font-semibold">{weekName(monday, thisMonday) ?? `Week of ${formatDay(monday, { day: "numeric", month: "short" })}`}</span>
+          <span className="block text-[12px] text-soft">
+            {formatDay(monday, { day: "numeric", month: "short" })} – {formatDay(week[6], { day: "numeric", month: "short" })}
+          </span>
+        </p>
+        <Link href={href(addDays(monday, 7))} aria-label="Next week" className="p-1 text-tint">
           <ChevronRight className="size-5" />
         </Link>
       </div>
+      <table className="w-full table-fixed border-collapse text-[12px]">
+        <thead>
+          <tr className="text-left text-soft">
+            <th className="w-10 border border-line px-1 py-1 font-normal" />
+            {PLANNER_SLOTS.map((slot) => (
+              <th key={slot} className="border border-line px-1.5 py-1 font-normal">
+                {SLOT_LABELS[slot]}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {week.map((d) => (
+            <tr key={d} className={d === day ? "bg-tint-soft/40" : ""}>
+              <td className="border border-line px-1 py-1">
+                <Link href={href(d)} aria-current={d === day ? "date" : undefined} className={d === day || d === today ? "font-semibold" : "text-soft"}>
+                  {formatDay(d, { weekday: "short" })}
+                </Link>
+              </td>
+              {PLANNER_SLOTS.map((slot) => {
+                const cell = weekMeals.filter((m) => m.date === d && m.slot === slot);
+                return (
+                  <td key={slot} className="border border-line px-1 py-1 align-top">
+                    {cell.length ? (
+                      <span className="flex flex-col items-start gap-0.5">
+                        {cell.map((m) => (
+                          <Link key={m.id} href={`/food/meal/${m.id}`} className="max-w-full">
+                            <Tag color={SLOT_COLOR[slot]} className={`max-w-full truncate text-[11px] ${m.eaten ? "" : "opacity-70"}`}>
+                              {m.name}
+                            </Tag>
+                          </Link>
+                        ))}
+                      </span>
+                    ) : (
+                      <Link href={`/food/add?date=${d}&slot=${slot}${d > today ? "&plan=1" : ""}`} aria-label={`Add ${SLOT_LABELS[slot]} on ${formatDay(d, { weekday: "long" })}`} className="block text-faint">
+                        +
+                      </Link>
+                    )}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
 
+      {/* Reuse: an empty future week can copy last week; a past week can be reused */}
+      {monday >= thisMonday && !weekMeals.some((m) => PLANNER_SLOTS.some((s) => s === m.slot)) ? (
+        <CopyWeekButton fromMonday={addDays(monday, -7)} targets={[{ monday, label: "This week" }]} title="Nothing planned yet" button="Copy last week" />
+      ) : monday < thisMonday && weekMeals.length > 0 ? (
+        <CopyWeekButton
+          fromMonday={monday}
+          targets={[
+            { monday: addDays(thisMonday, 7), label: "Next week" },
+            { monday: thisMonday, label: "This week" },
+          ]}
+          title={`Eaten ${weekMeals.filter((m) => m.eaten).length} of ${weekMeals.length}`}
+          button="Reuse this week"
+        />
+      ) : null}
+
+      <h2 className="section-label -mb-3">{day === today ? "Today" : formatDay(day, { weekday: "long", day: "numeric" })}</h2>
       {kcalMode && (
         <div className="card px-4 py-3">
           <div className="flex items-baseline justify-between">
@@ -114,11 +153,6 @@ export default async function FoodPage({ searchParams }: PageProps<"/food">) {
             {day > today ? "Plan a meal" : "Add a meal"}
           </Link>
         </li>
-        {monday >= startOfWeek(today, 1) && (
-          <li className="hairline relative">
-            <CopyWeekButton fromMonday={addDays(monday, -7)} toMonday={monday} />
-          </li>
-        )}
       </ul>
       <p className="text-center text-[12px] text-soft">
         {meals.filter((m) => m.eaten).length} of {meals.length} logged {day === today ? "today" : formatDay(day, { weekday: "long" })}

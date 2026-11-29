@@ -30,7 +30,7 @@ export async function listPlanned(householdId: string, userId: string, from: Day
   return listMealsBetween(householdId, userId, from, to, false);
 }
 
-async function listMealsBetween(householdId: string, userId: string, from: DayKey, to: DayKey, eaten?: boolean): Promise<MealView[]> {
+export async function listMealsBetween(householdId: string, userId: string, from: DayKey, to: DayKey, eaten?: boolean): Promise<MealView[]> {
   const [meals, members, sharers] = await Promise.all([
     db.mealEntry.findMany({
       where: { householdId, userId, date: { gte: dayKeyToDate(from), lte: dayKeyToDate(to) }, ...(eaten === undefined ? {} : { eaten }) },

@@ -30,6 +30,8 @@ type Props = {
   showKcal: boolean;
   /** Open in "Plan" (e.g. from a future day); you can still switch to Done. */
   startPlanned: boolean;
+  /** Opened from an empty cell of the week table: that cell's meal. */
+  initialSlot?: MealSlotKey;
 };
 
 /**
@@ -37,12 +39,12 @@ type Props = {
  * kcal per 100 g × grams; the food is remembered, so next time it's one tap.
  * Few controls on purpose: the meal is guessed from the time (tap to change).
  */
-export function AddFoodForm({ foods, members, date, today, showKcal, startPlanned }: Props) {
+export function AddFoodForm({ foods, members, date, today, showKcal, startPlanned, initialSlot }: Props) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [per100, setPer100] = useState("");
   const [grams, setGrams] = useState(150);
-  const [slot, setSlot] = useState<MealSlotKey>(() => slotForHour(new Date().getHours()));
+  const [slot, setSlot] = useState<MealSlotKey>(() => initialSlot ?? slotForHour(new Date().getHours()));
   const partner = members.find((m) => !m.isMe);
   const me = members.find((m) => m.isMe)?.id ?? "";
   const [forUserId, setForUserId] = useState(me);
