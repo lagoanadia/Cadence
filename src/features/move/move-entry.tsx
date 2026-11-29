@@ -37,7 +37,7 @@ export function MoveEntry({ id, activity, detail, done, divider }: Props) {
         <span className="block truncate capitalize">{activity}</span>
         {detail && <span className="block truncate text-[13px] text-soft">{detail}</span>}
       </span>
-      {!isDone && <Tag color={color}>Planned</Tag>}
+      {!isDone && <Tag color={color}>Planificado</Tag>}
       <button
         type="button"
         onClick={() =>
@@ -47,12 +47,12 @@ export function MoveEntry({ id, activity, detail, done, divider }: Props) {
           })
         }
         aria-pressed={isDone}
-        aria-label={isDone ? `Mark ${activity} as planned` : `I did ${activity}`}
+        aria-label={isDone ? `Marcar ${activity} como planificado` : `He hecho ${activity}`}
         className="-m-2 p-2"
       >
         <CheckBox checked={isDone} />
       </button>
-      <button type="button" onClick={() => startTransition(() => deleteMoveAction(id))} aria-label={`Delete ${activity}`} className="-mr-2 px-1 text-[20px] leading-none text-faint">
+      <button type="button" onClick={() => startTransition(() => deleteMoveAction(id))} aria-label={`Borrar ${activity}`} className="-mr-2 px-1 text-[20px] leading-none text-faint">
         ×
       </button>
     </li>

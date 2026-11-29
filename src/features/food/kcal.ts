@@ -4,10 +4,10 @@ export const MEAL_SLOTS = ["BREAKFAST", "LUNCH", "DINNER", "SNACK"] as const;
 export type MealSlotKey = (typeof MEAL_SLOTS)[number];
 
 export const SLOT_LABELS: Record<MealSlotKey, string> = {
-  BREAKFAST: "Breakfast",
-  LUNCH: "Lunch",
-  DINNER: "Dinner",
-  SNACK: "Snack",
+  BREAKFAST: "Desayuno",
+  LUNCH: "Comida",
+  DINNER: "Cena",
+  SNACK: "Merienda",
 };
 
 /** kcal of a portion, from the food's kcal per 100 g. Rounded to a whole number. */

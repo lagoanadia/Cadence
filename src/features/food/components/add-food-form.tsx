@@ -1,6 +1,6 @@
 "use client";
 
-import { Barcode, Clock, Hash, Minus, Plus, Scale, ScanText, Sparkles, Tag as TagIcon, User } from "lucide-react";
+import { Barcode, Camera, Hash, Minus, Plus, Scale, ScanText, Sparkles, Tag as TagIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ChangeEvent, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
@@ -19,11 +19,9 @@ import { lookupBarcode, readLabel, type ScanResult } from "../scan";
 const noSubscribe = () => () => {};
 
 type Food = { id: string; name: string; kcalPer100g: number };
-type Member = { id: string; name: string; isMe: boolean };
 
 type Props = {
   foods: Food[];
-  members: Member[];
   date: string;
   today: string;
   /** In simple mode nothing about kcal is shown or asked. */
@@ -32,6 +30,10 @@ type Props = {
   startPlanned: boolean;
   /** Opened from an empty cell of the week table: that cell's meal. */
   initialSlot?: MealSlotKey;
+  /** When set, the form edits this meal instead of adding a new one. */
+  editing?: { id: string; name: string; slot: MealSlotKey; grams: number | null; kcal: number; ingredients: string; eaten: boolean; hasPhoto: boolean };
+  /** False when there's nowhere to store photos: the photo row is hidden. */
+  photosEnabled: boolean;
 };
 
 /**
@@ -39,21 +41,23 @@ type Props = {
  * kcal per 100 g × grams; the food is remembered, so next time it's one tap.
  * Few controls on purpose: the meal is guessed from the time (tap to change).
  */
-export function AddFoodForm({ foods, members, date, today, showKcal, startPlanned, initialSlot }: Props) {
+export function AddFoodForm({ foods, date, today, showKcal, startPlanned, initialSlot, editing, photosEnabled }: Props) {
   const router = useRouter();
-  const [name, setName] = useState("");
-  const [per100, setPer100] = useState("");
-  const [grams, setGrams] = useState(150);
-  const [slot, setSlot] = useState<MealSlotKey>(() => initialSlot ?? slotForHour(new Date().getHours()));
-  const partner = members.find((m) => !m.isMe);
-  const me = members.find((m) => m.isMe)?.id ?? "";
-  const [forUserId, setForUserId] = useState(me);
-  const [time, setTime] = useState(() => new Date().toTimeString().slice(0, 5));
-  const [ingredients, setIngredients] = useState("");
+  const [name, setName] = useState(editing?.name ?? "");
+  // Editing: kcal per 100 g comes back from the saved total and grams
+  const [per100, setPer100] = useState(editing?.grams ? String(Math.round((editing.kcal * 100) / editing.grams)) : "");
+  const [grams, setGrams] = useState(editing?.grams ?? 150);
+  const [slot, setSlot] = useState<MealSlotKey>(() => editing?.slot ?? initialSlot ?? slotForHour(new Date().getHours()));
+  const [ingredients, setIngredients] = useState(editing?.ingredients ?? "");
+  // Photo: resized in the browser when picked, sent with the form
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [photoUrl, setPhotoUrl] = useState<string | null>(editing?.hasPhoto ? `/api/meal-photo/${editing.id}` : null);
+  const [removePhoto, setRemovePhoto] = useState(false);
+  const photoInput = useRef<HTMLInputElement>(null);
   // Done = eaten already. Plan = for later (like planned movement): it shows a
-  // "Planned" tag and only counts once ticked. Meals for your partner are always plans.
-  const [planChoice, setPlanChoice] = useState(startPlanned);
-  const planned = planChoice || forUserId !== me;
+  // "Planned" tag and only counts once ticked.
+  const [planChoice, setPlanChoice] = useState(editing ? !editing.eaten : startPlanned);
+  const planned = planChoice;
   const [scanMessage, setScanMessage] = useState<string | null>(null);
   const [scanning, startScan] = useTransition();
   const barcodeInput = useRef<HTMLInputElement>(null);
@@ -62,7 +66,23 @@ export function AddFoodForm({ foods, members, date, today, showKcal, startPlanne
   const canScanBarcode = useSyncExternalStore(noSubscribe, barcodeSupported, () => false);
   const labelInput = useRef<HTMLInputElement>(null);
 
-  const { state, pending, onSubmit, errors } = useActionForm(logMealAction, () => router.push(date === today ? "/food" : `/food?date=${date}`));
+  const { state, pending, onSubmit, errors } = useActionForm(
+    logMealAction,
+    () => router.push(date === today ? "/food" : `/food?date=${date}`),
+    (formData) => {
+      if (photo) formData.set("photo", photo);
+    },
+  );
+
+  async function onPhoto(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    const small = await resizeImage(file);
+    setPhoto(small);
+    setRemovePhoto(false);
+    setPhotoUrl(URL.createObjectURL(small));
+  }
 
   // Matching foods from the household's list, so each food exists only once
   const matches = useMemo(() => {
@@ -118,7 +138,7 @@ export function AddFoodForm({ foods, members, date, today, showKcal, startPlanne
     startScan(async () => {
       const code = await readBarcode(file);
       if (!code) {
-        setScanMessage("I couldn't find a barcode in that photo.");
+        setScanMessage("No encuentro un código de barras en esa foto.");
         return;
       }
       applyScan(await lookupBarcode(code));
@@ -156,17 +176,19 @@ export function AddFoodForm({ foods, members, date, today, showKcal, startPlanne
         <input type="hidden" name="kcal" value="0" />
       )}
       <input type="hidden" name="eaten" value={planned ? "false" : "true"} />
-      <input type="hidden" name="forUserId" value={forUserId} />
       <input type="hidden" name="ingredients" value={ingredients} />
+      {editing && <input type="hidden" name="id" value={editing.id} />}
+      <input type="hidden" name="removePhoto" value={removePhoto ? "true" : "false"} />
+      <input ref={photoInput} type="file" accept="image/*" hidden onChange={onPhoto} />
       <input ref={barcodeInput} type="file" accept="image/*" capture="environment" hidden onChange={onBarcodePhoto} />
       <input ref={labelInput} type="file" accept="image/*" capture="environment" hidden onChange={onLabelPhoto} />
 
       <NavBar
-        left={<Link href={back}>Cancel</Link>}
-        center={planned ? "Plan meal" : "Add meal"}
+        left={<Link href={back}>Cancelar</Link>}
+        center={editing ? "Editar comida" : planned ? "Planificar comida" : "Añadir comida"}
         right={
           <button type="submit" disabled={pending || scanning} className="font-semibold disabled:opacity-40">
-            {pending ? "Saving…" : planned ? "Plan" : "Add"}
+            {pending ? "Guardando…" : editing ? "Guardar" : planned ? "Planificar" : "Añadir"}
           </button>
         }
       />
@@ -178,11 +200,10 @@ export function AddFoodForm({ foods, members, date, today, showKcal, startPlanne
               key={String(option)}
               type="button"
               aria-pressed={planned === option}
-              disabled={forUserId !== me}
               onClick={() => setPlanChoice(option)}
-              className={`flex-1 rounded-[7px] py-1.5 ${planned === option ? "bg-card shadow-[0_2px_6px_rgba(0,0,0,0.08)]" : ""}`}
+              className={`flex-1 rounded-[7px] py-1.5 ${planned === option ? "bg-tint text-white" : ""}`}
             >
-              {option ? "Plan for later" : "Done"}
+              {option ? "Para más tarde" : "Hecho"}
             </button>
           ))}
         </div>
@@ -201,8 +222,8 @@ export function AddFoodForm({ foods, members, date, today, showKcal, startPlanne
                   scheduleEstimate(event.target.value);
                 }
               }}
-              placeholder="What did you eat?"
-              aria-label="Food name"
+              placeholder="¿Qué has comido?"
+              aria-label="Nombre de la comida"
               autoComplete="off"
               autoFocus
               className="h-11 min-w-0 flex-1 bg-transparent font-medium outline-none"
@@ -211,7 +232,7 @@ export function AddFoodForm({ foods, members, date, today, showKcal, startPlanne
               type="button"
               onClick={() => (canScanBarcode ? barcodeInput : labelInput).current?.click()}
               disabled={scanning}
-              aria-label={canScanBarcode ? "Scan barcode" : "Photo of the nutrition label"}
+              aria-label={canScanBarcode ? "Escanear código de barras" : "Foto de la etiqueta"}
               className="text-tint disabled:opacity-40"
             >
               {canScanBarcode ? <Barcode className="size-5" /> : <ScanText className="size-5" />}
@@ -237,38 +258,11 @@ export function AddFoodForm({ foods, members, date, today, showKcal, startPlanne
         </div>
 
         <div className="card">
-          <button type="button" onClick={nextSlot} className="row w-full" aria-label={`Meal: ${SLOT_LABELS[slot]}. Tap to change`}>
+          <button type="button" onClick={nextSlot} className="row w-full" aria-label={`Comida: ${SLOT_LABELS[slot]}. Toca para cambiar`}>
             <IconTile Icon={TagIcon} color="orange" />
-            <span className="flex-1 text-left">Meal</span>
+            <span className="flex-1 text-left">Comida</span>
             <Tag color={SLOT_COLOR[slot]}>{SLOT_LABELS[slot]}</Tag>
           </button>
-          <label className="row hairline">
-            <IconTile Icon={Clock} color="blue" />
-            <span className="flex-1">Time</span>
-            <input type="time" name="time" value={time} onChange={(event) => setTime(event.target.value)} className="bg-transparent text-right text-soft outline-none" />
-          </label>
-          {partner && (
-            <div className="row hairline">
-              <IconTile Icon={User} color="purple" />
-              <span className="flex-1">For</span>
-              <div className="flex w-[140px] rounded-[9px] bg-fill p-[2px] text-[13px] font-semibold">
-                {[
-                  { id: me, label: "Me" },
-                  { id: partner.id, label: partner.name },
-                ].map((option) => (
-                  <button
-                    key={option.id}
-                    type="button"
-                    aria-pressed={forUserId === option.id}
-                    onClick={() => setForUserId(option.id)}
-                    className={`flex-1 truncate rounded-[7px] py-1.5 ${forUserId === option.id ? "bg-card shadow-[0_2px_6px_rgba(0,0,0,0.08)]" : ""}`}
-                  >
-                    {option.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
 
         {showKcal && (
@@ -277,32 +271,32 @@ export function AddFoodForm({ foods, members, date, today, showKcal, startPlanne
             <div className="card">
               <div className="row">
                 <IconTile Icon={Sparkles} color="yellow" />
-                <span className="flex-1">{estimating ? "Estimating…" : estimated ? "Estimated by AI" : "Total"}</span>
+                <span className="flex-1">{estimating ? "Calculando…" : estimated ? "Estimado por IA" : "Total"}</span>
                 <span className="font-semibold tabular" aria-live="polite">
                   {kcal} kcal
                 </span>
               </div>
               <div className="row hairline">
                 <IconTile Icon={Scale} color="gray" />
-                <span className="flex-1">Portion</span>
-                <button type="button" onClick={() => setGrams((g) => Math.max(10, g - 10))} aria-label="10 grams less" className="text-tint">
+                <span className="flex-1">Ración</span>
+                <button type="button" onClick={() => setGrams((g) => Math.max(10, g - 10))} aria-label="10 gramos menos" className="text-tint">
                   <Minus className="size-5" />
                 </button>
                 <input
                   value={grams}
                   onChange={(event) => setGrams(Math.min(5000, Number(event.target.value.replace(/\D/g, "")) || 0))}
                   inputMode="numeric"
-                  aria-label="Grams"
+                  aria-label="Gramos"
                   className="w-12 bg-transparent text-center tabular outline-none"
                 />
                 <span className="text-soft">g</span>
-                <button type="button" onClick={() => setGrams((g) => Math.min(5000, g + 10))} aria-label="10 grams more" className="text-tint">
+                <button type="button" onClick={() => setGrams((g) => Math.min(5000, g + 10))} aria-label="10 gramos más" className="text-tint">
                   <Plus className="size-5" />
                 </button>
               </div>
               <label className="row hairline">
                 <IconTile Icon={Hash} color="gray" />
-                <span className="flex-1">Per 100 g</span>
+                <span className="flex-1">Por 100 g</span>
                 {known ? (
                   <span className="text-soft">{known.kcalPer100g} kcal</span>
                 ) : (
@@ -316,7 +310,7 @@ export function AddFoodForm({ foods, members, date, today, showKcal, startPlanne
                       }}
                       inputMode="numeric"
                       placeholder="?"
-                      aria-label="kcal per 100 g"
+                      aria-label="kcal por 100 g"
                       className="w-14 bg-transparent text-right tabular outline-none"
                     />
                     <span className="text-soft">kcal</span>
@@ -329,17 +323,41 @@ export function AddFoodForm({ foods, members, date, today, showKcal, startPlanne
         )}
 
         <section>
-          <h2 className="section-label">Ingredients · optional</h2>
+          <h2 className="section-label">Ingredientes y foto · opcional</h2>
           <div className="card px-4 py-2.5">
             <textarea
               value={ingredients}
               onChange={(event) => setIngredients(event.target.value)}
               rows={3}
-              placeholder={"One per line\nquinoa 80 g"}
-              aria-label="Ingredients, one per line"
+              placeholder={"Uno por línea, p. ej.:\nlentejas 80 g\ncebolla 1"}
+              aria-label="Ingredientes, uno por línea"
               className="w-full resize-none bg-transparent outline-none"
             />
           </div>
+          {photosEnabled && (
+            <div className="mt-3 flex items-center gap-3">
+              {photoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element -- private photo or local preview
+                <img src={photoUrl} alt="Foto de la comida" className="size-20 rounded-[6px] object-cover" />
+              ) : null}
+              <button type="button" onClick={() => photoInput.current?.click()} className="flex items-center gap-1.5 text-[15px] text-tint">
+                <Camera className="size-[18px]" /> {photoUrl ? "Cambiar foto" : "Añadir foto"}
+              </button>
+              {photoUrl && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPhoto(null);
+                    setPhotoUrl(null);
+                    setRemovePhoto(true);
+                  }}
+                  className="text-[15px] text-soft"
+                >
+                  Quitar
+                </button>
+              )}
+            </div>
+          )}
         </section>
 
         {scanMessage && <p className="px-4 text-[13px] text-danger">{scanning ? "" : scanMessage}</p>}

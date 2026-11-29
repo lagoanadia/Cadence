@@ -11,7 +11,7 @@ import { getMeal, listShopping } from "@/features/food/queries";
 import { requireHouseholdId } from "@/lib/ownership";
 import { getUserSettings, requireUserId } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Meal" };
+export const metadata: Metadata = { title: "Comida" };
 
 type PropProps = { Icon: typeof Clock; label: string; children: React.ReactNode };
 
@@ -36,22 +36,26 @@ export default async function MealPage({ params }: PageProps<"/food/meal/[id]">)
   const [shopping, settings] = await Promise.all([listShopping(householdId), getUserSettings(userId)]);
 
   return (
-    <SheetScreen closeHref="/food" nav={{ left: <Link href="/food">Close</Link> }}>
+    <SheetScreen closeHref="/food" nav={{ left: <Link href="/food">Cerrar</Link>, right: <Link href={`/food/add?edit=${meal.id}`} className="font-semibold text-tint">Editar</Link> }}>
       <div>
         <MealIcon slot={meal.slot} size="lg" />
         <h1 className="mt-3 text-[26px] font-bold tracking-tight">{meal.name}</h1>
       </div>
+      {meal.hasPhoto && (
+        // eslint-disable-next-line @next/next/no-img-element -- private photo, served after a household check
+        <img src={`/api/meal-photo/${meal.id}`} alt={`Foto de ${meal.name}`} className="max-h-56 w-full rounded-[8px] object-cover" />
+      )}
       <div>
-        <Property Icon={TagIcon} label="Meal">
+        <Property Icon={TagIcon} label="Comida">
           <Tag color={SLOT_COLOR[meal.slot]}>{SLOT_LABELS[meal.slot]}</Tag>
         </Property>
         {meal.time && (
-          <Property Icon={Clock} label="Time">
+          <Property Icon={Clock} label="Hora">
             {meal.time}
           </Property>
         )}
         {meal.byPartner && (
-          <Property Icon={User} label="Planned by">
+          <Property Icon={User} label="Planificada por">
             {meal.byPartner}
           </Property>
         )}

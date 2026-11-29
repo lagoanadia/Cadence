@@ -9,7 +9,7 @@ import { addDays, addMonths, daysInMonth, firstDayOfMonth, formatDay, formatMont
 import { userToday } from "@/lib/ownership";
 import { requireUserId } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Activity calendar" };
+export const metadata: Metadata = { title: "Calendario de actividad" };
 
 // A month of movement: a dot per activity on each day, and three numbers.
 export default async function MoveCalendarPage({ searchParams }: PageProps<"/move/calendar">) {
@@ -33,8 +33,8 @@ export default async function MoveCalendarPage({ searchParams }: PageProps<"/mov
   return (
     <Screen
       title={formatMonth(month).split(" ")[0]}
-      subtitle={since ? `Tracking since ${formatDay(since, { day: "numeric", month: "short" })}` : "Nothing tracked yet"}
-      nav={{ back: { href: "/move", label: "Move" } }}
+      subtitle={since ? `Desde el ${formatDay(since, { day: "numeric", month: "short" })}` : "Aún no hay nada"}
+      nav={{ back: { href: "/move", label: "Movimiento" } }}
     >
       <SegmentedLinks items={lastThree.map((m) => ({ href: hrefFor(m), label: formatMonth(m).slice(0, 3), active: m === month }))} />
 
@@ -50,7 +50,7 @@ export default async function MoveCalendarPage({ searchParams }: PageProps<"/mov
         {days.map((day) => {
           const done = byDay.get(day) ?? [];
           return (
-            <div key={day} className="flex h-9 flex-col items-center gap-0.5" aria-label={`${day}: ${done.join(", ") || "nothing"}`}>
+            <div key={day} className="flex h-9 flex-col items-center gap-0.5" aria-label={`${day}: ${done.join(", ") || "nada"}`}>
               <span
                 className={`flex size-[26px] items-center justify-center rounded-full text-[15px] tabular ${day === today ? "bg-tint font-semibold text-white" : day > today ? "text-faint" : ""}`}
               >

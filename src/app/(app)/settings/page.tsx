@@ -1,4 +1,4 @@
-import { Globe, Lock, Moon, Utensils, Settings2, Users } from "lucide-react";
+import { Globe, Lock, Moon, Utensils, Settings2 } from "lucide-react";
 import type { Metadata } from "next";
 import { AvatarFace } from "@/components/ui/avatar-face";
 import { IconTile, Row } from "@/components/ui/ios";
@@ -6,13 +6,13 @@ import { Screen } from "@/components/ui/screen";
 import { parseAvatar } from "@/features/avatar/drawn";
 import { signOutAction } from "@/features/auth/actions";
 import { listMembers } from "@/features/food/queries";
-import { AppearanceToggle, GoalsForm, JoinHouseholdForm, MealModeToggle, PartnerKcalToggle } from "@/features/tracking/settings-forms";
+import { AppearanceToggle, GoalsForm, JoinHouseholdForm, MealModeToggle } from "@/features/tracking/settings-forms";
 import { formatKg } from "@/features/weight/weight";
 import { db } from "@/lib/db";
 import { requireHouseholdId } from "@/lib/ownership";
 import { getUserSettings, requireUserId } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Settings" };
+export const metadata: Metadata = { title: "Ajustes" };
 
 export default async function SettingsPage() {
   const userId = await requireUserId();
@@ -27,15 +27,15 @@ export default async function SettingsPage() {
   const partners = members.filter((m) => m.id !== userId);
 
   return (
-    <Screen icon={Settings2} title="Settings" nav={{ back: { href: "/home", label: "Today" } }}>
+    <Screen icon={Settings2} title="Ajustes" nav={{ back: { href: "/home", label: "Hoy" } }}>
       <div className="card">
         <Row href="/settings/profile" chevron className="min-h-16 py-2.5">
           <span className="size-11 shrink-0 overflow-hidden rounded-full">
             <AvatarFace avatar={parseAvatar(raw?.avatar)} uid="settings" className="size-full" />
           </span>
           <span className="flex-1">
-            <span className="block font-semibold">{user?.name ?? "You"}</span>
-            <span className="block text-[13px] text-soft">Profile, avatar</span>
+            <span className="block font-semibold">{user?.name ?? "Tú"}</span>
+            <span className="block text-[13px] text-soft">Perfil, avatar</span>
           </span>
         </Row>
       </div>
@@ -43,49 +43,42 @@ export default async function SettingsPage() {
       <div className="card">
         <Row href="/settings/password" chevron>
           <IconTile Icon={Lock} color="gray" />
-          <span className="flex-1">Password</span>
+          <span className="flex-1">Contraseña</span>
         </Row>
         <Row divider>
           <IconTile Icon={Globe} color="blue" />
-          <span className="flex-1">Language</span>
-          <span className="text-[15px] text-soft">English</span>
+          <span className="flex-1">Idioma</span>
+          <span className="text-[15px] text-soft">Español</span>
         </Row>
         <Row divider>
           <IconTile Icon={Moon} color="gray" />
-          <span className="flex-1">Appearance</span>
+          <span className="flex-1">Apariencia</span>
           <AppearanceToggle />
         </Row>
         <Row divider>
           <IconTile Icon={Utensils} color="orange" />
-          <span className="flex-1">Meals</span>
+          <span className="flex-1">Comidas</span>
           <MealModeToggle mode={settings.mealMode} />
         </Row>
-        {settings.mealMode === "kcal" && partners.length > 0 && (
-          <Row divider>
-            <IconTile Icon={Users} color="purple" />
-            <span className="min-w-0 flex-1 truncate">{partners[0].name} sees</span>
-            <PartnerKcalToggle partnerKcal={settings.partnerKcal} />
-          </Row>
-        )}
       </div>
 
       <section id="goals">
-        <h2 className="section-label">Goals</h2>
+        <h2 className="section-label">Objetivos</h2>
         <GoalsForm kcalGoal={settings.kcalGoal} weightGoal={settings.weightGoalTenths ? formatKg(settings.weightGoalTenths) : ""} />
       </section>
 
       <section id="share">
-        <h2 className="section-label">Shared food{partners.length ? ` · with ${partners.map((p) => p.name).join(", ")}` : ""}</h2>
+        <h2 className="section-label">Comida compartida{partners.length ? ` · con ${partners.map((p) => p.name).join(", ")}` : ""}</h2>
         <JoinHouseholdForm />
         <p className="px-4 pt-1.5 text-[13px] text-soft">
-          Meals and shopping are shared; weight and movement stay private. Your code:{" "}
+          Las comidas y la compra se comparten; el peso y el movimiento son privados. Tu código:{" "}
           <span className="font-semibold tracking-wider text-ink">{household?.inviteCode}</span>
         </p>
       </section>
 
       <form action={signOutAction} className="card">
         <button type="submit" className="row w-full justify-center text-danger">
-          Log out
+          Cerrar sesión
         </button>
       </form>
     </Screen>

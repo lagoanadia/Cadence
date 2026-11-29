@@ -13,8 +13,8 @@ export function movedDays(entries: Entry[]): Set<string> {
  */
 export function todayHeadline(entries: Entry[]): { value: number; label: string } {
   const minutes = entries.filter((e) => e.unit === "min" && e.amount !== null).reduce((sum, e) => sum + (e.amount ?? 0), 0);
-  if (minutes > 0) return { value: minutes, label: "min moved today" };
-  return { value: entries.length, label: entries.length === 1 ? "thing moved today" : "things moved today" };
+  if (minutes > 0) return { value: minutes, label: "min hoy" };
+  return { value: entries.length, label: entries.length === 1 ? "actividad hoy" : "actividades hoy" };
 }
 
 /** Units offered in the form. Free text is allowed too; these are just quick picks. */

@@ -20,12 +20,12 @@ describe("todayHeadline", () => {
         { date: "d", amount: 10, unit: "min" },
         { date: "d", amount: 3, unit: "sets" },
       ]),
-    ).toEqual({ value: 40, label: "min moved today" });
+    ).toEqual({ value: 40, label: "min hoy" });
   });
 
   it("falls back to counting entries", () => {
-    expect(todayHeadline([{ date: "d", amount: null, unit: null }])).toEqual({ value: 1, label: "thing moved today" });
-    expect(todayHeadline([])).toEqual({ value: 0, label: "things moved today" });
+    expect(todayHeadline([{ date: "d", amount: null, unit: null }])).toEqual({ value: 1, label: "actividad hoy" });
+    expect(todayHeadline([])).toEqual({ value: 0, label: "actividades hoy" });
   });
 });
 

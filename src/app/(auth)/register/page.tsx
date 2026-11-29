@@ -3,7 +3,7 @@ import { AuthForm } from "@/features/auth/components/auth-form";
 import { OAuthButtons } from "@/features/auth/components/oauth-buttons";
 import { oauthProviders } from "@/lib/auth";
 
-export const metadata: Metadata = { title: "Create account" };
+export const metadata: Metadata = { title: "Crear cuenta" };
 
 export default function RegisterPage() {
   return (

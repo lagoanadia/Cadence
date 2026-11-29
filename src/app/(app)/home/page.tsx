@@ -19,7 +19,7 @@ import { formatDay } from "@/lib/dates";
 import { requireHouseholdId, userToday } from "@/lib/ownership";
 import { getUserSettings, requireUserId } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Today" };
+export const metadata: Metadata = { title: "Hoy" };
 
 // Today = one screen: who you are, three numbers, and one checklist of the day.
 export default async function TodayPage() {
@@ -54,20 +54,20 @@ export default async function TodayPage() {
       id: move.id,
       label: [move.activity[0].toUpperCase() + move.activity.slice(1), formatAmount(move.amount, move.unit) || move.time].filter(Boolean).join(" · "),
       note: null,
-      tag: "Move",
+      tag: "Movimiento",
       color: colorFor(move.activity),
       done: move.done,
     })),
-    { key: "weight", kind: "weight", id: "weight", label: weighedToday && latest ? `Weighed in · ${formatKg(latest.kgTenths)} kg` : "Weigh in", note: null, tag: "Weight", color: "gray", done: weighedToday },
+    { key: "weight", kind: "weight", id: "weight", label: weighedToday && latest ? `Pesada · ${formatKg(latest.kgTenths)} kg` : "Pesarme", note: null, tag: "Peso", color: "gray", done: weighedToday },
   ];
 
   return (
     <Screen
-      title="Today"
+      title="Hoy"
       subtitle={formatDay(today, { weekday: "long", day: "numeric", month: "long" })}
       nav={{
         right: (
-          <Link href="/settings" aria-label="Settings">
+          <Link href="/settings" aria-label="Ajustes">
             <Settings className="size-[22px]" />
           </Link>
         ),
@@ -79,7 +79,7 @@ export default async function TodayPage() {
           <AvatarFace avatar={progress.avatar} uid="home" className="size-full" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block font-semibold">{progress.streak > 0 ? `${progress.streak}-day streak` : "A fresh start"}</span>
+          <span className="block font-semibold">{progress.streak > 0 ? `${progress.streak} días seguidos` : "Un nuevo comienzo"}</span>
           <span className="block truncate text-[13px] text-soft">{progress.message}</span>
         </span>
         <Tag color="green">Level {progress.level}</Tag>
@@ -87,16 +87,16 @@ export default async function TodayPage() {
 
       <div className="card flex">
         {settings.mealMode === "kcal" ? (
-          <Stat value={formatKcal(Math.max(0, dayTotals(meals.filter((m) => m.kcalShared), settings.kcalGoal).left))} label="kcal left" />
+          <Stat value={formatKcal(Math.max(0, dayTotals(meals.filter((m) => m.kcalShared), settings.kcalGoal).left))} label="kcal restantes" />
         ) : (
-          <Stat value={`${meals.filter((m) => m.eaten).length}/${meals.length}`} label="meals" />
+          <Stat value={`${meals.filter((m) => m.eaten).length}/${meals.length}`} label="comidas" />
         )}
         <Stat value={latest ? formatKg(latest.kgTenths) : "—"} label={weights.length > 1 ? `kg · ${(changeSinceStart(weights) / 10).toFixed(1)}` : "kg"} />
-        <Stat value={moved.value > 0 && moved.label.startsWith("min") ? `${moved.value}m` : String(moved.value)} label="moved" />
+        <Stat value={moved.value > 0 && moved.label.startsWith("min") ? `${moved.value}m` : String(moved.value)} label="movido" />
       </div>
 
       <section>
-        <h2 className="section-label">Today&apos;s list</h2>
+        <h2 className="section-label">La lista de hoy</h2>
         <TodayList items={items} />
       </section>
 

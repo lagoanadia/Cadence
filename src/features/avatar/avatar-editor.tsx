@@ -12,8 +12,8 @@ type Props = {
   initial: Avatar;
 };
 
-type Tab = "Face" | "Hair" | "Clothes" | "Extras" | "Background";
-const TABS: Tab[] = ["Face", "Hair", "Clothes", "Extras", "Background"];
+type Tab = "Cara" | "Pelo" | "Ropa" | "Extras" | "Fondo";
+const TABS: Tab[] = ["Cara", "Pelo", "Ropa", "Extras", "Fondo"];
 // Thumbnails zoom into what each row changes.
 const FACE = "44 42 112 112";
 const HEAD = "14 18 172 172";
@@ -22,7 +22,7 @@ const BODY = "30 90 140 140";
 /** The same avatar editor as Synaptic: tabs of options, each shown on your own avatar. */
 export function AvatarEditor({ name, initial }: Props) {
   const [avatar, setAvatar] = useState(initial);
-  const [tab, setTab] = useState<Tab>("Face");
+  const [tab, setTab] = useState<Tab>("Cara");
   const [dirty, setDirty] = useState(false);
   const [pending, startTransition] = useTransition();
   const router = useRouter();
@@ -42,7 +42,7 @@ export function AvatarEditor({ name, initial }: Props) {
     <div className="flex flex-wrap gap-2">
       {values.map((v) => {
         const on = avatar[key] === v;
-        const label = key === "star" ? (v ? "With star" : "Without star") : String(v);
+        const label = key === "star" ? (v ? "Con estrella" : "Sin estrella") : String(v);
         return (
           <button
             key={String(v)}
@@ -89,13 +89,13 @@ export function AvatarEditor({ name, initial }: Props) {
 
   return (
     <>
-      <NavBar back={{ href: "/home", label: "Today" }} />
+      <NavBar back={{ href: "/home", label: "Hoy" }} />
       <div className="no-scrollbar flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto pb-6 lg:flex-row lg:items-start lg:gap-14">
         <div className="flex flex-col items-center gap-2 lg:w-[280px] lg:shrink-0">
           <AvatarFace avatar={avatar} size={240} uid="big" />
           <b className="mt-2 text-xl">{name}</b>
           <button type="button" disabled={pending || !dirty} onClick={save} className="mt-3 rounded-lg bg-ink px-5 py-2 font-medium text-bg disabled:opacity-50">
-            {pending ? "Saving…" : dirty ? "Save" : "Saved"}
+            {pending ? "Guardando…" : dirty ? "Guardar" : "Guardado"}
           </button>
         </div>
 
@@ -114,36 +114,36 @@ export function AvatarEditor({ name, initial }: Props) {
               </button>
             ))}
           </div>
-          {tab === "Face" && (
+          {tab === "Cara" && (
             <>
-              {row("Skin", swatches("skin", SKINS))}
-              {row("Eyes", options("eyes", EYES, FACE))}
-              {row("Brows", options("brows", BROWS, FACE))}
-              {row("Mouth", options("mouth", MOUTHS, FACE))}
+              {row("Piel", swatches("skin", SKINS))}
+              {row("Ojos", options("eyes", EYES, FACE))}
+              {row("Cejas", options("brows", BROWS, FACE))}
+              {row("Boca", options("mouth", MOUTHS, FACE))}
             </>
           )}
-          {tab === "Hair" && (
+          {tab === "Pelo" && (
             <>
-              {row("Style", options("hair", HAIRS, HEAD, 70))}
+              {row("Peinado", options("hair", HAIRS, HEAD, 70))}
               {row("Color", swatches("hairColor", HAIR_COLORS))}
             </>
           )}
-          {tab === "Clothes" && (
+          {tab === "Ropa" && (
             <>
-              {row("Outfit", options("outfit", OUTFITS, BODY, 76))}
+              {row("Prenda", options("outfit", OUTFITS, BODY, 76))}
               {row("Color", swatches("cloth", CLOTH_COLORS))}
             </>
           )}
           {tab === "Extras" && (
             <>
-              {row("Glasses", options("glasses", GLASSES, FACE, 70))}
-              {row("Other", options("extra", EXTRAS, HEAD, 70))}
+              {row("Gafas", options("glasses", GLASSES, FACE, 70))}
+              {row("Otros", options("extra", EXTRAS, HEAD, 70))}
             </>
           )}
-          {tab === "Background" && (
+          {tab === "Fondo" && (
             <>
               {row("Color", swatches("bg", BG_COLORS, true))}
-              {row("Star", options("star", [false, true], "0 0 200 200", 70))}
+              {row("Estrella", options("star", [false, true], "0 0 200 200", 70))}
             </>
           )}
         </div>

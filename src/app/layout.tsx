@@ -8,7 +8,7 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: { default: "Cadence", template: "%s · Cadence" },
-  description: "Log food, weight and movement by voice. Small steps, counted.",
+  description: "Apunta comida, peso y movimiento por voz. Pasos pequeños, contados.",
   appleWebApp: { capable: true, title: "Cadence", statusBarStyle: "default" },
 };
 
@@ -24,7 +24,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} h-full`}>
+    <html lang="es" suppressHydrationWarning className={`${inter.variable} h-full`}>
       <head>
         {/* Applies the saved appearance before the first paint, so dark mode never flashes white */}
         <script

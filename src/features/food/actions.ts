@@ -7,23 +7,26 @@ import { addDays, dateToDayKey, dayKeyToDate, isDayKey } from "@/lib/dates";
 import { errorState, type FormState, formValue, successState, validationError } from "@/lib/form";
 import { requireHouseholdId } from "@/lib/ownership";
 import { requireUserId } from "@/lib/session";
+import { deletePhoto, MAX_PHOTO_BYTES, photosEnabled, savePhoto } from "@/lib/storage";
 import { guessCategory, parseIngredients, readIngredients } from "@/features/shopping/category";
 import { kcalForPortion, MEAL_SLOTS } from "./kcal";
 import { copyWeek, PLANNER_SLOTS, slotKey } from "./planner";
 
 const mealSchema = z
   .object({
-    name: z.string().min(1, "What did you eat?").max(80),
+    name: z.string().min(1, "¿Qué has comido?").max(80),
     slot: z.enum(MEAL_SLOTS),
-    date: z.string().refine(isDayKey, "Invalid date"),
+    date: z.string().refine(isDayKey, "Fecha no válida"),
     grams: z.coerce.number().int().min(1).max(5000).optional(),
     // Either kcal per 100 g (with grams) or a total kcal estimate
     kcalPer100g: z.coerce.number().int().min(0).max(900).optional(),
     kcal: z.coerce.number().int().min(0).max(5000).optional(),
     eaten: z.enum(["true", "false"]).transform((v) => v === "true"),
-    forUserId: z.string().optional(),
     time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use HH:MM").optional(),
     ingredients: z.string().max(2000).optional(),
+    // Set when editing an existing meal instead of adding a new one
+    id: z.string().max(40).optional(),
+    removePhoto: z.enum(["true", "false"]).optional(),
   })
   .refine((m) => m.kcal !== undefined || (m.kcalPer100g !== undefined && m.grams !== undefined), {
     message: "Add the kcal, or kcal per 100 g and the grams",
@@ -45,19 +48,29 @@ export async function logMealAction(_prev: FormState, formData: FormData): Promi
     kcalPer100g: formValue(formData, "kcalPer100g"),
     kcal: formValue(formData, "kcal"),
     eaten: formValue(formData, "eaten") ?? "true",
-    forUserId: formValue(formData, "forUserId"),
     time: formValue(formData, "time"),
     ingredients: formValue(formData, "ingredients"),
+    id: formValue(formData, "id"),
+    removePhoto: formValue(formData, "removePhoto"),
   });
   if (!parsed.success) return validationError(parsed.error);
   const meal = parsed.data;
 
-  // Planning for the partner is allowed, but only for someone in YOUR household
-  let eaterId = userId;
-  if (meal.forUserId && meal.forUserId !== userId) {
-    const member = await db.user.findFirst({ where: { id: meal.forUserId, householdId }, select: { id: true } });
-    if (!member) return errorState("That person isn't in your household.");
-    eaterId = member.id;
+  // Editing: the meal must belong to this household (the id from the form is never trusted alone)
+  const existing = meal.id ? await db.mealEntry.findFirst({ where: { id: meal.id, householdId }, select: { id: true, photoPath: true } }) : null;
+  if (meal.id && !existing) return errorState("No se encontró esa comida.");
+
+  // Optional photo: checked, then stored privately (see lib/storage.ts)
+  const photo = formData.get("photo");
+  let photoPath = existing?.photoPath ?? null;
+  if (photo instanceof File && photo.size > 0) {
+    if (!photosEnabled) return errorState("Las fotos no están disponibles.");
+    if (!photo.type.startsWith("image/") || photo.size > MAX_PHOTO_BYTES) return errorState("Esa foto no vale (máx. 3 MB).");
+    if (photoPath) await deletePhoto(photoPath);
+    photoPath = await savePhoto(householdId, photo);
+  } else if (meal.removePhoto === "true" && photoPath) {
+    await deletePhoto(photoPath);
+    photoPath = null;
   }
 
   const name = meal.name.trim();
@@ -73,40 +86,43 @@ export async function logMealAction(_prev: FormState, formData: FormData): Promi
     if (meal.grams !== undefined) kcal = kcalForPortion(meal.kcalPer100g, meal.grams);
   }
 
-  await db.mealEntry.create({
-    data: {
-      householdId,
-      userId: eaterId,
-      createdById: userId,
-      date: dayKeyToDate(meal.date),
-      slot: meal.slot,
-      foodId,
-      name,
-      grams: meal.grams ?? null,
-      kcal,
-      eaten: meal.eaten,
-      time: meal.time ?? null,
-      ingredients: meal.ingredients ? parseIngredients(meal.ingredients) : undefined,
-    },
-  });
+  const data = {
+    date: dayKeyToDate(meal.date),
+    slot: meal.slot,
+    foodId,
+    name,
+    grams: meal.grams ?? null,
+    kcal,
+    eaten: meal.eaten,
+    time: meal.time ?? null,
+    ingredients: meal.ingredients ? parseIngredients(meal.ingredients) : undefined,
+    photoPath,
+  };
+  if (existing) {
+    await db.mealEntry.updateMany({ where: { id: existing.id, householdId }, data });
+  } else {
+    await db.mealEntry.create({ data: { ...data, householdId, userId, createdById: userId } });
+  }
   revalidatePath("/", "layout");
-  return successState(meal.eaten ? "Logged" : "Planned");
+  return successState(meal.eaten ? "Apuntada" : "Planificada");
 }
 
 /** Planned → eaten (or back). Only the person who eats it, inside the household. */
 export async function toggleEatenAction(mealId: string, eaten: boolean): Promise<void> {
   const userId = await requireUserId();
   const householdId = await requireHouseholdId(userId);
-  await db.mealEntry.updateMany({ where: { id: mealId, householdId, userId }, data: { eaten } });
+  await db.mealEntry.updateMany({ where: { id: mealId, householdId }, data: { eaten } });
   revalidatePath("/", "layout");
 }
 
 export async function deleteMealAction(mealId: string): Promise<void> {
   const userId = await requireUserId();
   const householdId = await requireHouseholdId(userId);
-  // Either the eater or the person who planned it can remove it
+  // The menu is shared: anyone in the household can remove a meal
+  const meal = await db.mealEntry.findFirst({ where: { id: mealId, householdId }, select: { photoPath: true } });
+  if (meal?.photoPath) await deletePhoto(meal.photoPath);
   await db.mealEntry.deleteMany({
-    where: { id: mealId, householdId, OR: [{ userId }, { createdById: userId }] },
+    where: { id: mealId, householdId },
   });
   revalidatePath("/", "layout");
 }
@@ -114,7 +130,7 @@ export async function deleteMealAction(mealId: string): Promise<void> {
 // ── Shopping list (shared by the whole household) ──
 
 const itemSchema = z.object({
-  name: z.string().min(1, "What do you need?").max(60),
+  name: z.string().min(1, "¿Qué necesitas?").max(60),
   quantity: z.string().max(20).optional(),
 });
 
@@ -152,7 +168,7 @@ export async function addIngredientsAction(mealId: string, only?: string): Promi
   const userId = await requireUserId();
   const householdId = await requireHouseholdId(userId);
   const meal = await db.mealEntry.findFirst({
-    where: { id: mealId, householdId, OR: [{ userId }, { createdById: userId }] },
+    where: { id: mealId, householdId },
     select: { ingredients: true },
   });
   if (!meal) return;
@@ -180,11 +196,11 @@ export async function copyWeekAction(fromMonday: string, toMonday: string, withS
   const slots = [...PLANNER_SLOTS];
   const [source, existing] = await Promise.all([
     db.mealEntry.findMany({
-      where: { householdId, userId, slot: { in: slots }, date: { gte: dayKeyToDate(fromMonday), lte: dayKeyToDate(addDays(fromMonday, 6)) } },
+      where: { householdId, slot: { in: slots }, date: { gte: dayKeyToDate(fromMonday), lte: dayKeyToDate(addDays(fromMonday, 6)) } },
       orderBy: [{ date: "asc" }, { createdAt: "asc" }],
     }),
     db.mealEntry.findMany({
-      where: { householdId, userId, date: { gte: dayKeyToDate(toMonday), lte: dayKeyToDate(addDays(toMonday, 6)) } },
+      where: { householdId, date: { gte: dayKeyToDate(toMonday), lte: dayKeyToDate(addDays(toMonday, 6)) } },
       select: { date: true, slot: true },
     }),
   ]);

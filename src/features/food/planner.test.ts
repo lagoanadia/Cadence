@@ -3,9 +3,9 @@ import { copyWeek, slotKey, weekName } from "./planner";
 
 describe("weekName", () => {
   it("names the weeks around this one", () => {
-    expect(weekName("2026-11-23", "2026-11-23")).toBe("This week");
-    expect(weekName("2026-11-30", "2026-11-23")).toBe("Next week");
-    expect(weekName("2026-11-16", "2026-11-23")).toBe("Last week");
+    expect(weekName("2026-11-23", "2026-11-23")).toBe("Esta semana");
+    expect(weekName("2026-11-30", "2026-11-23")).toBe("La semana que viene");
+    expect(weekName("2026-11-16", "2026-11-23")).toBe("La semana pasada");
     expect(weekName("2026-12-07", "2026-11-23")).toBeNull();
   });
 });

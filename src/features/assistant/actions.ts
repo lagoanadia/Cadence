@@ -28,7 +28,7 @@ function localHour(timeZone: string): number {
 export async function planAssistantAction(text: string): Promise<PlanResult> {
   const userId = await requireUserId();
   const input = text.trim().slice(0, MAX_INPUT);
-  if (!input) return { status: "error", message: "Tell me what you did first." };
+  if (!input) return { status: "error", message: "Primero cuéntame qué has hecho." };
 
   const [today, settings, householdId] = await Promise.all([userToday(userId), getUserSettings(userId), requireHouseholdId(userId)]);
   const foods = await listFoods(householdId);
@@ -51,10 +51,10 @@ export async function planAssistantAction(text: string): Promise<PlanResult> {
       return { status: "error", message: "The assistant isn't set up yet (missing API key)." };
     }
     if (error instanceof Groq.RateLimitError) {
-      return { status: "error", message: "Too many requests right now. Try again in a minute." };
+      return { status: "error", message: "Demasiadas peticiones ahora mismo. Prueba en un minuto." };
     }
     if (error instanceof Groq.APIError) {
-      return { status: "error", message: "The assistant is having trouble. Please try again." };
+      return { status: "error", message: "El asistente tiene problemas. Inténtalo de nuevo." };
     }
     throw error;
   }
@@ -64,7 +64,7 @@ export async function planAssistantAction(text: string): Promise<PlanResult> {
 export async function applyAssistantAction(actions: unknown): Promise<ActionResult[]> {
   const userId = await requireUserId();
   const parsed = z.array(actionSchema).max(20).safeParse(actions);
-  if (!parsed.success) return [{ label: "Plan", ok: false, error: "Invalid plan" }];
+  if (!parsed.success) return [{ label: "Plan", ok: false, error: "Plan no válido" }];
 
   const [today, householdId] = await Promise.all([userToday(userId), requireHouseholdId(userId)]);
   const results: ActionResult[] = [];

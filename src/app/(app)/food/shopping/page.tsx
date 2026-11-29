@@ -7,7 +7,7 @@ import { listMembers, listShopping } from "@/features/food/queries";
 import { requireHouseholdId } from "@/lib/ownership";
 import { requireUserId } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Shopping list" };
+export const metadata: Metadata = { title: "Lista de la compra" };
 
 export default async function ShoppingPage() {
   const userId = await requireUserId();
@@ -18,14 +18,14 @@ export default async function ShoppingPage() {
 
   return (
     <Screen
-      title="Meals"
+      title="Comidas"
       nav={{
-        right: <ShareButton title="Shopping list" text={toBuy.map((i) => `- ${i.name}${i.quantity ? ` (${i.quantity})` : ""}`).join("\n")} />,
+        right: <ShareButton title="Lista de la compra" text={toBuy.map((i) => `- ${i.name}${i.quantity ? ` (${i.quantity})` : ""}`).join("\n")} />,
       }}
     >
       <MealsTabs active="shopping" toBuy={toBuy.length} />
       <ShoppingList items={items} />
-      {partners.length > 0 && <p className="text-center text-[12px] text-soft">Shared with {partners.join(", ")}</p>}
+      {partners.length > 0 && <p className="text-center text-[12px] text-soft">Compartida con {partners.join(", ")}</p>}
     </Screen>
   );
 }

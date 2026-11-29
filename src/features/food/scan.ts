@@ -25,7 +25,7 @@ const offSchema = z.object({
 
 export async function lookupBarcode(code: string): Promise<ScanResult> {
   await requireUserId();
-  if (!/^\d{6,14}$/.test(code)) return { status: "error", message: "That doesn't look like a barcode." };
+  if (!/^\d{6,14}$/.test(code)) return { status: "error", message: "Eso no parece un código de barras." };
   try {
     const response = await fetch(
       `https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,nutriments`,
@@ -34,11 +34,11 @@ export async function lookupBarcode(code: string): Promise<ScanResult> {
     const parsed = offSchema.safeParse(await response.json());
     const kcal = parsed.success ? parsed.data.product?.nutriments?.["energy-kcal_100g"] : undefined;
     if (!parsed.success || parsed.data.status !== 1 || kcal === undefined || !(kcal >= 0 && kcal <= 900)) {
-      return { status: "error", message: "Product not found. Try the label photo instead." };
+      return { status: "error", message: "Producto no encontrado. Prueba con una foto de la etiqueta." };
     }
-    return { status: "ok", name: parsed.data.product?.product_name?.slice(0, 80) || "Scanned food", kcalPer100g: Math.round(kcal) };
+    return { status: "ok", name: parsed.data.product?.product_name?.slice(0, 80) || "Comida escaneada", kcalPer100g: Math.round(kcal) };
   } catch {
-    return { status: "error", message: "Couldn't reach the food database. Try again." };
+    return { status: "error", message: "No se pudo conectar con la base de datos. Inténtalo de nuevo." };
   }
 }
 
@@ -54,8 +54,8 @@ export async function readLabel(formData: FormData): Promise<ScanResult> {
   await requireUserId();
   if (!process.env.GROQ_API_KEY) return { status: "error", message: "Label reading isn't set up (missing API key)." };
   const photo = formData.get("photo");
-  if (!(photo instanceof File) || !photo.type.startsWith("image/")) return { status: "error", message: "Add a photo of the label." };
-  if (photo.size > MAX_IMAGE_BYTES) return { status: "error", message: "That photo is too big." };
+  if (!(photo instanceof File) || !photo.type.startsWith("image/")) return { status: "error", message: "Añade una foto de la etiqueta." };
+  if (photo.size > MAX_IMAGE_BYTES) return { status: "error", message: "La foto es demasiado grande." };
 
   const base64 = Buffer.from(await photo.arrayBuffer()).toString("base64");
   try {
@@ -78,10 +78,10 @@ export async function readLabel(formData: FormData): Promise<ScanResult> {
     });
     const parsed = labelSchema.safeParse(JSON.parse(response.choices[0]?.message.content ?? "{}"));
     if (!parsed.success || parsed.data.kcalPer100g === null) {
-      return { status: "error", message: "I couldn't read the kcal. Try a sharper photo." };
+      return { status: "error", message: "No he podido leer las kcal. Prueba con una foto más nítida." };
     }
-    return { status: "ok", name: parsed.data.name || "Food from label", kcalPer100g: Math.round(parsed.data.kcalPer100g) };
+    return { status: "ok", name: parsed.data.name || "Comida de la etiqueta", kcalPer100g: Math.round(parsed.data.kcalPer100g) };
   } catch {
-    return { status: "error", message: "Label reading failed. Try again." };
+    return { status: "error", message: "No se pudo leer la etiqueta. Inténtalo de nuevo." };
   }
 }

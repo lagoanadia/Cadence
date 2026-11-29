@@ -38,11 +38,11 @@ export function MealRow({ meal, showKcal, divider, dayLabel }: Props) {
       <Link href={`/food/meal/${meal.id}`} className="min-w-0 flex-1">
         <span className="block truncate">{meal.name}</span>
         <span className="block truncate text-[13px] text-soft">
-          {[dayLabel, SLOT_LABELS[meal.slot], meal.time, meal.byPartner && `by ${meal.byPartner}`, showKcal && meal.kcalShared && `${meal.kcal} kcal`].filter(Boolean).join(" · ")}
+          {[dayLabel, SLOT_LABELS[meal.slot], meal.time, meal.byPartner && `de ${meal.byPartner}`, showKcal && meal.kcalShared && `${meal.kcal} kcal`].filter(Boolean).join(" · ")}
         </span>
       </Link>
-      {!eaten && <Tag color={SLOT_COLOR[meal.slot]}>Planned</Tag>}
-      <button type="button" onClick={toggle} aria-pressed={eaten} aria-label={eaten ? `Mark ${meal.name} as not eaten` : `I ate ${meal.name}`} className="-m-2 p-2">
+      {!eaten && <Tag color={SLOT_COLOR[meal.slot]}>Planificada</Tag>}
+      <button type="button" onClick={toggle} aria-pressed={eaten} aria-label={eaten ? `Marcar ${meal.name} como no comida` : `Me he comido ${meal.name}`} className="-m-2 p-2">
         <CheckBox checked={eaten} />
       </button>
     </li>

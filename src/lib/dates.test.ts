@@ -52,7 +52,7 @@ describe("validation and labels", () => {
   });
 
   it("orders weekday labels by weekStartsOn", () => {
-    expect(weekdayLabels(1)[0]).toBe("Mon");
-    expect(weekdayLabels(0)[0]).toBe("Sun");
+    expect(weekdayLabels(1)[0]).toBe("lun");
+    expect(weekdayLabels(0)[0]).toBe("dom");
   });
 });

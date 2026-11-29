@@ -9,8 +9,8 @@ import { errorState, type FormState, formValue, validationError } from "@/lib/fo
 import { setupNewUser } from "@/lib/new-user";
 
 const registerSchema = z.object({
-  name: z.string().min(1, "Tell us your name").max(60),
-  email: z.email("Enter a valid email").transform((email) => email.toLowerCase()),
+  name: z.string().min(1, "Dinos tu nombre").max(60),
+  email: z.email("Escribe un email válido").transform((email) => email.toLowerCase()),
   password: z.string().min(8, "Use at least 8 characters").max(100),
 });
 
@@ -24,7 +24,7 @@ export async function registerAction(_prev: FormState, formData: FormData): Prom
 
   const { name, email, password } = parsed.data;
   const existing = await db.user.findUnique({ where: { email } });
-  if (existing) return errorState("An account with this email already exists. Try logging in.");
+  if (existing) return errorState("Ya existe una cuenta con este email. Prueba a entrar.");
 
   // Never store the password itself: bcrypt turns it into a one-way hash.
   // 12 is the "cost": higher = slower to compute = harder to brute-force.
@@ -48,7 +48,7 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
   } catch (error) {
     // Wrong email/password → show a message. Anything else (including the
     // redirect "error" that signIn throws on success) must be re-thrown.
-    if (error instanceof AuthError) return errorState("Wrong email or password.");
+    if (error instanceof AuthError) return errorState("Email o contraseña incorrectos.");
     throw error;
   }
 }

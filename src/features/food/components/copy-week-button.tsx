@@ -51,7 +51,7 @@ export function CopyWeekButton({ fromMonday, targets, title, button }: Props) {
                   onClick={() => setTarget(t.monday)}
                   className={`rounded-[6px] px-2.5 py-1 text-[13px] ${target === t.monday ? "bg-tint text-white" : "bg-bg text-soft"}`}
                 >
-                  Into {t.label.toLowerCase()}
+                  En {t.label.toLowerCase()}
                 </button>
               ))}
             </div>
@@ -62,8 +62,7 @@ export function CopyWeekButton({ fromMonday, targets, title, button }: Props) {
             aria-pressed={withShopping}
             className="flex items-center gap-2 text-left text-soft"
           >
-            <CheckBox checked={withShopping} /> Add ingredients to the shopping
-            list
+            <CheckBox checked={withShopping} /> Añadir ingredientes a la lista de la compra
           </button>
           <button
             type="button"
@@ -76,13 +75,13 @@ export function CopyWeekButton({ fromMonday, targets, title, button }: Props) {
                   withShopping,
                 );
                 setResult(
-                  copied > 0 ? `Copied ${copied} meals` : "Nothing new to copy",
+                  copied > 0 ? `${copied} comidas copiadas` : "Nada nuevo que copiar",
                 );
               })
             }
             className="h-9 rounded-[6px] bg-tint font-medium text-white disabled:opacity-50"
           >
-            {pending ? "Copying…" : (result ?? button)}
+            {pending ? "Copiando…" : (result ?? button)}
           </button>
         </div>
       )}

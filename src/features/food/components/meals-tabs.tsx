@@ -10,8 +10,8 @@ export function MealsTabs({ active, toBuy }: Props) {
   return (
     <SegmentedLinks
       items={[
-        { href: "/food", label: "Week", active: active === "week" },
-        { href: "/food/shopping", label: toBuy > 0 ? `Shopping list · ${toBuy}` : "Shopping list", active: active === "shopping" },
+        { href: "/food", label: "Semana", active: active === "week" },
+        { href: "/food/shopping", label: toBuy > 0 ? `Lista de la compra · ${toBuy}` : "Lista de la compra", active: active === "shopping" },
       ]}
     />
   );

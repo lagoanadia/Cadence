@@ -5,10 +5,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const TABS = [
-  { href: "/home", label: "Today", Icon: Sun },
-  { href: "/food", label: "Meals", Icon: Utensils },
-  { href: "/weight", label: "Weight", Icon: Activity },
-  { href: "/move", label: "Move", Icon: Footprints },
+  { href: "/home", label: "Hoy", Icon: Sun },
+  { href: "/food", label: "Comidas", Icon: Utensils },
+  { href: "/weight", label: "Peso", Icon: Activity },
+  { href: "/move", label: "Movimiento", Icon: Footprints },
 ];
 
 /** A quiet bottom bar like Notion's mobile app: white, a thin line on top, the active tab in dark ink. */

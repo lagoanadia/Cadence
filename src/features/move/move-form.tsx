@@ -42,11 +42,11 @@ export function MoveForm({ activities, date, planned: initialPlanned, initialAct
       <input type="hidden" name="unit" value={unit} />
       <input type="hidden" name="planned" value={planned ? "true" : "false"} />
       <NavBar
-        left={<Link href={backHref}>Cancel</Link>}
-        center={planned ? "Plan movement" : "Track movement"}
+        left={<Link href={backHref}>Cancelar</Link>}
+        center={planned ? "Planificar movimiento" : "Apuntar movimiento"}
         right={
           <button type="submit" disabled={pending} className="font-semibold disabled:opacity-40">
-            {pending ? "Saving…" : planned ? "Plan" : "Add"}
+            {pending ? "Guardando…" : planned ? "Planificar" : "Añadir"}
           </button>
         }
       />
@@ -58,9 +58,9 @@ export function MoveForm({ activities, date, planned: initialPlanned, initialAct
               type="button"
               aria-pressed={planned === option}
               onClick={() => setPlanned(option)}
-              className={`flex-1 rounded-[7px] py-1.5 ${planned === option ? "bg-card shadow-[0_2px_6px_rgba(0,0,0,0.08)]" : ""}`}
+              className={`flex-1 rounded-[7px] py-1.5 ${planned === option ? "bg-tint text-white" : ""}`}
             >
-              {option ? "Plan for later" : "Done"}
+              {option ? "Para más tarde" : "Hecho"}
             </button>
           ))}
         </div>
@@ -73,23 +73,23 @@ export function MoveForm({ activities, date, planned: initialPlanned, initialAct
                 name="activity"
                 value={activity}
                 onChange={(event) => setActivity(event.target.value)}
-                placeholder="Walk, yoga, dancing…"
-                aria-label="Activity"
+                placeholder="Caminar, yoga, bailar…"
+                aria-label="Actividad"
                 autoFocus={!initialActivity}
                 className="h-11 min-w-0 flex-1 bg-transparent outline-none"
               />
             </label>
             <label className="row hairline">
               <IconTile Icon={Hash} color="gray" />
-              <span className="flex-1">Amount</span>
-              <input name="amount" inputMode="numeric" placeholder="optional" aria-label="Amount (optional)" className="w-20 bg-transparent text-right outline-none" />
-              <button type="button" onClick={nextUnit} aria-label={`Unit: ${unit}. Tap to change`} className="w-12 text-left text-tint">
+              <span className="flex-1">Cantidad</span>
+              <input name="amount" inputMode="numeric" placeholder="opcional" aria-label="Cantidad (opcional)" className="w-20 bg-transparent text-right outline-none" />
+              <button type="button" onClick={nextUnit} aria-label={`Unidad: ${unit}. Toca para cambiar`} className="w-12 text-left text-tint">
                 {unit}
               </button>
             </label>
             <label className="row hairline">
               <IconTile Icon={Clock} color="blue" />
-              <span className="flex-1">Time</span>
+              <span className="flex-1">Hora</span>
               <input type="time" name="time" value={time} onChange={(event) => setTime(event.target.value)} className="bg-transparent text-right text-soft outline-none" />
             </label>
           </div>
@@ -98,7 +98,7 @@ export function MoveForm({ activities, date, planned: initialPlanned, initialAct
 
         {activities.length > 0 && (
           <section>
-            <h2 className="section-label">Yours</h2>
+            <h2 className="section-label">Las tuyas</h2>
             <div className="flex flex-wrap gap-1.5 px-1">
               {activities.map((choice) => (
                 <button key={choice} type="button" onClick={() => setActivity(choice)} aria-pressed={activity === choice}>

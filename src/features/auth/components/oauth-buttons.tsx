@@ -21,7 +21,7 @@ export function OAuthButtons({ google, github }: Props) {
         <form action={oauthSignInAction.bind(null, "google")}>
           <button type="submit" className={buttonClass}>
             <GoogleLogo />
-            Continue with Google
+            Continuar con Google
           </button>
         </form>
       )}
@@ -29,7 +29,7 @@ export function OAuthButtons({ google, github }: Props) {
         <form action={oauthSignInAction.bind(null, "github")}>
           <button type="submit" className={buttonClass}>
             <GitHubLogo />
-            Continue with GitHub
+            Continuar con GitHub
           </button>
         </form>
       )}

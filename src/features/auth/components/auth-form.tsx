@@ -17,7 +17,7 @@ export function AuthForm({ mode }: Props) {
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-3">
       <div className="card">
-        {mode === "register" && <Input name="name" placeholder="Name" aria-label="Name" autoComplete="name" required className="px-4" />}
+        {mode === "register" && <Input name="name" placeholder="Nombre" aria-label="Nombre" autoComplete="name" required className="px-4" />}
         <Input
           name="email"
           type="email"
@@ -30,8 +30,8 @@ export function AuthForm({ mode }: Props) {
         <Input
           name="password"
           type="password"
-          placeholder={mode === "register" ? "Password (8+ characters)" : "Password"}
-          aria-label="Password"
+          placeholder={mode === "register" ? "Contraseña (8+ caracteres)" : "Contraseña"}
+          aria-label="Contraseña"
           autoComplete={mode === "login" ? "current-password" : "new-password"}
           required
           className="border-t-[0.5px] border-line px-4"
@@ -41,22 +41,22 @@ export function AuthForm({ mode }: Props) {
       <FormMessage status={state.status} message={state.message} />
 
       <Button type="submit" disabled={pending} className="w-full">
-        {pending ? "One moment…" : mode === "login" ? "Log in" : "Create account"}
+        {pending ? "Un momento…" : mode === "login" ? "Entrar" : "Crear cuenta"}
       </Button>
 
       <p className="mt-2 text-center text-[15px] text-soft">
         {mode === "login" ? (
           <>
-            New here?{" "}
+            ¿Eres nueva?{" "}
             <Link href="/register" className="text-tint">
-              Create an account
+              Crea una cuenta
             </Link>
           </>
         ) : (
           <>
-            Already have an account?{" "}
+            ¿Ya tienes cuenta?{" "}
             <Link href="/login" className="text-tint">
-              Log in
+              Entra
             </Link>
           </>
         )}

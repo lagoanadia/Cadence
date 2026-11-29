@@ -44,11 +44,9 @@ type IconTileProps = {
 /** The rounded square icon at the start of a row (like iOS Settings, in Notion colors). */
 export function IconTile({ Icon, color, size = "sm" }: IconTileProps) {
   return (
-    <span
-      className={`flex shrink-0 items-center justify-center ${size === "lg" ? "size-12 rounded-[6px]" : "size-6 rounded-[4px]"}`}
-      style={tagStyle(color)}
-    >
-      <Icon className={size === "lg" ? "size-6" : "size-[15px]"} strokeWidth={2} />
+    // Notion style: just the icon in its color, no box behind it (boxes looked muddy in dark mode)
+    <span className={`flex shrink-0 items-center justify-center ${size === "lg" ? "size-12" : "size-6"}`} style={{ color: DOT[color] }}>
+      <Icon className={size === "lg" ? "size-8" : "size-[18px]"} strokeWidth={1.8} />
     </span>
   );
 }

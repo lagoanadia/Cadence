@@ -18,9 +18,11 @@ export type MealView = {
   byPartner: string | null;
   /** False when a partner planned it and keeps its kcal private (their "Partner sees" setting). */
   kcalShared: boolean;
+  /** Whether the meal has a photo (served by /api/meal-photo/[id]). */
+  hasPhoto: boolean;
 };
 
-/** One person's meals for one day. Filtered by household AND user: both must match. */
+/** The household's shared menu for one day: everyone in it sees and logs the same meals. */
 export async function listMeals(householdId: string, userId: string, date: DayKey): Promise<MealView[]> {
   return listMealsBetween(householdId, userId, date, date);
 }
@@ -31,17 +33,14 @@ export async function listPlanned(householdId: string, userId: string, from: Day
 }
 
 export async function listMealsBetween(householdId: string, userId: string, from: DayKey, to: DayKey, eaten?: boolean): Promise<MealView[]> {
-  const [meals, members, sharers] = await Promise.all([
+  const [meals, members] = await Promise.all([
     db.mealEntry.findMany({
-      where: { householdId, userId, date: { gte: dayKeyToDate(from), lte: dayKeyToDate(to) }, ...(eaten === undefined ? {} : { eaten }) },
+      where: { householdId, date: { gte: dayKeyToDate(from), lte: dayKeyToDate(to) }, ...(eaten === undefined ? {} : { eaten }) },
       orderBy: [{ date: "asc" }, { createdAt: "asc" }],
     }),
     listMembers(householdId),
-    // Members who let their partner see kcal on the meals they plan
-    db.userSettings.findMany({ where: { user: { householdId }, partnerKcal: true }, select: { userId: true } }),
   ]);
   const names = new Map(members.map((m) => [m.id, m.name]));
-  const sharesKcal = new Set(sharers.map((s) => s.userId));
   return meals.map((meal) => ({
     id: meal.id,
     date: dateToDayKey(meal.date),
@@ -52,9 +51,10 @@ export async function listMealsBetween(householdId: string, userId: string, from
     eaten: meal.eaten,
     time: meal.time,
     ingredients: readIngredients(meal.ingredients),
-    byPartner: meal.createdById !== userId ? (names.get(meal.createdById) ?? "Partner") : null,
+    byPartner: meal.createdById !== userId ? (names.get(meal.createdById) ?? "Pareja") : null,
     // Your own meals always show kcal (in kcal mode); a partner's only if they chose to share them
-    kcalShared: meal.createdById === userId || sharesKcal.has(meal.createdById),
+    kcalShared: true,
+    hasPhoto: meal.photoPath !== null,
   }));
 }
 
@@ -87,13 +87,10 @@ export async function listShopping(householdId: string) {
 /** One meal by id, only if it belongs to this household AND this person (eater or planner). */
 export async function getMeal(householdId: string, userId: string, mealId: string): Promise<MealView | null> {
   const meal = await db.mealEntry.findFirst({
-    where: { id: mealId, householdId, OR: [{ userId }, { createdById: userId }] },
+    where: { id: mealId, householdId },
   });
   if (!meal) return null;
-  const [members, creator] = await Promise.all([
-    listMembers(householdId),
-    meal.createdById === userId ? { partnerKcal: true } : db.userSettings.findUnique({ where: { userId: meal.createdById }, select: { partnerKcal: true } }),
-  ]);
+  const members = await listMembers(householdId);
   return {
     id: meal.id,
     date: dateToDayKey(meal.date),
@@ -104,15 +101,16 @@ export async function getMeal(householdId: string, userId: string, mealId: strin
     eaten: meal.eaten,
     time: meal.time,
     ingredients: readIngredients(meal.ingredients),
-    byPartner: meal.createdById !== userId ? (members.find((m) => m.id === meal.createdById)?.name ?? "Partner") : null,
-    kcalShared: creator?.partnerKcal ?? false,
+    byPartner: meal.createdById !== userId ? (members.find((m) => m.id === meal.createdById)?.name ?? "Pareja") : null,
+    kcalShared: true,
+    hasPhoto: meal.photoPath !== null,
   };
 }
 
 /** For the week strip: which meal slots each day has, and whether they were eaten. */
 export async function weekSlots(householdId: string, userId: string, from: DayKey, to: DayKey) {
   const rows = await db.mealEntry.findMany({
-    where: { householdId, userId, date: { gte: dayKeyToDate(from), lte: dayKeyToDate(to) } },
+    where: { householdId, date: { gte: dayKeyToDate(from), lte: dayKeyToDate(to) } },
     select: { date: true, slot: true, eaten: true },
   });
   const days = new Map<string, Map<MealSlotKey, boolean>>();

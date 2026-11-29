@@ -26,9 +26,9 @@ describe("levelFor", () => {
 
 describe("avatarMessage", () => {
   it("is encouraging in every case", () => {
-    expect(avatarMessage(0, false, 0)).toBe("Tell me one thing you did today");
-    expect(avatarMessage(4, false, 0)).toBe("4 day streak, keep it going");
-    expect(avatarMessage(4, true, 3)).toBe("3 days moved this week!");
-    expect(avatarMessage(1, true, 0)).toBe("Nice, today counts");
+    expect(avatarMessage(0, false, 0)).toBe("Cuéntame una cosa que hayas hecho hoy");
+    expect(avatarMessage(4, false, 0)).toBe("4 días seguidos, ¡sigue así!");
+    expect(avatarMessage(4, true, 3)).toBe("¡3 días moviéndote esta semana!");
+    expect(avatarMessage(1, true, 0)).toBe("Bien, hoy cuenta");
   });
 });

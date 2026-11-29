@@ -7,7 +7,7 @@ import { isDayKey } from "@/lib/dates";
 import { userToday } from "@/lib/ownership";
 import { requireUserId } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Track movement" };
+export const metadata: Metadata = { title: "Apuntar movimiento" };
 
 export default async function AddMovePage({ searchParams }: PageProps<"/move/add">) {
   const userId = await requireUserId();

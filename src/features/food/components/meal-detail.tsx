@@ -36,7 +36,7 @@ export function MealDetail({ mealId, ingredients, onList, eaten, backHref }: Pro
     <>
       {ingredients.length > 0 && (
         <section>
-          <h2 className="section-label">Ingredients</h2>
+          <h2 className="section-label">Ingredientes</h2>
           <div className="card">
             {ingredients.map((ingredient, i) => {
               const isListed = listed.has(ingredient.name.toLowerCase());
@@ -46,7 +46,7 @@ export function MealDetail({ mealId, ingredients, onList, eaten, backHref }: Pro
                   type="button"
                   disabled={isListed}
                   onClick={() => add([ingredient.name], ingredient.name)}
-                  aria-label={isListed ? `${ingredient.name} is on the list` : `Add ${ingredient.name} to the shopping list`}
+                  aria-label={isListed ? `${ingredient.name} está en la lista` : `Añadir ${ingredient.name} a la lista de la compra`}
                   className={`row w-full text-left ${i > 0 ? "hairline-full" : ""}`}
                 >
                   <span className="flex-1">{ingredient.name}</span>
@@ -56,7 +56,7 @@ export function MealDetail({ mealId, ingredients, onList, eaten, backHref }: Pro
               );
             })}
           </div>
-          <p className="px-4 pt-1.5 text-[13px] text-soft">Ticked = already on the shopping list. Tap one to add it.</p>
+          <p className="px-4 pt-1.5 text-[13px] text-soft">Marcado = ya está en la lista de la compra. Toca uno para añadirlo.</p>
         </section>
       )}
 
@@ -74,11 +74,11 @@ export function MealDetail({ mealId, ingredients, onList, eaten, backHref }: Pro
             })
           }
         >
-          <Check className="size-5" /> {isEaten ? "Eaten" : "Ate it"}
+          <Check className="size-5" /> {isEaten ? "Comida" : "Me la he comido"}
         </Button>
         {missing.length > 0 ? (
           <Button type="button" className="flex-[1.4]" disabled={pending} onClick={() => add(missing.map((i) => i.name))}>
-            <ShoppingCart className="size-5" /> Add {missing.length} to list
+            <ShoppingCart className="size-5" /> Add {missing.length} a la lista
           </Button>
         ) : (
           <Button
@@ -93,7 +93,7 @@ export function MealDetail({ mealId, ingredients, onList, eaten, backHref }: Pro
               })
             }
           >
-            <Trash2 className="size-5" /> Delete
+            <Trash2 className="size-5" /> Borrar
           </Button>
         )}
       </div>

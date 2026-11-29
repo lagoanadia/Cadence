@@ -12,7 +12,7 @@ import { addDays, formatDay, isDayKey, startOfWeek } from "@/lib/dates";
 import { userToday } from "@/lib/ownership";
 import { requireUserId } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Move" };
+export const metadata: Metadata = { title: "Movimiento" };
 
 export default async function MovePage({ searchParams }: PageProps<"/move">) {
   const userId = await requireUserId();
@@ -36,23 +36,23 @@ export default async function MovePage({ searchParams }: PageProps<"/move">) {
 
   return (
     <Screen
-      title="Move"
-      subtitle={`${doneByDay.size} active ${doneByDay.size === 1 ? "day" : "days"} ${monday === startOfWeek(today, 1) ? "this week" : `week of ${formatDay(monday, { day: "numeric", month: "short" })}`}`}
+      title="Movimiento"
+      subtitle={`${doneByDay.size} ${doneByDay.size === 1 ? "día activo" : "días activos"} ${monday === startOfWeek(today, 1) ? "esta semana" : `semana del ${formatDay(monday, { day: "numeric", month: "short" })}`}`}
       nav={{
         left: (
-          <Link href="/move/calendar" aria-label="Activity calendar">
+          <Link href="/move/calendar" aria-label="Calendario de actividad">
             <CalendarDays className="size-[22px]" />
           </Link>
         ),
         right: (
-          <Link href={`/move/add?date=${day}`} aria-label="Track movement">
+          <Link href={`/move/add?date=${day}`} aria-label="Apuntar movimiento">
             <Plus className="size-6" />
           </Link>
         ),
       }}
     >
       <div className="card flex items-center px-1 py-2.5">
-        <Link href={href(addDays(monday, -7))} aria-label="Previous week" className="px-1 text-soft">
+        <Link href={href(addDays(monday, -7))} aria-label="Semana anterior" className="px-1 text-soft">
           <ChevronLeft className="size-5" />
         </Link>
         <div className="flex flex-1 justify-between">
@@ -70,7 +70,7 @@ export default async function MovePage({ searchParams }: PageProps<"/move">) {
             </Link>
           ))}
         </div>
-        <Link href={href(addDays(monday, 7))} aria-label="Next week" className="px-1 text-soft">
+        <Link href={href(addDays(monday, 7))} aria-label="Semana siguiente" className="px-1 text-soft">
           <ChevronRight className="size-5" />
         </Link>
       </div>
@@ -93,7 +93,7 @@ export default async function MovePage({ searchParams }: PageProps<"/move">) {
               <span className="flex size-7 items-center justify-center rounded-[7px] bg-tint-soft">
                 <Plus className="size-[17px]" />
               </span>
-              Track or plan
+              Apuntar o planificar
             </Link>
           </li>
         </ul>
@@ -101,7 +101,7 @@ export default async function MovePage({ searchParams }: PageProps<"/move">) {
 
       {activities.length > 0 && (
         <section>
-          <h2 className="section-label">Your activities</h2>
+          <h2 className="section-label">Tus actividades</h2>
           <div className="flex flex-wrap gap-1.5 px-1">
             {activities.map((activity) => (
               <Link key={activity} href={`/move/add?date=${day}&activity=${encodeURIComponent(activity)}`}>
@@ -111,7 +111,7 @@ export default async function MovePage({ searchParams }: PageProps<"/move">) {
               </Link>
             ))}
             <Link href={`/move/add?date=${day}`}>
-              <Tag color="gray">+ New</Tag>
+              <Tag color="gray">+ Nueva</Tag>
             </Link>
           </div>
         </section>

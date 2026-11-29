@@ -9,7 +9,7 @@ import { formatDay } from "@/lib/dates";
 import { userToday } from "@/lib/ownership";
 import { getUserSettings, requireUserId } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Weight" };
+export const metadata: Metadata = { title: "Peso" };
 
 const W = 320;
 const H = 100;
@@ -30,7 +30,7 @@ export default async function WeightPage({ searchParams }: PageProps<"/weight">)
   const labels = shown.length > 2 ? [shown[0], shown[Math.floor(shown.length / 2)], shown[shown.length - 1]] : shown;
 
   return (
-    <Screen title="Weight">
+    <Screen title="Peso">
       <div className="card px-4 py-3.5">
         <div className="flex items-baseline gap-1.5">
           <span className="text-[40px] font-bold tracking-tight tabular">{latest ? formatKg(latest.kgTenths) : "—"}</span>
@@ -57,17 +57,17 @@ export default async function WeightPage({ searchParams }: PageProps<"/weight">)
             </div>
           </>
         ) : (
-          <p className="mt-2 text-[15px] text-soft">Weigh in on a few days to see your line.</p>
+          <p className="mt-2 text-[15px] text-soft">Pésate unos días para ver tu línea.</p>
         )}
       </div>
 
-      <SegmentedLinks items={RANGES.map((r) => ({ href: r === "3m" ? "/weight" : `/weight?range=${r}`, label: r === "all" ? "All" : r.toUpperCase(), active: r === range }))} />
+      <SegmentedLinks items={RANGES.map((r) => ({ href: r === "3m" ? "/weight" : `/weight?range=${r}`, label: r === "all" ? "Todo" : r.replace("m", " m"), active: r === range }))} />
 
       <WeightForm last={latest?.kgTenths ?? null} />
 
       {history.length > 0 && (
         <section>
-          <h2 className="section-label">History</h2>
+          <h2 className="section-label">Historial</h2>
           <div className="card">
             {history.map((entry, i) => (
               <Row key={entry.date} divider={i > 0} inset="full">
@@ -89,8 +89,8 @@ export default async function WeightPage({ searchParams }: PageProps<"/weight">)
       <div className="card">
         <Row href="/settings#goals" chevron>
           <IconTile Icon={Target} color="green" />
-          <span className="flex-1">Goal</span>
-          <span className="text-[15px] text-soft">{settings.weightGoalTenths ? `${formatKg(settings.weightGoalTenths)} kg` : "Set one"}</span>
+          <span className="flex-1">Objetivo</span>
+          <span className="text-[15px] text-soft">{settings.weightGoalTenths ? `${formatKg(settings.weightGoalTenths)} kg` : "Ponlo"}</span>
         </Row>
       </div>
     </Screen>

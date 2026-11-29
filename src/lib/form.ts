@@ -21,7 +21,7 @@ export function validationError(error: z.ZodError): FormState {
     const key = issue.path.join(".") || "form";
     (fieldErrors[key] ??= []).push(issue.message);
   }
-  return { status: "error", message: "Please check the highlighted fields.", fieldErrors };
+  return { status: "error", message: "Revisa los campos marcados.", fieldErrors };
 }
 
 export function successState(message?: string): FormState {

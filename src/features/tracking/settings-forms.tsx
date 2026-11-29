@@ -26,7 +26,7 @@ function Toggle<T extends string>({ options, value, onChange, label }: TogglePro
           onClick={() => onChange(option)}
           className={`flex-1 rounded-[7px] py-1.5 capitalize ${value === option ? "bg-card shadow-[0_2px_6px_rgba(0,0,0,0.08)]" : ""}`}
         >
-          {option}
+          {OPTION_LABELS[option] ?? option}
         </button>
       ))}
     </div>
@@ -35,6 +35,8 @@ function Toggle<T extends string>({ options, value, onChange, label }: TogglePro
 
 // ── Appearance: stored in this browser (localStorage), applied to <html data-theme> ──
 const THEMES = ["light", "dark", "auto"] as const;
+// What each toggle option is called on screen (the values stay in English in the code)
+const OPTION_LABELS: Record<string, string> = { light: "Claro", dark: "Oscuro", auto: "Auto", simple: "Simple", kcal: "Kcal" };
 type Theme = (typeof THEMES)[number];
 const THEME_EVENT = "cadence:theme";
 
@@ -65,7 +67,7 @@ export function AppearanceToggle() {
     else document.documentElement.dataset.theme = next;
     window.dispatchEvent(new Event(THEME_EVENT));
   }
-  return <Toggle options={THEMES} value={theme} onChange={change} label="Appearance" />;
+  return <Toggle options={THEMES} value={theme} onChange={change} label="Apariencia" />;
 }
 
 type MealModeProps = { mode: "simple" | "kcal" };
@@ -77,7 +79,7 @@ export function MealModeToggle({ mode }: MealModeProps) {
     <Toggle
       options={["simple", "kcal"] as const}
       value={value}
-      label="Meal mode"
+      label="Modo de comidas"
       onChange={(next) => {
         setValue(next);
         startTransition(() => setMealModeAction(next));
@@ -114,15 +116,15 @@ export function GoalsForm({ kcalGoal, weightGoal }: GoalsProps) {
     <form onSubmit={onSubmit}>
       <div className="card">
         <label className="row">
-          <span className="flex-1">Kcal per day</span>
+          <span className="flex-1">Kcal al día</span>
           <input name="kcalGoal" defaultValue={kcalGoal} inputMode="numeric" className="w-24 bg-transparent text-right text-soft outline-none" />
         </label>
         <label className="row hairline-full">
-          <span className="flex-1">Goal weight (kg)</span>
-          <input name="weightGoal" defaultValue={weightGoal} inputMode="decimal" placeholder="Optional" className="w-24 bg-transparent text-right text-soft outline-none" />
+          <span className="flex-1">Peso objetivo (kg)</span>
+          <input name="weightGoal" defaultValue={weightGoal} inputMode="decimal" placeholder="Opcional" className="w-24 bg-transparent text-right text-soft outline-none" />
         </label>
         <button type="submit" disabled={pending} className="row hairline-full w-full text-tint disabled:opacity-40">
-          {pending ? "Saving…" : "Save goals"}
+          {pending ? "Guardando…" : "Guardar objetivos"}
         </button>
       </div>
       <FieldErrors errors={errors.kcalGoal ?? errors.weightGoal} />
@@ -142,11 +144,11 @@ export function ProfileForm({ name, timezone }: ProfileProps) {
       <div>
         <div className="card">
           <label className="row">
-            <span className="w-24 text-soft">Name</span>
+            <span className="w-24 text-soft">Nombre</span>
             <input name="name" defaultValue={name} autoComplete="name" className="h-11 min-w-0 flex-1 bg-transparent outline-none" />
           </label>
           <label className="row hairline-full">
-            <span className="w-24 text-soft">Timezone</span>
+            <span className="w-24 text-soft">Zona horaria</span>
             <input name="timezone" defaultValue={timezone} className="h-11 min-w-0 flex-1 bg-transparent outline-none" />
           </label>
         </div>
@@ -154,7 +156,7 @@ export function ProfileForm({ name, timezone }: ProfileProps) {
       </div>
       <FormMessage status={state.status} message={state.message} />
       <Button type="submit" disabled={pending}>
-        {pending ? "Saving…" : "Save"}
+        {pending ? "Guardando…" : "Guardar"}
       </Button>
     </form>
   );
@@ -170,20 +172,20 @@ export function PasswordForm({ hasPassword }: PasswordProps) {
         <div className="card">
           {hasPassword && (
             <label className="row">
-              <span className="w-24 text-soft">Current</span>
+              <span className="w-24 text-soft">Actual</span>
               <input name="current" type="password" autoComplete="current-password" className="h-11 min-w-0 flex-1 bg-transparent outline-none" />
             </label>
           )}
           <label className={`row ${hasPassword ? "hairline-full" : ""}`}>
-            <span className="w-24 text-soft">New</span>
-            <input name="next" type="password" autoComplete="new-password" placeholder="8+ characters" className="h-11 min-w-0 flex-1 bg-transparent outline-none" />
+            <span className="w-24 text-soft">Nueva</span>
+            <input name="next" type="password" autoComplete="new-password" placeholder="8+ caracteres" className="h-11 min-w-0 flex-1 bg-transparent outline-none" />
           </label>
         </div>
         <FieldErrors errors={errors.current ?? errors.next} />
       </div>
       <FormMessage status={state.status} message={state.message} />
       <Button type="submit" disabled={pending}>
-        {pending ? "Saving…" : hasPassword ? "Change password" : "Set password"}
+        {pending ? "Guardando…" : hasPassword ? "Cambiar contraseña" : "Poner contraseña"}
       </Button>
     </form>
   );
@@ -194,9 +196,9 @@ export function JoinHouseholdForm() {
   return (
     <form onSubmit={onSubmit}>
       <div className="card row">
-        <input name="code" placeholder="Partner's code" aria-label="Partner's invite code" autoCapitalize="characters" className="h-11 min-w-0 flex-1 bg-transparent uppercase outline-none" />
+        <input name="code" placeholder="Código de tu pareja" aria-label="Código de invitación" autoCapitalize="characters" className="h-11 min-w-0 flex-1 bg-transparent uppercase outline-none" />
         <button type="submit" disabled={pending} className="text-tint disabled:opacity-40">
-          Join
+          Unirme
         </button>
       </div>
       <div className="pt-1.5">

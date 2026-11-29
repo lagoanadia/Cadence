@@ -5,6 +5,9 @@ import { useOptimistic, useRef, useTransition } from "react";
 import { FieldErrors } from "@/components/ui/field";
 import { CheckBox } from "@/components/ui/ios";
 import { CATEGORIES, type Category } from "@/features/shopping/category";
+
+// Category names on screen (the stored values stay in English)
+const CATEGORY_LABELS: Record<Category, string> = { fresh: "Fresco", pantry: "Despensa", dairy: "Lácteos", other: "Otros" };
 import { useActionForm } from "@/lib/use-action-form";
 import { addShoppingAction, clearBoughtAction, toggleShoppingAction } from "../actions";
 
@@ -43,18 +46,18 @@ export function ShoppingList({ items }: Props) {
       <div>
         <form ref={form} onSubmit={onSubmit} className="card row">
           <Plus className="size-[18px] shrink-0 text-tint" />
-          <input name="name" placeholder="Add item" aria-label="Item" autoComplete="off" className="h-11 min-w-0 flex-1 bg-transparent outline-none" />
-          <input name="quantity" placeholder="Qty" aria-label="Quantity" className="h-11 w-16 bg-transparent text-right text-soft outline-none" />
+          <input name="name" placeholder="Añadir" aria-label="Producto" autoComplete="off" className="h-11 min-w-0 flex-1 bg-transparent outline-none" />
+          <input name="quantity" placeholder="Cant." aria-label="Cantidad" className="h-11 w-16 bg-transparent text-right text-soft outline-none" />
           <button type="submit" disabled={pending} className="sr-only">
-            Add
+            Añadir
           </button>
         </form>
         <FieldErrors errors={errors.name} />
       </div>
 
       {groups.map((group) => (
-        <section key={group.category}>
-          <h2 className="section-label">{group.category}</h2>
+        <section key={CATEGORY_LABELS[group.category]}>
+          <h2 className="section-label">{CATEGORY_LABELS[group.category]}</h2>
           <ul className="card">
             {group.items.map((item, i) => (
               <li key={item.id}>
@@ -68,11 +71,11 @@ export function ShoppingList({ items }: Props) {
           </ul>
         </section>
       ))}
-      {groups.length === 0 && <p className="pt-6 text-center text-soft">The list is empty.</p>}
+      {groups.length === 0 && <p className="pt-6 text-center text-soft">La lista está vacía.</p>}
 
       {bought > 0 && (
         <button type="button" onClick={() => startTransition(() => clearBoughtAction())} className="text-[15px] text-tint">
-          Clear {bought} bought
+          Quitar {bought} comprados
         </button>
       )}
     </>

@@ -7,9 +7,9 @@ export const PLANNER_SLOTS = ["BREAKFAST", "LUNCH", "DINNER"] as const satisfies
 /** "This week", "Next week", "Last week", or null for any other week. Both keys are Mondays. */
 export function weekName(monday: DayKey, thisMonday: DayKey): string | null {
   const weeks = diffInDays(thisMonday, monday) / 7;
-  if (weeks === 0) return "This week";
-  if (weeks === 1) return "Next week";
-  if (weeks === -1) return "Last week";
+  if (weeks === 0) return "Esta semana";
+  if (weeks === 1) return "La semana que viene";
+  if (weeks === -1) return "La semana pasada";
   return null;
 }
 

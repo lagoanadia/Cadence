@@ -82,10 +82,10 @@ export function describeAction(action: AssistantAction, showKcal = true): string
     case "log_food":
       return `${action.planned ? "Plan" : SLOT_LABELS[action.slot]}: ${action.food}${action.grams ? ` (${action.grams} g)` : ""}${showKcal ? ` · ${action.kcal} kcal` : ""}`;
     case "add_shopping":
-      return `Shopping: ${action.item}${action.quantity ? ` · ${action.quantity}` : ""}`;
+      return `Compra: ${action.item}${action.quantity ? ` · ${action.quantity}` : ""}`;
     case "log_weight":
-      return `Weight: ${action.kg.toFixed(1)} kg`;
+      return `Peso: ${action.kg.toFixed(1)} kg`;
     case "log_move":
-      return `Move: ${action.activity}${action.amount ? ` · ${action.amount}${action.unit ? ` ${action.unit}` : ""}` : ""}`;
+      return `Movimiento: ${action.activity}${action.amount ? ` · ${action.amount}${action.unit ? ` ${action.unit}` : ""}` : ""}`;
   }
 }

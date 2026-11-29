@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Cadence",
     short_name: "Cadence",
-    description: "Log food, weight and movement by voice.",
+    description: "Apunta comida, peso y movimiento por voz.",
     start_url: "/home",
     scope: "/",
     display: "standalone",

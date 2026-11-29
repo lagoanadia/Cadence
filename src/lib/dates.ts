@@ -101,7 +101,7 @@ export function addMonths(month: MonthKey, amount: number): MonthKey {
 // We always pass timeZone: "UTC" because our Dates live at UTC midnight.
 // Without it, a browser in America would show the previous day.
 
-const LOCALE = "en-GB";
+const LOCALE = "es-ES";
 
 export function formatDay(key: DayKey, options: Intl.DateTimeFormatOptions): string {
   return new Intl.DateTimeFormat(LOCALE, { ...options, timeZone: "UTC" }).format(dayKeyToDate(key));
@@ -122,8 +122,8 @@ export function weekdayLabels(weekStartsOn: number): string[] {
 /** "Today", "Tomorrow", "Yesterday" or a short date. */
 export function relativeDayLabel(key: DayKey, today: DayKey): string {
   const diff = diffInDays(today, key);
-  if (diff === 0) return "Today";
-  if (diff === 1) return "Tomorrow";
-  if (diff === -1) return "Yesterday";
+  if (diff === 0) return "Hoy";
+  if (diff === 1) return "Mañana";
+  if (diff === -1) return "Ayer";
   return formatDay(key, { weekday: "short", day: "numeric", month: "short" });
 }

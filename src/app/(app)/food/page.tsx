@@ -24,7 +24,7 @@ import { addDays, formatDay, isDayKey, startOfWeek } from "@/lib/dates";
 import { requireHouseholdId, userToday } from "@/lib/ownership";
 import { getUserSettings, requireUserId } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Meals" };
+export const metadata: Metadata = { title: "Comidas" };
 
 export default async function FoodPage({ searchParams }: PageProps<"/food">) {
   const userId = await requireUserId();
@@ -64,7 +64,7 @@ export default async function FoodPage({ searchParams }: PageProps<"/food">) {
 
   return (
     <Screen
-      title="Meals"
+      title="Comidas"
       nav={{
         right: (
           <>
@@ -72,22 +72,22 @@ export default async function FoodPage({ searchParams }: PageProps<"/food">) {
             {monday >= thisMonday ? (
               <CopyWeekButton
                 fromMonday={addDays(monday, -7)}
-                targets={[{ monday, label: "This week" }]}
-                title="Copy last week into this one"
-                button="Copy last week"
+                targets={[{ monday, label: "Esta semana" }]}
+                title="Copiar la semana pasada en esta"
+                button="Copiar semana pasada"
               />
             ) : monday < thisMonday && weekMeals.length > 0 ? (
               <CopyWeekButton
                 fromMonday={monday}
                 targets={[
-                  { monday: addDays(thisMonday, 7), label: "Next week" },
-                  { monday: thisMonday, label: "This week" },
+                  { monday: addDays(thisMonday, 7), label: "La semana que viene" },
+                  { monday: thisMonday, label: "Esta semana" },
                 ]}
-                title={`Eaten ${weekMeals.filter((m) => m.eaten).length} of ${weekMeals.length}`}
-                button="Reuse this week"
+                title={`Comidas ${weekMeals.filter((m) => m.eaten).length} de ${weekMeals.length}`}
+                button="Reutilizar esta semana"
               />
             ) : null}
-            <Link href={addHref} aria-label="Add a meal">
+            <Link href={addHref} aria-label="Añadir comida">
               <Plus className="size-6" />
             </Link>
           </>
@@ -100,7 +100,7 @@ export default async function FoodPage({ searchParams }: PageProps<"/food">) {
       <div className="flex items-center justify-between">
         <Link
           href={href(addDays(monday, -7))}
-          aria-label="Previous week"
+          aria-label="Semana anterior"
           className="p-1 text-tint"
         >
           <ChevronLeft className="size-5" />
@@ -108,7 +108,7 @@ export default async function FoodPage({ searchParams }: PageProps<"/food">) {
         <p className="text-center">
           <span className="block text-[17px] font-semibold">
             {weekName(monday, thisMonday) ??
-              `Week of ${formatDay(monday, { day: "numeric", month: "short" })}`}
+              `Semana del ${formatDay(monday, { day: "numeric", month: "short" })}`}
           </span>
           <span className="block text-[12px] text-soft">
             {formatDay(monday, { day: "numeric", month: "short" })} –{" "}
@@ -117,7 +117,7 @@ export default async function FoodPage({ searchParams }: PageProps<"/food">) {
         </p>
         <Link
           href={href(addDays(monday, 7))}
-          aria-label="Next week"
+          aria-label="Semana siguiente"
           className="p-1 text-tint"
         >
           <ChevronRight className="size-5" />
@@ -180,7 +180,7 @@ export default async function FoodPage({ searchParams }: PageProps<"/food">) {
                     ) : (
                       <Link
                         href={`/food/add?date=${d}&slot=${slot}${d > today ? "&plan=1" : ""}`}
-                        aria-label={`Add ${SLOT_LABELS[slot]} on ${formatDay(d, { weekday: "long" })}`}
+                        aria-label={`Añadir ${SLOT_LABELS[slot].toLowerCase()} el ${formatDay(d, { weekday: "long" })}`}
                         className="block text-faint"
                       >
                         +
@@ -196,7 +196,7 @@ export default async function FoodPage({ searchParams }: PageProps<"/food">) {
 
       <h2 className="section-label -mb-3">
         {day === today
-          ? "Today"
+          ? "Hoy"
           : formatDay(day, { weekday: "long", day: "numeric" })}
       </h2>
       {kcalMode && (
@@ -242,13 +242,13 @@ export default async function FoodPage({ searchParams }: PageProps<"/food">) {
             <span className="flex size-7 items-center justify-center rounded-[7px] bg-tint-soft">
               <Plus className="size-[17px]" />
             </span>
-            {day > today ? "Plan a meal" : "Add a meal"}
+            {day > today ? "Planificar comida" : "Añadir comida"}
           </Link>
         </li>
       </ul>
       <p className="text-center text-[12px] text-soft">
-        {meals.filter((m) => m.eaten).length} of {meals.length} logged{" "}
-        {day === today ? "today" : formatDay(day, { weekday: "long" })}
+        {meals.filter((m) => m.eaten).length} de {meals.length} apuntadas{" "}
+        {day === today ? "hoy" : formatDay(day, { weekday: "long" })}
       </p>
     </Screen>
   );

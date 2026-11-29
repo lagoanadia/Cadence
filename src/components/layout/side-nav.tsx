@@ -6,11 +6,11 @@ import { usePathname } from "next/navigation";
 import { openAssistant } from "@/features/assistant/open";
 
 const ITEMS = [
-  { href: "/home", label: "Today", Icon: Sun },
-  { href: "/food", label: "Meals", Icon: Utensils },
-  { href: "/weight", label: "Weight", Icon: Activity },
-  { href: "/move", label: "Move", Icon: Footprints },
-  { href: "/settings", label: "Settings", Icon: Settings },
+  { href: "/home", label: "Hoy", Icon: Sun },
+  { href: "/food", label: "Comidas", Icon: Utensils },
+  { href: "/weight", label: "Peso", Icon: Activity },
+  { href: "/move", label: "Movimiento", Icon: Footprints },
+  { href: "/settings", label: "Ajustes", Icon: Settings },
 ];
 
 /** Desktop only: a Notion-like sidebar replaces the bottom tab bar. */
@@ -38,7 +38,7 @@ export function SideNav() {
         );
       })}
       <button type="button" onClick={openAssistant} className="mt-auto flex h-10 items-center justify-center gap-2 rounded-[6px] bg-tint text-[14px] font-medium text-white">
-        <Mic className="size-[18px]" /> Tell me
+        <Mic className="size-[18px]" /> Cuéntame
       </button>
     </nav>
   );

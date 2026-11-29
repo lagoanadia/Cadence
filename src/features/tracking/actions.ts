@@ -16,7 +16,7 @@ import { requireUserId } from "@/lib/session";
 export async function saveWeightAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const userId = await requireUserId();
   const kgTenths = parseKg(formValue(formData, "kg") ?? "");
-  if (kgTenths === null) return { status: "error", fieldErrors: { kg: ["Write it like 117.4"] }, message: "Check the weight." };
+  if (kgTenths === null) return { status: "error", fieldErrors: { kg: ["Escríbelo como 117,4"] }, message: "Revisa el peso." };
   const date = dayKeyToDate(await userToday(userId));
   // One weight per day: weighing again today just corrects it
   await db.weightEntry.upsert({
@@ -25,14 +25,14 @@ export async function saveWeightAction(_prev: FormState, formData: FormData): Pr
     update: { kgTenths },
   });
   revalidatePath("/", "layout");
-  return successState("Saved");
+  return successState("Guardado");
 }
 
 const moveSchema = z.object({
-  activity: z.string().min(1, "What did you do?").max(40),
+  activity: z.string().min(1, "¿Qué has hecho?").max(40),
   amount: z.coerce.number().int().min(1).max(100_000).optional(),
   unit: z.string().max(12).optional(),
-  date: z.string().refine(isDayKey, "Invalid date"),
+  date: z.string().refine(isDayKey, "Fecha no válida"),
   time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use HH:MM").optional(),
   planned: z.enum(["true", "false"]).optional(),
 });
@@ -61,7 +61,7 @@ export async function logMoveAction(_prev: FormState, formData: FormData): Promi
     },
   });
   revalidatePath("/", "layout");
-  return successState(planned === "true" ? "Planned" : "Counted");
+  return successState(planned === "true" ? "Planificado" : "Apuntado");
 }
 
 /** Planned → done (or back). Only your own entries. */
@@ -99,12 +99,12 @@ export async function saveGoalsAction(_prev: FormState, formData: FormData): Pro
   if (!parsed.success) return validationError(parsed.error);
   const weightGoalTenths = parsed.data.weightGoal ? parseKg(parsed.data.weightGoal) : null;
   if (parsed.data.weightGoal && weightGoalTenths === null) {
-    return { status: "error", message: "Check the goal weight.", fieldErrors: { weightGoal: ["Write it like 64 or 64.5"] } };
+    return { status: "error", message: "Revisa el peso objetivo.", fieldErrors: { weightGoal: ["Escríbelo como 64 o 64,5"] } };
   }
   const data = { kcalGoal: parsed.data.kcalGoal, weightGoalTenths };
   await db.userSettings.upsert({ where: { userId }, create: { userId, ...data }, update: data });
   revalidatePath("/", "layout");
-  return successState("Saved");
+  return successState("Guardado");
 }
 
 /** "simple" = just tick meals off; "kcal" = also count them against the goal. */
@@ -129,10 +129,10 @@ const timezoneSchema = z.string().refine((tz) => {
   } catch {
     return false;
   }
-}, "Unknown timezone");
+}, "Zona horaria desconocida");
 
 const profileSchema = z.object({
-  name: z.string().min(1, "Tell us your name").max(60),
+  name: z.string().min(1, "Dinos tu nombre").max(60),
   timezone: timezoneSchema,
 });
 
@@ -145,7 +145,7 @@ export async function updateProfileAction(_prev: FormState, formData: FormData):
     db.userSettings.upsert({ where: { userId }, create: { userId, timezone: parsed.data.timezone }, update: { timezone: parsed.data.timezone } }),
   ]);
   revalidatePath("/", "layout");
-  return successState("Saved");
+  return successState("Guardado");
 }
 
 const passwordSchema = z.object({
@@ -163,10 +163,10 @@ export async function changePasswordAction(_prev: FormState, formData: FormData)
   if (!parsed.success) return validationError(parsed.error);
   const user = await db.user.findUnique({ where: { id: userId }, select: { passwordHash: true } });
   if (user?.passwordHash && !(await bcrypt.compare(parsed.data.current ?? "", user.passwordHash))) {
-    return { status: "error", message: "The current password isn't right.", fieldErrors: { current: ["Wrong password"] } };
+    return { status: "error", message: "La contraseña actual no es correcta.", fieldErrors: { current: ["Contraseña incorrecta"] } };
   }
   await db.user.update({ where: { id: userId }, data: { passwordHash: await bcrypt.hash(parsed.data.next, 12) } });
-  return successState("Password changed");
+  return successState("Contraseña cambiada");
 }
 
 /**
@@ -177,9 +177,9 @@ export async function joinHouseholdAction(_prev: FormState, formData: FormData):
   const userId = await requireUserId();
   const code = (formValue(formData, "code") ?? "").toUpperCase().replace(/\s/g, "");
   const household = await db.household.findUnique({ where: { inviteCode: code } });
-  if (!household) return errorState("No household with that code.");
+  if (!household) return errorState("No hay ningún hogar con ese código.");
   const user = await db.user.findUnique({ where: { id: userId }, select: { householdId: true } });
-  if (user?.householdId === household.id) return errorState("You're already in this household.");
+  if (user?.householdId === household.id) return errorState("Ya estás en este hogar.");
 
   await db.$transaction(async (tx) => {
     // Your own meals move with you, so your history isn't lost
@@ -189,5 +189,5 @@ export async function joinHouseholdAction(_prev: FormState, formData: FormData):
     await tx.user.update({ where: { id: userId }, data: { householdId: household.id } });
   });
   revalidatePath("/", "layout");
-  return successState("Joined. You now share food and shopping.");
+  return successState("Listo. Ahora compartís comidas y compra.");
 }

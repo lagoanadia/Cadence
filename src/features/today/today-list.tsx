@@ -64,7 +64,7 @@ export function TodayList({ items }: Props) {
           </button>
         );
       })}
-      {optimistic.length === 0 && <p className="row text-soft">Nothing yet today. Tell me what you did.</p>}
+      {optimistic.length === 0 && <p className="row text-soft">Nada todavía hoy. Cuéntame qué has hecho.</p>}
     </div>
   );
 }

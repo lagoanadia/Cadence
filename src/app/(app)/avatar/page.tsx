@@ -12,7 +12,7 @@ export default async function AvatarPage() {
   const [{ avatar }, user] = await Promise.all([getProgress(userId, await userToday(userId)), db.user.findUnique({ where: { id: userId }, select: { name: true } })]);
   return (
     <div className="mx-auto flex h-[calc(100dvh-83px)] w-full max-w-md flex-col px-4 pt-[max(0.5rem,env(safe-area-inset-top))] lg:h-dvh lg:max-w-4xl lg:px-12 lg:pt-10">
-      <AvatarEditor name={user?.name ?? "You"} initial={avatar} />
+      <AvatarEditor name={user?.name ?? "Tú"} initial={avatar} />
     </div>
   );
 }

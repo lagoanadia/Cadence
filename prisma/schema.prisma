@@ -126,6 +126,7 @@ model MealEntry {
   time        String? // "14:45", when it was eaten or is planned
   /// [{ name, quantity }] — optional; lets the partner plan a recipe and send it to the shopping list
   ingredients Json?
+  photoPath   String? // private photo of the meal (see src/lib/storage.ts)
   createdAt   DateTime @default(now())
 
   household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)

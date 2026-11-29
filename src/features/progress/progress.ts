@@ -29,9 +29,9 @@ export function levelFor(loggedDays: number): { level: number; progress: number 
 
 /** What the avatar says. Encouraging, never guilt, never about the body. */
 export function avatarMessage(streak: number, loggedToday: boolean, movedThisWeek: number): string {
-  if (!loggedToday && streak === 0) return "Tell me one thing you did today";
-  if (!loggedToday) return `${streak} day streak, keep it going`;
-  if (movedThisWeek >= 3) return `${movedThisWeek} days moved this week!`;
-  if (streak >= 3) return `${streak} days in a row!`;
-  return "Nice, today counts";
+  if (!loggedToday && streak === 0) return "Cuéntame una cosa que hayas hecho hoy";
+  if (!loggedToday) return `${streak} días seguidos, ¡sigue así!`;
+  if (movedThisWeek >= 3) return `¡${movedThisWeek} días moviéndote esta semana!`;
+  if (streak >= 3) return `¡${streak} días seguidos!`;
+  return "Bien, hoy cuenta";
 }

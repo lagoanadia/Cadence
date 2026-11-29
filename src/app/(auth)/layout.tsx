@@ -15,7 +15,7 @@ export default async function AuthLayout({ children }: LayoutProps<"/">) {
         <AvatarFace avatar={DEFAULT_AVATAR} uid="auth" className="size-full" />
       </span>
       <h1 className="mt-2 text-center text-[30px] font-bold tracking-tight">Cadence</h1>
-      <p className="mb-4 text-center text-soft">Small steps, counted.</p>
+      <p className="mb-4 text-center text-soft">Pasos pequeños, contados.</p>
       {children}
     </main>
   );
