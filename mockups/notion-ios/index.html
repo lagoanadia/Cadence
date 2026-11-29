@@ -1,0 +1,341 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#F2F2F7;--card:#fff;--ink:#1d1d1f;--soft:#8e8e93;--line:rgba(60,60,67,.12);--tint:#2383E2;
+ --t-gray:#E3E2E0;--t-gray-i:#32302C;--t-brown:#EEE0DA;--t-brown-i:#442A1E;--t-orange:#FADEC9;--t-orange-i:#49290E;--t-yellow:#FDECC8;--t-yellow-i:#402C1B;
+ --t-green:#DBEDDB;--t-green-i:#1C3829;--t-blue:#D3E5EF;--t-blue-i:#183347;--t-purple:#E8DEEE;--t-purple-i:#412454;--t-red:#FFE2DD;--t-red-i:#5D1715}
+body{font-family:Inter,-apple-system,sans-serif;background:#d9d9de;display:flex;flex-wrap:wrap;gap:24px;padding:24px;color:var(--ink);-webkit-font-smoothing:antialiased}
+.phone{width:390px;height:844px;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column}
+.status{height:47px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 28px 6px 34px;font-weight:600;font-size:16px}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:6px 16px 0;height:40px;color:var(--tint);font-size:17px}
+.nav i{width:22px;height:22px}
+.large{font-size:32px;font-weight:700;letter-spacing:-.02em;padding:2px 16px 0}
+.sub{font-size:15px;color:var(--soft);padding:2px 16px 0}
+.content{flex:1;padding:12px 16px 0;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.h{font-size:13px;color:var(--soft);text-transform:uppercase;letter-spacing:.02em;padding:0 16px 6px}
+.card{background:var(--card);border-radius:12px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 16px;font-size:16px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:52px;right:0;border-top:.5px solid var(--line)}
+.row.plain+.row.plain::before{left:16px}
+.row .ico{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex:none}
+.row .ico i{width:17px;height:17px}
+.row .grow{flex:1;min-width:0}
+.row .val{color:var(--soft);font-size:15px}
+.row .chev{width:16px;height:16px;color:#c4c4c7}
+.tag{display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:4px;font-size:13px;font-weight:500;white-space:nowrap}
+.g{background:var(--t-gray);color:var(--t-gray-i)}.o{background:var(--t-orange);color:var(--t-orange-i)}.gr{background:var(--t-green);color:var(--t-green-i)}
+.b{background:var(--t-blue);color:var(--t-blue-i)}.p{background:var(--t-purple);color:var(--t-purple-i)}.r{background:var(--t-red);color:var(--t-red-i)}.y{background:var(--t-yellow);color:var(--t-yellow-i)}.br{background:var(--t-brown);color:var(--t-brown-i)}
+.cb{width:20px;height:20px;border-radius:5px;border:1.5px solid #c7c7cc;flex:none;display:flex;align-items:center;justify-content:center}
+.cb.on{background:var(--tint);border-color:var(--tint);color:#fff}.cb.on i{width:14px;height:14px}
+.done{color:var(--soft);text-decoration:line-through}
+.seg{display:flex;background:#e4e4e9;border-radius:9px;padding:2px}
+.seg div{flex:1;text-align:center;font-size:13px;font-weight:600;padding:6px 0;border-radius:7px;color:var(--ink)}
+.seg .on{background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.tabbar{height:83px;background:rgba(249,249,249,.94);border-top:.5px solid var(--line);display:flex;justify-content:space-around;padding-top:7px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:500;color:#999;width:70px}
+.tab i{width:25px;height:25px}.tab.on{color:var(--tint)}
+.btn{height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:600}
+.btn.primary{background:var(--tint);color:#fff}.btn.gray{background:#e4e4e9;color:var(--tint)}
+.btn i{width:20px;height:20px}
+.stat{flex:1;padding:12px 14px}.stat .n{font-size:24px;font-weight:700;letter-spacing:-.02em}.stat .l{font-size:12px;color:var(--soft);margin-top:2px}
+.week{display:flex;justify-content:space-between;padding:10px 12px}
+.week div{display:flex;flex-direction:column;align-items:center;gap:4px;width:38px;font-size:12px;color:var(--soft)}
+.week b{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;color:var(--ink)}
+.week .sel b{background:var(--ink);color:#fff}.week .today b{color:var(--tint)}
+.dots{display:flex;gap:2px;height:5px}.dots span{width:5px;height:5px;border-radius:50%}
+.mic{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);height:46px;padding:0 20px;border-radius:23px;background:var(--ink);color:#fff;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.mic i{width:18px;height:18px}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:58px;background:var(--bg);border-radius:12px 12px 0 0;box-shadow:0 -1px 0 var(--line);display:flex;flex-direction:column}
+.dim{position:absolute;inset:0;background:#000;opacity:.35}
+.grab{width:36px;height:5px;border-radius:3px;background:#c7c7cc;margin:6px auto 0}
+.prop{display:flex;align-items:center;min-height:36px;padding:0 16px;font-size:15px}
+.prop span:first-child{width:110px;color:var(--soft);display:flex;align-items:center;gap:6px}.prop span:first-child i{width:15px;height:15px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px 0;padding:10px 8px;text-align:center}
+.cal .d{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:15px;height:36px}
+.cal .d.off{color:#c7c7cc}.cal .d.t b{background:var(--tint);color:#fff}
+.cal .d b{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:500}
+.label{text-align:center;font-size:12px;color:var(--soft);padding:6px}
+.ava{border-radius:50%;background:#E9E5DC;overflow:hidden;flex:none}
+</style></head><body>
+
+<template id="tabs"><div class="tabbar">
+ <div class="tab" data-t="home"><i data-lucide="sun"></i>Today</div>
+ <div class="tab" data-t="meals"><i data-lucide="utensils"></i>Meals</div>
+ <div class="tab" data-t="weight"><i data-lucide="activity"></i>Weight</div>
+ <div class="tab" data-t="move"><i data-lucide="footprints"></i>Move</div>
+</div></template>
+
+<!-- 1 TODAY -->
+<div class="phone" data-tab="home" id="today">
+ <div class="status"><span>9:41</span><span></span></div>
+ <div class="nav"><span></span><i data-lucide="settings"></i></div>
+ <div class="large">Today</div><div class="sub">Sunday, 29 November</div>
+ <div class="content">
+  <div class="card row" style="min-height:64px;gap:12px">
+   <div class="ava" style="width:44px;height:44px" data-avatar></div>
+   <div class="grow"><div style="font-weight:600">8-day streak</div><div style="font-size:13px;color:var(--soft)">Every small log is a win.</div></div>
+   <span class="tag gr">Level 6</span>
+  </div>
+  <div class="card" style="display:flex">
+   <div class="stat"><div class="n">970</div><div class="l">kcal left</div></div>
+   <div class="stat" style="border-left:.5px solid var(--line)"><div class="n">117.4</div><div class="l">kg · −2.4</div></div>
+   <div class="stat" style="border-left:.5px solid var(--line)"><div class="n">30m</div><div class="l">moved</div></div>
+  </div>
+  <div>
+   <div class="h">Today's list</div>
+   <div class="card">
+    <div class="row plain"><span class="cb on"><i data-lucide="check"></i></span><span class="grow done">Eggs & toast</span><span class="tag o">Breakfast</span></div>
+    <div class="row plain"><span class="cb on"><i data-lucide="check"></i></span><span class="grow done">Chicken & rice</span><span class="tag gr">Lunch</span></div>
+    <div class="row plain"><span class="cb on"><i data-lucide="check"></i></span><span class="grow done">Walk · 30 min</span><span class="tag p">Move</span></div>
+    <div class="row plain"><span class="cb"></span><span class="grow">Salmon with quinoa <span style="color:var(--soft);font-size:13px">· Alex</span></span><span class="tag b">Dinner</span></div>
+    <div class="row plain"><span class="cb"></span><span class="grow">Yoga · 19:00</span><span class="tag p">Move</span></div>
+    <div class="row plain"><span class="cb"></span><span class="grow">Weigh in</span><span class="tag g">Weight</span></div>
+   </div>
+  </div>
+ </div>
+ <div class="mic"><i data-lucide="mic"></i>Hold to tell me</div>
+</div>
+
+<!-- 2 MEALS -->
+<div class="phone" data-tab="meals" id="meals">
+ <div class="status"><span>9:41</span><span></span></div>
+ <div class="nav"><span style="display:flex;gap:4px;align-items:center"><i data-lucide="shopping-cart"></i><span class="tag r" style="height:18px;font-size:11px">5</span></span><i data-lucide="plus"></i></div>
+ <div class="large">Meals</div>
+ <div class="content">
+  <div class="seg"><div class="on">Simple</div><div>Kcal goal</div></div>
+  <div class="card week" id="mealweek"></div>
+  <div class="card">
+   <div class="row"><span class="ico o"><i data-lucide="coffee"></i></span><span class="grow">Eggs & toast<div style="font-size:13px;color:var(--soft)">Breakfast · 08:10</div></span><span class="cb on"><i data-lucide="check"></i></span></div>
+   <div class="row"><span class="ico y"><i data-lucide="apple"></i></span><span class="grow">Apple<div style="font-size:13px;color:var(--soft)">Snack · 11:30</div></span><span class="cb on"><i data-lucide="check"></i></span></div>
+   <div class="row"><span class="ico gr"><i data-lucide="salad"></i></span><span class="grow">Chicken & rice<div style="font-size:13px;color:var(--soft)">Lunch · 14:45</div></span><span class="cb on"><i data-lucide="check"></i></span></div>
+   <div class="row"><span class="ico b"><i data-lucide="soup"></i></span><span class="grow">Salmon with quinoa<div style="font-size:13px;color:var(--soft)">Dinner · 20:30 · by Alex</div></span><span class="tag b">Planned</span></div>
+   <div class="row" style="color:var(--tint)"><span class="ico" style="background:#e9f1fb"><i data-lucide="plus"></i></span><span class="grow">Add a meal</span></div>
+  </div>
+  <div class="label">4 of 5 logged today</div>
+ </div>
+</div>
+
+<!-- 3 MEAL DETAIL (sheet) -->
+<div class="phone" data-tab="meals" id="meal">
+ <div class="status"><span>9:41</span><span></span></div>
+ <div class="dim"></div>
+ <div class="sheet">
+  <div class="grab"></div>
+  <div class="nav" style="padding-top:2px"><span>Close</span><i data-lucide="more-horizontal"></i></div>
+  <div style="padding:6px 16px 0"><div class="ico b" style="width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center"><i data-lucide="soup" style="width:26px;height:26px"></i></div>
+   <div style="font-size:26px;font-weight:700;letter-spacing:-.02em;margin-top:10px">Salmon with quinoa</div></div>
+  <div style="padding:8px 0 0">
+   <div class="prop"><span><i data-lucide="tag"></i>Meal</span><span class="tag b">Dinner</span></div>
+   <div class="prop"><span><i data-lucide="clock"></i>Time</span>20:30</div>
+   <div class="prop"><span><i data-lucide="user"></i>Planned by</span>Alex</div>
+   <div class="prop"><span><i data-lucide="flame"></i>Kcal</span>354 <span class="tag g" style="margin-left:8px">AI estimate</span></div>
+  </div>
+  <div class="content" style="padding-top:10px">
+   <div><div class="h">Ingredients</div>
+   <div class="card">
+    <div class="row plain"><span class="grow">Salmon</span><span class="val">2</span><span class="cb on"><i data-lucide="check"></i></span></div>
+    <div class="row plain"><span class="grow">Quinoa</span><span class="val">80 g</span><span class="cb"></span></div>
+    <div class="row plain"><span class="grow">Cherry tomatoes</span><span class="val">150 g</span><span class="cb"></span></div>
+    <div class="row plain"><span class="grow">Feta</span><span class="val">50 g</span><span class="cb"></span></div>
+   </div>
+   <div style="font-size:13px;color:var(--soft);padding:6px 16px">Ticked = already on the shopping list</div></div>
+   <div style="display:flex;gap:10px;margin-top:auto;padding-bottom:30px">
+    <div class="btn gray" style="flex:1"><i data-lucide="check"></i>Ate it</div>
+    <div class="btn primary" style="flex:1.4"><i data-lucide="shopping-cart"></i>Add 3 to list</div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<!-- 4 ADD MEAL (sheet) -->
+<div class="phone" data-tab="meals" id="add">
+ <div class="status"><span>9:41</span><span></span></div>
+ <div class="dim"></div>
+ <div class="sheet">
+  <div class="grab"></div>
+  <div class="nav" style="padding-top:2px"><span>Cancel</span><b style="color:var(--ink);font-size:17px">Add meal</b><b>Add</b></div>
+  <div class="content">
+   <div class="card">
+    <div class="row plain"><span class="grow" style="font-weight:500">Lentil stew</span><i data-lucide="scan-line" style="width:20px;color:var(--tint)"></i></div>
+   </div>
+   <div class="card">
+    <div class="row"><span class="ico o"><i data-lucide="tag"></i></span><span class="grow">Meal</span><span class="tag gr">Lunch</span><i data-lucide="chevron-right" class="chev"></i></div>
+    <div class="row"><span class="ico b"><i data-lucide="clock"></i></span><span class="grow">Time</span><span class="val">14:30</span></div>
+    <div class="row"><span class="ico p"><i data-lucide="user"></i></span><span class="grow">For</span><div class="seg" style="width:130px"><div class="on">Me</div><div>Alex</div></div></div>
+   </div>
+   <div><div class="h">Kcal</div>
+   <div class="card">
+    <div class="row"><span class="ico y"><i data-lucide="sparkles"></i></span><span class="grow">Estimated by AI</span><span style="font-weight:600">416 kcal</span></div>
+    <div class="row"><span class="ico g"><i data-lucide="scale"></i></span><span class="grow">Portion</span><span class="val">− &nbsp;320 g&nbsp; +</span></div>
+    <div class="row"><span class="ico g"><i data-lucide="hash"></i></span><span class="grow">Per 100 g</span><span class="val">130 kcal</span></div>
+   </div>
+   <div style="font-size:13px;color:var(--soft);padding:6px 16px">Hidden in Simple mode.</div></div>
+   <div><div class="h">Ingredients · optional</div>
+   <div class="card"><div class="row plain" style="color:var(--soft)"><i data-lucide="plus" style="width:18px"></i>Add ingredient</div></div></div>
+  </div>
+ </div>
+</div>
+
+<!-- 5 SHOPPING -->
+<div class="phone" data-tab="meals" id="shopping">
+ <div class="status"><span>9:41</span><span></span></div>
+ <div class="nav"><span style="display:flex;align-items:center"><i data-lucide="chevron-left"></i>Meals</span><i data-lucide="share"></i></div>
+ <div class="large">Shopping</div><div class="sub">5 to buy · shared with Alex</div>
+ <div class="content">
+  <div class="card"><div class="row plain" style="color:var(--soft)"><i data-lucide="plus" style="width:18px;color:var(--tint)"></i>Add item</div></div>
+  <div><div class="h">Fresh</div><div class="card">
+   <div class="row plain"><span class="cb"></span><span class="grow">Chicken breast</span><span class="val">500 g</span></div>
+   <div class="row plain"><span class="cb"></span><span class="grow">Cherry tomatoes</span><span class="val">150 g</span></div>
+   <div class="row plain"><span class="cb on"><i data-lucide="check"></i></span><span class="grow done">Lemon</span><span class="val">1</span></div>
+  </div></div>
+  <div><div class="h">Pantry</div><div class="card">
+   <div class="row plain"><span class="cb"></span><span class="grow">Quinoa</span><span class="val">80 g</span></div>
+   <div class="row plain"><span class="cb on"><i data-lucide="check"></i></span><span class="grow done">Oats</span><span class="val">1</span></div>
+  </div></div>
+  <div><div class="h">Dairy</div><div class="card">
+   <div class="row plain"><span class="cb"></span><span class="grow">Feta</span><span class="val">50 g</span></div>
+  </div></div>
+ </div>
+</div>
+
+<!-- 6 WEIGHT -->
+<div class="phone" data-tab="weight" id="weight">
+ <div class="status"><span>9:41</span><span></span></div>
+ <div class="nav"><span></span><i data-lucide="plus"></i></div>
+ <div class="large">Weight</div>
+ <div class="content">
+  <div class="card" style="padding:14px 16px">
+   <div style="display:flex;align-items:baseline;gap:6px"><span style="font-size:40px;font-weight:700;letter-spacing:-.03em">117.4</span><span style="color:var(--soft);font-weight:600">kg</span><span class="tag gr" style="margin-left:auto">−2.4 kg since Oct</span></div>
+   <svg viewBox="0 0 320 110" style="width:100%;margin-top:8px">
+    <line x1="0" x2="320" y1="35" y2="35" stroke="#eee"/><line x1="0" x2="320" y1="75" y2="75" stroke="#eee"/>
+    <path d="M4 18 L30 22 L56 32 L82 40 L108 36 L134 40 L160 40 L186 50 L212 62 L238 66 L264 62 L290 72 L316 92" fill="none" stroke="var(--tint)" stroke-width="2.5" stroke-linejoin="round"/>
+    <circle cx="316" cy="92" r="5" fill="var(--tint)"/>
+   </svg>
+   <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--soft)"><span>24 Oct</span><span>11 Nov</span><span>29 Nov</span></div>
+  </div>
+  <div class="seg"><div>1M</div><div class="on">3M</div><div>All</div></div>
+  <div><div class="h">History</div><div class="card">
+   <div class="row plain"><span class="grow">Sun 29 Nov</span><b>117.4</b><span class="tag gr" style="width:56px;justify-content:center">↓ 1.0</span></div>
+   <div class="row plain"><span class="grow">Thu 26 Nov</span><b>118.4</b><span class="tag gr" style="width:56px;justify-content:center">↓ 0.3</span></div>
+   <div class="row plain"><span class="grow">Mon 23 Nov</span><b>118.7</b><span class="tag r" style="width:56px;justify-content:center">↑ 0.1</span></div>
+   <div class="row plain"><span class="grow">Fri 20 Nov</span><b>118.6</b><span class="tag gr" style="width:56px;justify-content:center">↓ 0.4</span></div>
+  </div></div>
+  <div class="card"><div class="row"><span class="ico gr"><i data-lucide="target"></i></span><span class="grow">Goal</span><span class="val">110 kg</span><i data-lucide="chevron-right" class="chev"></i></div></div>
+ </div>
+</div>
+
+<!-- 7 MOVE -->
+<div class="phone" data-tab="move" id="move">
+ <div class="status"><span>9:41</span><span></span></div>
+ <div class="nav"><i data-lucide="calendar-days"></i><i data-lucide="plus"></i></div>
+ <div class="large">Move</div><div class="sub">3 active days this week</div>
+ <div class="content">
+  <div class="card week" id="moveweek"></div>
+  <div><div class="h">Sunday 29</div><div class="card">
+   <div class="row"><span class="ico p"><i data-lucide="footprints"></i></span><span class="grow">Walk<div style="font-size:13px;color:var(--soft)">30 min · 08:00</div></span><span class="cb on"><i data-lucide="check"></i></span></div>
+   <div class="row"><span class="ico b"><i data-lucide="flower-2"></i></span><span class="grow">Yoga<div style="font-size:13px;color:var(--soft)">20 min · 19:00</div></span><span class="tag b">Planned</span></div>
+   <div class="row" style="color:var(--tint)"><span class="ico" style="background:#e9f1fb"><i data-lucide="plus"></i></span><span class="grow">Track or plan</span></div>
+  </div></div>
+  <div><div class="h">Your activities</div>
+   <div style="display:flex;flex-wrap:wrap;gap:6px;padding:0 4px"><span class="tag p">Walk</span><span class="tag gr">Weights</span><span class="tag b">Yoga</span><span class="tag o">Dance</span><span class="tag g">+ New</span></div></div>
+ </div>
+</div>
+
+<!-- 8 ACTIVITY CALENDAR -->
+<div class="phone" data-tab="move" id="calendar">
+ <div class="status"><span>9:41</span><span></span></div>
+ <div class="nav"><span style="display:flex;align-items:center"><i data-lucide="chevron-left"></i>Move</span><span></span></div>
+ <div class="large">November</div><div class="sub">Tracking since 2 Nov</div>
+ <div class="content">
+  <div class="seg"><div>Sep</div><div>Oct</div><div class="on">Nov</div></div>
+  <div class="card cal" id="cal"></div>
+  <div class="card" style="display:flex">
+   <div class="stat"><div class="n">17</div><div class="l">active days</div></div>
+   <div class="stat" style="border-left:.5px solid var(--line)"><div class="n">Walk</div><div class="l">favourite</div></div>
+   <div class="stat" style="border-left:.5px solid var(--line)"><div class="n">4</div><div class="l">best streak</div></div>
+  </div>
+ </div>
+</div>
+
+<!-- 9 SETTINGS -->
+<div class="phone" data-tab="home" id="settings">
+ <div class="status"><span>9:41</span><span></span></div>
+ <div class="nav"><span style="display:flex;align-items:center"><i data-lucide="chevron-left"></i>Today</span><span></span></div>
+ <div class="large">Settings</div>
+ <div class="content">
+  <div class="card row" style="min-height:64px"><div class="ava" style="width:44px;height:44px" data-avatar></div><span class="grow"><div style="font-weight:600">Nadia</div><div style="font-size:13px;color:var(--soft)">Profile, avatar</div></span><i data-lucide="chevron-right" class="chev"></i></div>
+  <div class="card">
+   <div class="row"><span class="ico g"><i data-lucide="lock"></i></span><span class="grow">Password</span><i data-lucide="chevron-right" class="chev"></i></div>
+   <div class="row"><span class="ico p"><i data-lucide="users"></i></span><span class="grow">Shared with</span><span class="val">Alex</span><i data-lucide="chevron-right" class="chev"></i></div>
+  </div>
+  <div class="card">
+   <div class="row"><span class="ico b"><i data-lucide="globe"></i></span><span class="grow">Language</span><span class="val">English</span><i data-lucide="chevron-right" class="chev"></i></div>
+   <div class="row"><span class="ico g"><i data-lucide="moon"></i></span><span class="grow">Appearance</span><span class="val">Auto</span><i data-lucide="chevron-right" class="chev"></i></div>
+   <div class="row"><span class="ico o"><i data-lucide="utensils"></i></span><span class="grow">Meal mode</span><div class="seg" style="width:140px"><div class="on">Simple</div><div>Kcal</div></div></div>
+   <div class="row"><span class="ico gr"><i data-lucide="target"></i></span><span class="grow">Goals</span><span class="val">1,800 kcal · 110 kg</span><i data-lucide="chevron-right" class="chev"></i></div>
+  </div>
+  <div class="card"><div class="row plain" style="justify-content:center;color:#ff3b30">Log out</div></div>
+ </div>
+</div>
+
+<!-- 10 AVATAR -->
+<div class="phone" data-tab="home" id="avatar">
+ <div class="status"><span>9:41</span><span></span></div>
+ <div class="nav"><span>Cancel</span><b>Done</b></div>
+ <div style="display:flex;justify-content:center;padding:8px 0 4px"><div class="ava" style="width:150px;height:150px" data-avatar></div></div>
+ <div class="content">
+  <div class="seg"><div class="on">Hair</div><div>Face</div><div>Skin</div><div>Clothes</div></div>
+  <div><div class="h">Style</div><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px" id="hairopts"></div></div>
+  <div><div class="h">Color</div><div style="display:flex;gap:12px;padding:0 4px" id="haircols"></div></div>
+  <div class="btn gray" style="margin-top:auto;margin-bottom:24px"><i data-lucide="shuffle"></i>Randomize</div>
+ </div>
+</div>
+
+<!-- 11 LOGIN -->
+<div class="phone" id="login" style="background:#fff">
+ <div class="status"><span>9:41</span><span></span></div>
+ <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 24px;gap:12px">
+  <div class="ava" style="width:88px;height:88px;margin:0 auto" data-avatar></div>
+  <div style="text-align:center;font-size:30px;font-weight:700;letter-spacing:-.02em;margin-top:8px">Cadence</div>
+  <div style="text-align:center;color:var(--soft);margin-bottom:16px">Small steps, counted.</div>
+  <div class="card" style="background:var(--bg)"><div class="row plain" style="color:var(--soft)">Email</div><div class="row plain" style="color:var(--soft)">Password</div></div>
+  <div class="btn primary">Log in</div>
+  <div class="btn gray" style="color:var(--ink)">Continue with Google</div>
+  <div style="text-align:center;font-size:15px;color:var(--soft);margin-top:8px">New here? <span style="color:var(--tint)">Create an account</span></div>
+ </div>
+</div>
+
+<script>
+// tab bars
+document.querySelectorAll('.phone[data-tab]').forEach(ph=>{if(ph.querySelector('.sheet'))return;const t=document.getElementById('tabs').content.cloneNode(true);t.querySelector(`[data-t="${ph.dataset.tab}"]`).classList.add('on');ph.appendChild(t)});
+// flat avatar (same as the app's portrait)
+function avatar(hair='#3b2418',skin='#f3c9a8',style='curly'){
+ const back=[[54,70],[70,52],[92,44],[116,46],[136,58],[150,78],[46,96],[156,102],[44,122],[158,126],[50,146],[152,148]],front=[[68,70],[86,60],[106,58],[126,64],[140,78],[60,84],[100,64]];
+ let h='';if(style==='curly')h=back.map(([x,y])=>`<circle cx="${x}" cy="${y+8}" r="21" fill="${hair}"/>`).join('');
+ if(style==='long')h=`<path d="M52 92 Q50 40 100 38 Q150 40 148 92 L152 176 Q100 186 48 176 Z" fill="${hair}"/>`;
+ if(style==='bob')h=`<path d="M50 96 Q48 40 100 38 Q152 40 150 96 L152 138 Q100 146 48 138 Z" fill="${hair}"/>`;
+ let f='';if(style==='curly')f=front.map(([x,y])=>`<circle cx="${x}" cy="${y+4}" r="15" fill="${hair}"/>`).join('');
+ if(style==='short'||style==='bun')f=`<path d="M58 98 Q56 56 100 54 Q144 56 142 98 Q132 76 112 74 Q96 66 86 76 Q66 78 58 98 Z" fill="${hair}"/>`+(style==='bun'?`<circle cx="100" cy="48" r="16" fill="${hair}"/>`:'');
+ if(style==='long')f=`<path d="M58 100 Q58 58 100 56 Q142 58 142 100 Q128 74 100 72 Q104 86 72 94 Q64 96 58 100 Z" fill="${hair}"/>`;
+ if(style==='bob')f=`<path d="M58 100 Q56 56 100 54 Q144 56 142 100 L138 84 Q100 76 62 84 Z" fill="${hair}"/>`;
+ return `<svg viewBox="20 30 160 170" width="100%" height="100%">${h}<path d="M30 212 Q32 160 100 154 Q168 160 170 212 Z" fill="#7a86d6"/><ellipse cx="60" cy="108" rx="8" ry="11" fill="${skin}"/><ellipse cx="140" cy="108" rx="8" ry="11" fill="${skin}"/><ellipse cx="100" cy="104" rx="40" ry="44" fill="${skin}"/>${f}<circle cx="84" cy="106" r="4.5" fill="#1f1a17"/><circle cx="116" cy="106" r="4.5" fill="#1f1a17"/><g stroke="#1f1a17" stroke-width="3" fill="none"><circle cx="84" cy="106" r="12"/><circle cx="116" cy="106" r="12"/><path d="M96 105H104"/></g><ellipse cx="76" cy="122" rx="8" ry="5" fill="#ff9a8a" opacity=".45"/><ellipse cx="124" cy="122" rx="8" ry="5" fill="#ff9a8a" opacity=".45"/><path d="M92 126 Q100 133 108 126" stroke="#1f1a17" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`}
+document.querySelectorAll('[data-avatar]').forEach(a=>a.innerHTML=avatar());
+document.getElementById('hairopts').innerHTML=['curly','long','short','bun','bob'].map((s,i)=>`<div class="card" style="aspect-ratio:1;${i===0?'box-shadow:0 0 0 2px var(--tint)':''}"><div style="width:100%;height:100%;background:#E9E5DC">${avatar('#3b2418','#f3c9a8',s)}</div></div>`).join('');
+document.getElementById('haircols').innerHTML=['#3b2418','#7a4a2a','#c99555','#1d1a1a','#a8442a'].map((c,i)=>`<span style="width:36px;height:36px;border-radius:50%;background:${c};${i===0?'box-shadow:0 0 0 2px #fff,0 0 0 4px var(--tint)':''}"></span>`).join('');
+// week strips
+const days=[['M',23],['T',24],['W',25],['T',26],['F',27],['S',28],['S',29]];
+const slot=['#FADEC9','#DBEDDB','#D3E5EF','#E8DEEE'];const slotI=['#d9894a','#5a9a5f','#4a86b8','#9a6fbf'];
+document.getElementById('mealweek').innerHTML=days.map(([l,n],i)=>`<div class="${i===6?'sel':''}">${l}<b>${n}</b><span class="dots">${slotI.map((c,j)=>`<span style="background:${i===6&&j===2?'transparent;box-shadow:inset 0 0 0 1px '+c:c}"></span>`).join('')}</span></div>`).join('');
+const mv=[[],['#9a6fbf'],[],['#9a6fbf','#5a9a5f'],[],[],['#9a6fbf']];
+document.getElementById('moveweek').innerHTML=days.map(([l,n],i)=>`<div class="${i===6?'sel':''}">${l}<b>${n}</b><span class="dots">${(mv[i].length?mv[i]:['#e5e5ea']).map(c=>`<span style="background:${c}"></span>`).join('')}</span></div>`).join('');
+// calendar
+const act={2:['#9a6fbf'],4:['#9a6fbf'],5:['#9a6fbf','#5a9a5f'],6:['#9a6fbf'],8:['#9a6fbf'],10:['#9a6fbf','#5a9a5f'],11:['#9a6fbf'],12:['#9a6fbf'],13:['#9a6fbf'],15:['#9a6fbf','#5a9a5f'],18:['#9a6fbf'],19:['#5a9a5f'],20:['#9a6fbf'],22:['#5a9a5f'],24:['#9a6fbf'],26:['#9a6fbf'],29:['#9a6fbf']};
+let c=['M','T','W','T','F','S','S'].map(d=>`<div style="font-size:12px;color:var(--soft)">${d}</div>`).join('')+'<div></div>'.repeat(6);
+for(let d=1;d<=30;d++)c+=`<div class="d ${d>29?'off':''} ${d===29?'t':''}"><b>${d}</b><span class="dots">${(act[d]||[]).map(x=>`<span style="background:${x}"></span>`).join('')}</span></div>`;
+document.getElementById('cal').innerHTML=c;
+lucide.createIcons();
+</script>
+</body></html>
