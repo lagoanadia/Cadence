@@ -160,7 +160,7 @@ export default async function FoodPage({ searchParams }: PageProps<"/food">) {
       </ul>
 
       <Link
-        href={`/food/add?date=${day}`}
+        href={`/food/add?date=${day}&mode=${kcalMode ? "kcal" : "simple"}`}
         className="mt-3 flex items-center gap-3 border-2 border-dashed border-ink-faint px-4 py-4 font-mono text-[14px] text-ink-soft"
       >
         <Plus className="size-5 text-ink" /> add a meal…

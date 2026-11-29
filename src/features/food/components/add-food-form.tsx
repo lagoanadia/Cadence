@@ -24,6 +24,8 @@ type Props = {
   members: Member[];
   date: string;
   today: string;
+  /** In simple mode nothing about kcal is shown or asked. */
+  showKcal: boolean;
 };
 
 /**
@@ -31,7 +33,7 @@ type Props = {
  * kcal per 100 g × grams; the food is remembered, so next time it's one tap.
  * Few controls on purpose: the meal is guessed from the time (tap to change).
  */
-export function AddFoodForm({ foods, members, date, today }: Props) {
+export function AddFoodForm({ foods, members, date, today, showKcal }: Props) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [per100, setPer100] = useState("");
@@ -110,8 +112,15 @@ export function AddFoodForm({ foods, members, date, today }: Props) {
     <form onSubmit={onSubmit} className="flex flex-1 flex-col">
       <input type="hidden" name="date" value={date} />
       <input type="hidden" name="slot" value={slot} />
-      <input type="hidden" name="grams" value={grams} />
-      <input type="hidden" name="kcalPer100g" value={per100} />
+      {showKcal ? (
+        <>
+          <input type="hidden" name="grams" value={grams} />
+          <input type="hidden" name="kcalPer100g" value={per100} />
+        </>
+      ) : (
+        // Simple mode: the meal is just ticked off, no calories are counted
+        <input type="hidden" name="kcal" value="0" />
+      )}
       <input type="hidden" name="eaten" value={planned ? "false" : "true"} />
       <input type="hidden" name="forUserId" value={forUserId} />
       <input type="hidden" name="ingredients" value={ingredients} />
@@ -166,6 +175,7 @@ export function AddFoodForm({ foods, members, date, today }: Props) {
         </div>
       )}
 
+      {showKcal && (
       <Paper corner="terracotta" className="mt-5 flex flex-col items-center px-5 py-6 text-center">
         <p className="title text-[64px] tabular" aria-live="polite">
           {kcal}
@@ -206,6 +216,7 @@ export function AddFoodForm({ foods, members, date, today }: Props) {
         )}
         <FieldErrors errors={errors.kcal} />
       </Paper>
+      )}
 
       <div className="mt-4 flex items-center gap-2">
         <button type="button" onClick={nextSlot} aria-label={`Meal: ${SLOT_LABELS[slot]}. Tap to change`} className="paper flex-1 px-4 py-3 text-left">

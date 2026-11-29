@@ -9,7 +9,7 @@ import { MealIcon, SLOT_COLORS } from "@/features/food/components/meal-icon";
 import { SLOT_LABELS } from "@/features/food/kcal";
 import { getMeal, listShopping } from "@/features/food/queries";
 import { requireHouseholdId } from "@/lib/ownership";
-import { requireUserId } from "@/lib/session";
+import { getUserSettings, requireUserId } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Meal" };
 
@@ -19,7 +19,8 @@ export default async function MealPage({ params }: PageProps<"/food/meal/[id]">)
   const { id } = await params;
   const meal = await getMeal(householdId, userId, id);
   if (!meal) notFound(); // also when the id belongs to someone else
-  const shopping = await listShopping(householdId);
+  const [shopping, settings] = await Promise.all([listShopping(householdId), getUserSettings(userId)]);
+  const showKcal = settings.mealMode === "kcal";
 
   return (
     <Screen>
@@ -43,9 +44,9 @@ export default async function MealPage({ params }: PageProps<"/food/meal/[id]">)
         <MealIcon slot={meal.slot} size="lg" />
         <h1 className="title mt-6 text-[30px]">{meal.name}</h1>
         <p className="mt-2 font-mono text-[13px] text-ink-soft">
-          {meal.kcal} kcal
-          {meal.grams ? ` · ${meal.grams} g` : ""}
-          {meal.byPartner ? ` · planned by ${meal.byPartner}` : ""}
+          {[showKcal ? `${meal.kcal} kcal` : null, meal.grams ? `${meal.grams} g` : null, meal.byPartner ? `planned by ${meal.byPartner}` : null]
+            .filter(Boolean)
+            .join(" · ")}
         </p>
       </div>
 
