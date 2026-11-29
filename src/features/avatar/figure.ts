@@ -1,4 +1,4 @@
-// The avatar: a soft, "clay toy" character drawn in SVG (see components/ui/avatar.tsx).
+// The avatar: a flat portrait drawn in SVG (see components/ui/avatar.tsx).
 // This file is the pure part: the options, the config type and color helpers.
 // No React and no DB, so it's unit-tested.
 
@@ -9,7 +9,7 @@ export const AVATAR_OPTIONS = {
   hairColor: ["#3b2418", "#7a4a2a", "#c99555", "#1d1a1a", "#a8442a"],
   eyes: ["round", "happy", "sleepy"],
   glasses: ["none", "round", "square"],
-  top: ["#6f8f78", "#5fbf4a", "#ece6d6", "#3d4a5c", "#c0644a"],
+  top: ["#7a86d6", "#7aa65a", "#ece6d6", "#3d4a5c", "#c4553b", "#d99a5b"],
   bottomStyle: ["shorts", "pants", "skirt"],
   bottom: ["#8a8574", "#3d4a5c", "#2b2b2b", "#6f8f78"],
   shoes: ["#efe3c4", "#ffffff", "#3a3a3a", "#5fbf4a"],

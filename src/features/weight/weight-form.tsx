@@ -26,7 +26,7 @@ export function WeightForm({ last }: Props) {
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-2">
       <div className="flex items-center gap-2">
-        <button type="button" onClick={() => step(-1)} aria-label="0.1 kg less" className="flex size-12 shrink-0 items-center justify-center rounded-full border border-black/10">
+        <button type="button" onClick={() => step(-1)} aria-label="0.1 kg less" className="flex size-[52px] shrink-0 items-center justify-center border-2 border-ink bg-card">
           <Minus className="size-5" />
         </button>
         <input
@@ -36,13 +36,13 @@ export function WeightForm({ last }: Props) {
           inputMode="decimal"
           placeholder="0.0"
           aria-label="Weight in kg"
-          className="hero-number h-[48px] min-w-0 flex-1 rounded-full bg-transparent text-center text-[24px] outline-none"
+          className="h-[52px] min-w-0 flex-1 rounded-[3px] border border-line bg-card text-center text-[22px] font-semibold tabular outline-none focus:border-ink"
         />
-        <button type="button" onClick={() => step(1)} aria-label="0.1 kg more" className="flex size-12 shrink-0 items-center justify-center rounded-full border border-black/10">
+        <button type="button" onClick={() => step(1)} aria-label="0.1 kg more" className="flex size-[52px] shrink-0 items-center justify-center border-2 border-ink bg-card">
           <Plus className="size-5" />
         </button>
-        <Button type="submit" disabled={pending} className="px-5">
-          {pending ? "…" : "Save"}
+        <Button type="submit" disabled={pending} className="px-6">
+          {pending ? "…" : "save"}
         </Button>
       </div>
       <FieldErrors errors={errors.kg} />

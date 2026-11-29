@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Button } from "@/components/ui/button";
-import { Screen } from "@/components/ui/screen";
+import { Paper } from "@/components/ui/paper";
+import { PageHeader, Screen } from "@/components/ui/screen";
 import { signOutAction } from "@/features/auth/actions";
 import { listMembers } from "@/features/food/queries";
 import { JoinHouseholdForm, SettingsForm } from "@/features/tracking/settings-forms";
@@ -21,12 +22,13 @@ export default async function SettingsPage() {
   const partners = members.filter((m) => m.id !== userId);
 
   return (
-    <Screen className="gap-7">
-      <h1 className="text-[17px] font-semibold">Settings</h1>
+    <Screen className="gap-6">
+      <PageHeader eyebrow="you" title="settings." />
 
       <SettingsForm kcalGoal={settings.kcalGoal} timezone={settings.timezone} />
 
-      <section className="tile flex flex-col gap-3 p-4">
+      <Paper corner="snack" tape="top-left" className="flex flex-col gap-3 px-5 pt-6 pb-5">
+        <span id="share" />
         <h2 className="text-[17px] font-semibold">
           Shared food
           <span className="block text-[14px] font-normal text-ink-soft">
@@ -39,10 +41,10 @@ export default async function SettingsPage() {
           Your code: <span className="font-semibold tracking-widest text-ink tabular">{household?.inviteCode}</span>
         </p>
         <JoinHouseholdForm />
-      </section>
+      </Paper>
 
       <form action={signOutAction} className="mt-auto">
-        <Button type="submit" variant="dark" className="w-full">
+        <Button type="submit" variant="outline" className="w-full">
           Log out
         </Button>
       </form>

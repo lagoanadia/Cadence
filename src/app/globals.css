@@ -1,110 +1,109 @@
 @import "tailwindcss";
 
 /* ─────────────────────────────────────────────────────────────────────────
-   "Frosted glass on white, green as the accent".
-   The page is almost white with a faint green glow. Each screen is ONE big
-   frosted glass card with dark text. Green is the only color and it is an
-   ACCENT: main buttons, the selected day, progress, the chart line.
-   The pixel avatar is the only pixel-art element in the app.
+   "Scrapbook": a warm, grainy paper background with white paper cards on it,
+   held by strips of tape, each with a small colored corner that tells you the
+   kind of thing (breakfast, snack, lunch, dinner; fresh, pantry, dairy).
+   Big heavy lowercase titles ("meals."), small mono labels, handwritten notes
+   in terracotta, black buttons with tiny radii, and silver star stickers.
    ───────────────────────────────────────────────────────────────────────── */
 :root {
-  --ink: #1b2a1a;
-  --ink-soft: rgba(27, 42, 26, 0.55);
-  --ink-faint: rgba(27, 42, 26, 0.32);
-  --glass: rgba(255, 255, 255, 0.45);
-  --tile: rgba(255, 255, 255, 0.55);
-  --tile-line: rgba(27, 42, 26, 0.06);
-  --pill-dark: rgba(27, 42, 26, 0.06);
-  --accent: #5fbf4a; /* the green */
-  --accent-soft: #e3f6dc;
-  --accent-deep: #ffffff; /* text on the green */
-  --danger: #c4161c;
+  --paper: #ebe7df;
+  --card: #ffffff;
+  --ink: #1a1a1a;
+  --ink-soft: rgba(26, 26, 26, 0.55);
+  --ink-faint: rgba(26, 26, 26, 0.3);
+  --line: rgba(26, 26, 26, 0.12);
+  --terracotta: #c4553b; /* handwriting, today, badges */
+  --check: #7aa65a; /* done ticks and progress */
+  --tape: rgba(222, 211, 182, 0.85);
+  /* Category corners */
+  --c-breakfast: #d99a5b;
+  --c-snack: #b79ee0;
+  --c-lunch: #7aa65a;
+  --c-dinner: #6f7fd1;
+  --danger: #b3261e;
 }
 
 @theme inline {
+  --color-paper: var(--paper);
+  --color-card: var(--card);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-ink-faint: var(--ink-faint);
-  --color-accent: var(--accent);
-  --color-accent-deep: var(--accent-deep);
-  --color-accent-soft: var(--accent-soft);
+  --color-line: var(--line);
+  --color-terracotta: var(--terracotta);
+  --color-check: var(--check);
   --color-danger: var(--danger);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display), var(--font-inter), sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
+  --font-hand: var(--font-hand), cursive;
 }
 
 html {
-  background: #f6f8f5;
+  background: var(--paper);
   color-scheme: light;
 }
 
 body {
   color: var(--ink);
-  overscroll-behavior: none; /* no rubber-band scrolling past the end */
+  overscroll-behavior: none;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
-  /* Almost white, with a faint green glow so the glass has something to blur */
-  background:
-    radial-gradient(45% 30% at 85% 5%, rgba(120, 200, 95, 0.22), transparent 70%),
-    radial-gradient(50% 35% at 5% 70%, rgba(120, 200, 95, 0.16), transparent 70%),
-    linear-gradient(180deg, #fbfcfa 0%, #f1f5ef 100%);
-  background-attachment: fixed;
   min-height: 100dvh;
+  /* Paper grain: a tiny SVG noise texture, repeated */
+  background-color: var(--paper);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.27 0 0 0 0 0.22 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* The one big frosted card each screen is built around */
-@utility glass-card {
-  background: linear-gradient(170deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.2) 50%), var(--glass);
-  backdrop-filter: blur(24px) saturate(1.4);
-  -webkit-backdrop-filter: blur(24px) saturate(1.4);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: 38px;
+/* White paper card with a soft lift */
+@utility paper {
+  background: var(--card);
+  border-radius: 3px;
   box-shadow:
-    0 24px 60px -24px rgba(40, 80, 30, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 1);
+    0 1px 2px rgba(60, 50, 30, 0.08),
+    0 6px 18px -8px rgba(60, 50, 30, 0.18);
 }
 
-/* Smaller translucent blocks inside the card */
-@utility tile {
-  background: var(--tile);
-  border: 1px solid var(--tile-line);
-  border-radius: 24px;
+/* Small square white button (header icons) */
+@utility icon-btn {
+  background: var(--card);
+  border-radius: 4px;
+  box-shadow: 0 1px 2px rgba(60, 50, 30, 0.1), 0 4px 10px -4px rgba(60, 50, 30, 0.2);
 }
 
-/* Dark pill: chips, secondary buttons */
-@utility pill-dark {
-  background: var(--pill-dark);
-  border: 1px solid rgba(27, 42, 26, 0.04);
-  border-radius: 999px;
+@utility title {
+  font-family: var(--font-display);
+  letter-spacing: -0.035em;
+  line-height: 0.95;
 }
 
-/* The glowing green accent (selected things) */
-@utility accent-glow {
-  background: linear-gradient(160deg, #7fd468, var(--accent));
-  color: var(--accent-deep);
-  box-shadow:
-    0 8px 22px rgba(95, 191, 74, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
 }
 
-/* Big numbers: tight and tabular so they don't jump while changing */
-@utility hero-number {
-  font-weight: 600;
-  letter-spacing: -0.05em;
-  line-height: 0.9;
-  font-variant-numeric: tabular-nums;
+@utility hand {
+  font-family: var(--font-hand);
+  color: var(--terracotta);
 }
 
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
 
-/* Pixel art must stay crisp when scaled */
-@utility pixelated {
-  image-rendering: pixelated;
-  shape-rendering: crispEdges;
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
-/* In the base layer, so utility classes (e.g. a big number input) can override it */
+/* In the base layer, so utility classes can override it */
 @layer base {
   input,
   select,
@@ -121,22 +120,15 @@ body {
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(14px) scale(0.98);
+    transform: translateY(10px);
   }
 }
 
 @keyframes pulse-ring {
   0% {
-    box-shadow: 0 0 0 0 rgba(95, 191, 74, 0.45);
+    box-shadow: 0 0 0 0 rgba(26, 26, 26, 0.3);
   }
   100% {
-    box-shadow: 0 0 0 26px rgba(95, 191, 74, 0);
-  }
-}
-
-@utility no-scrollbar {
-  scrollbar-width: none;
-  &::-webkit-scrollbar {
-    display: none;
+    box-shadow: 0 0 0 24px rgba(26, 26, 26, 0);
   }
 }

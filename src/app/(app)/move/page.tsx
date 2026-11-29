@@ -1,7 +1,8 @@
 import { CalendarDays } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Screen } from "@/components/ui/screen";
+import { Paper } from "@/components/ui/paper";
+import { PageHeader, Screen } from "@/components/ui/screen";
 import { activitiesByDay, colorFor } from "@/features/move/colors";
 import { MoveEntry } from "@/features/move/move-entry";
 import { MoveForm } from "@/features/move/move-form";
@@ -29,40 +30,44 @@ export default async function MovePage() {
 
   return (
     <Screen>
-      <div className="flex items-center justify-between">
-        <h1 className="text-[17px] font-semibold">{formatDay(today, { month: "long" })}</h1>
-        <Link href="/move/calendar" aria-label="Monthly recap" className="flex items-center gap-2 text-[15px] text-ink-soft">
-          {monthCount} {monthCount === 1 ? "day" : "days"}
-          <CalendarDays className="size-5 text-ink" />
+      <PageHeader eyebrow={`${formatDay(today, { month: "long" })} · ${monthCount} ${monthCount === 1 ? "day" : "days"} moved`} title="move.">
+        <Link href="/move/calendar" aria-label="Monthly recap" className="icon-btn flex size-12 items-center justify-center">
+          <CalendarDays className="size-5" strokeWidth={1.8} />
         </Link>
-      </div>
+      </PageHeader>
 
-      <div className="flex flex-1 flex-col items-center justify-center py-4 text-center">
-        <p className="hero-number text-[76px]">{headline.value}</p>
-        <p className="mt-3 text-[15px] font-medium text-ink-soft">{headline.label}</p>
-        <div className="mt-6 flex w-full justify-between px-1">
+      <Paper corner="lunch" tape="top" className="mt-6 px-5 pt-7 pb-5">
+        <div className="flex items-center gap-3">
+          <span className="title text-[56px] tabular">{headline.value}</span>
+          <p className="text-[17px] font-semibold leading-tight">{headline.label}</p>
+        </div>
+        <div className="mt-5 flex justify-between">
           {week.map((day) => (
-            <div key={day} className="flex w-10 flex-col items-center gap-1.5">
-              <span className={`text-[13px] ${day === today ? "font-semibold" : "text-ink-soft"}`}>{formatDay(day, { weekday: "narrow" })}</span>
+            <div key={day} className="flex flex-col items-center gap-2">
+              <span className="font-mono text-[11px] text-ink-soft">{formatDay(day, { weekday: "narrow" })}</span>
               <span
                 aria-label={`${formatDay(day, { weekday: "long" })}: ${byDay.get(day)?.join(", ") ?? "nothing yet"}`}
                 // One slice of color per activity that day
                 style={byDay.has(day) ? { background: `conic-gradient(${stripes(byDay.get(day) ?? [])})` } : undefined}
-                className={`size-9 rounded-full ${byDay.has(day) ? "shadow-[0_4px_12px_rgba(60,140,50,0.3)]" : day > today ? "bg-black/5" : "bg-black/10"} ${day === today ? "ring-2 ring-[var(--accent)] ring-offset-2" : ""}`}
+                className={`size-9 rounded-full ${byDay.has(day) ? "" : day === today ? "border-2 border-dashed border-terracotta" : "border-2 border-dashed border-ink-faint"} ${day > today ? "opacity-40" : ""}`}
               />
             </div>
           ))}
         </div>
-        {todayEntries.length > 0 && (
-          <ul className="mt-5 flex flex-wrap justify-center gap-2">
-            {todayEntries.map((entry) => (
-              <MoveEntry key={entry.id} id={entry.id} activity={entry.activity} amount={formatAmount(entry.amount, entry.unit)} />
-            ))}
-          </ul>
-        )}
-      </div>
+      </Paper>
 
-      <MoveForm activities={activities} date={today} />
+      {todayEntries.length > 0 && (
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {todayEntries.map((entry) => (
+            <MoveEntry key={entry.id} id={entry.id} activity={entry.activity} amount={formatAmount(entry.amount, entry.unit)} />
+          ))}
+        </ul>
+      )}
+      {todayEntries.length === 0 && <p className="hand mt-4 text-[22px]">anything counts. even a little walk!</p>}
+
+      <div className="mt-auto pt-6">
+        <MoveForm activities={activities} date={today} />
+      </div>
     </Screen>
   );
 }

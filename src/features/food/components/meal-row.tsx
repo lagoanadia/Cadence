@@ -1,22 +1,27 @@
 "use client";
 
-import { Check, X } from "lucide-react";
+import Link from "next/link";
 import { useOptimistic, useTransition } from "react";
-import { deleteMealAction, toggleEatenAction } from "../actions";
+import { CheckMark } from "@/components/ui/check";
+import { Paper } from "@/components/ui/paper";
+import { toggleEatenAction } from "../actions";
 import { SLOT_LABELS } from "../kcal";
 import type { MealView } from "../queries";
+import { MealIcon, SLOT_CORNER } from "./meal-icon";
 
 type Props = {
   meal: MealView;
+  showKcal: boolean;
 };
 
 /**
- * One meal. Planned meals (e.g. dinner your partner is cooking) look faded
- * until you tap "Ate it"; only then do they count against today's kcal.
+ * One meal card. Eaten = green tick. Planned (e.g. dinner your partner is
+ * cooking) = a black "log" button; it only counts once you tap it.
+ * Tapping the card opens the meal with its ingredients.
  */
-export function MealRow({ meal }: Props) {
+export function MealRow({ meal, showKcal }: Props) {
   const [eaten, setEaten] = useOptimistic(meal.eaten);
-  const [pending, startTransition] = useTransition();
+  const [, startTransition] = useTransition();
 
   function toggle() {
     startTransition(async () => {
@@ -26,28 +31,30 @@ export function MealRow({ meal }: Props) {
   }
 
   return (
-    <li className={`flex items-center gap-3 border-b border-black/8 py-4 ${pending ? "opacity-70" : ""} ${eaten ? "" : "opacity-75"}`}>
-      <div className="min-w-0 flex-1">
-        <p className="text-[13px] text-ink-soft">
-          {SLOT_LABELS[meal.slot]}
-          {!eaten && (meal.byPartner ? ` · by ${meal.byPartner}` : " · planned")}
-        </p>
-        <p className="truncate text-[16px] font-medium">{meal.name}</p>
-      </div>
-      {!eaten ? (
-        <button type="button" onClick={toggle} aria-label={`I ate ${meal.name}`} className="accent-glow flex h-9 items-center gap-1 rounded-full px-3 text-[14px] font-semibold">
-          <Check className="size-4" strokeWidth={3} /> Ate it
-        </button>
-      ) : null}
-      <span className="hero-number w-14 text-right text-[20px]">{meal.kcal}</span>
-      <button
-        type="button"
-        onClick={() => startTransition(() => deleteMealAction(meal.id))}
-        aria-label={`Delete ${meal.name}`}
-        className="-mr-1 flex size-7 shrink-0 items-center justify-center text-ink-faint"
-      >
-        <X className="size-4" />
-      </button>
+    <li>
+      <Paper corner={SLOT_CORNER[meal.slot]} className="flex items-center gap-4 py-4 pr-4 pl-5">
+        <Link href={`/food/meal/${meal.id}`} className="flex min-w-0 flex-1 items-center gap-4">
+          <MealIcon slot={meal.slot} />
+          <div className="min-w-0">
+            <p className="font-mono text-[11px] tracking-[0.08em] text-ink-soft uppercase">
+              {SLOT_LABELS[meal.slot]}
+              {meal.time && ` · ${meal.time}`}
+              {meal.byPartner && ` · by ${meal.byPartner}`}
+            </p>
+            <p className="truncate text-[17px] font-medium">{meal.name}</p>
+            {showKcal && <p className="font-mono text-[12px] text-ink-soft">{meal.kcal} kcal</p>}
+          </div>
+        </Link>
+        {eaten ? (
+          <button type="button" onClick={toggle} aria-label={`Mark ${meal.name} as not eaten`}>
+            <CheckMark done />
+          </button>
+        ) : (
+          <button type="button" onClick={toggle} className="rounded-[2px] bg-ink px-4 py-2 text-[15px] font-semibold text-white">
+            log
+          </button>
+        )}
+      </Paper>
     </li>
   );
 }

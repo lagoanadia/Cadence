@@ -1,6 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { type DayKey, dateToDayKey, dayKeyToDate } from "@/lib/dates";
+import { type Ingredient, readIngredients } from "@/features/shopping/category";
 import type { MealSlotKey } from "./kcal";
 
 export type MealView = {
@@ -10,6 +11,8 @@ export type MealView = {
   grams: number | null;
   kcal: number;
   eaten: boolean;
+  time: string | null;
+  ingredients: Ingredient[];
   /** Set when the partner wrote it ("Alex"), so the UI can say who planned it. */
   byPartner: string | null;
 };
@@ -31,6 +34,8 @@ export async function listMeals(householdId: string, userId: string, date: DayKe
     grams: meal.grams,
     kcal: meal.kcal,
     eaten: meal.eaten,
+    time: meal.time,
+    ingredients: readIngredients(meal.ingredients),
     byPartner: meal.createdById !== userId ? (names.get(meal.createdById) ?? "Partner") : null,
   }));
 }
@@ -56,9 +61,45 @@ export async function listFoods(householdId: string) {
 export async function listShopping(householdId: string) {
   return db.shoppingItem.findMany({
     where: { householdId },
-    select: { id: true, name: true, quantity: true, done: true },
+    select: { id: true, name: true, quantity: true, category: true, done: true },
     orderBy: [{ done: "asc" }, { createdAt: "asc" }],
   });
+}
+
+/** One meal by id, only if it belongs to this household AND this person (eater or planner). */
+export async function getMeal(householdId: string, userId: string, mealId: string): Promise<MealView | null> {
+  const meal = await db.mealEntry.findFirst({
+    where: { id: mealId, householdId, OR: [{ userId }, { createdById: userId }] },
+  });
+  if (!meal) return null;
+  const members = await listMembers(householdId);
+  return {
+    id: meal.id,
+    slot: meal.slot,
+    name: meal.name,
+    grams: meal.grams,
+    kcal: meal.kcal,
+    eaten: meal.eaten,
+    time: meal.time,
+    ingredients: readIngredients(meal.ingredients),
+    byPartner: meal.createdById !== userId ? (members.find((m) => m.id === meal.createdById)?.name ?? "Partner") : null,
+  };
+}
+
+/** For the week strip: which meal slots each day has, and whether they were eaten. */
+export async function weekSlots(householdId: string, userId: string, from: DayKey, to: DayKey) {
+  const rows = await db.mealEntry.findMany({
+    where: { householdId, userId, date: { gte: dayKeyToDate(from), lte: dayKeyToDate(to) } },
+    select: { date: true, slot: true, eaten: true },
+  });
+  const days = new Map<string, Map<MealSlotKey, boolean>>();
+  for (const row of rows) {
+    const key = dateToDayKey(row.date);
+    const slots = days.get(key) ?? new Map<MealSlotKey, boolean>();
+    slots.set(row.slot, (slots.get(row.slot) ?? false) || row.eaten);
+    days.set(key, slots);
+  }
+  return days;
 }
 
 /** Days in a range that have any eaten food — used to mark the week strip. */

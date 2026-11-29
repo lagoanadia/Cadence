@@ -4,31 +4,32 @@ type Props = {
 };
 
 /**
- * Every page is one big glass card that fills the space between the top of
- * the screen and the tab bar. One screen, one job. The card has a fixed
- * height, so long lists scroll INSIDE it instead of sliding under the tab bar.
+ * A page: one screen tall, the content scrolls inside it and stops above the
+ * tab bar, so the page itself never scrolls past the end.
  */
 export function Screen({ children, className = "" }: Props) {
   return (
-    <div className="mx-auto flex h-[calc(100dvh-6.75rem-env(safe-area-inset-bottom))] w-full max-w-md flex-col px-3.5 pt-[max(0.9rem,env(safe-area-inset-top))]">
-      <section className={`glass-card flex min-h-0 flex-1 overflow-y-auto no-scrollbar animate-[rise_0.45s_cubic-bezier(0.2,0.8,0.2,1)] flex-col px-6 pt-6 pb-7 ${className}`}>
-        {children}
-      </section>
+    <div className="no-scrollbar mx-auto h-[calc(100dvh-5.5rem-env(safe-area-inset-bottom))] w-full max-w-md overflow-y-auto px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-6">
+      <div className={`flex min-h-full animate-[rise_0.35s_ease-out] flex-col ${className}`}>{children}</div>
     </div>
   );
 }
 
-type TitleProps = {
+type HeaderProps = {
+  eyebrow: string;
   title: string;
-  subtitle?: string;
+  children?: React.ReactNode;
 };
 
-/** Two-tone heading: white line + softer second line. */
-export function TwoTone({ title, subtitle }: TitleProps) {
+/** "WEEK 48 · 23-29 NOV" + a big "meals." title, with icon buttons on the right. */
+export function PageHeader({ eyebrow, title, children }: HeaderProps) {
   return (
-    <h1 className="text-[28px] leading-[1.1] font-semibold tracking-tight">
-      {title}
-      {subtitle && <span className="block text-ink-soft">{subtitle}</span>}
-    </h1>
+    <header className="flex items-end justify-between gap-3">
+      <div className="min-w-0">
+        <p className="label-mono">{eyebrow}</p>
+        <h1 className="title mt-1 text-[40px]">{title}</h1>
+      </div>
+      {children && <div className="flex shrink-0 gap-2.5 pb-1">{children}</div>}
+    </header>
   );
 }

@@ -33,28 +33,28 @@ export default async function MoveCalendarPage({ searchParams }: PageProps<"/mov
   return (
     <Screen>
       <div className="flex items-center justify-between">
-        <Link href={hrefFor(addMonths(month, -1))} aria-label="Previous month" className="flex size-10 items-center justify-center text-ink-soft">
+        <Link href={hrefFor(addMonths(month, -1))} aria-label="Previous month" className="icon-btn flex size-11 items-center justify-center">
           <ChevronLeft className="size-6" />
         </Link>
-        <h1 className="text-[17px] font-semibold">{formatMonth(month)}</h1>
+        <h1 className="title text-[26px]">{formatMonth(month).toLowerCase()}.</h1>
         <div className="flex">
-          <Link href={hrefFor(addMonths(month, 1))} aria-label="Next month" className="flex size-10 items-center justify-center text-ink-soft">
+          <Link href={hrefFor(addMonths(month, 1))} aria-label="Next month" className="icon-btn flex size-11 items-center justify-center">
             <ChevronRight className="size-6" />
           </Link>
-          <Link href="/move" aria-label="Close" className="flex size-10 items-center justify-center text-ink-soft">
+          <Link href="/move" aria-label="Close" className="icon-btn flex size-11 items-center justify-center">
             <X className="size-5" />
           </Link>
         </div>
       </div>
 
       <div className="mt-4 text-center">
-        <p className="hero-number text-[76px]">{byDay.size}</p>
+        <p className="title text-[64px] tabular">{byDay.size}</p>
         <p className="mt-3 text-[15px] font-medium text-ink-soft">{byDay.size === 1 ? "day moved" : "days moved"}</p>
       </div>
 
-      <div className="mt-8 grid grid-cols-7 gap-y-1.5 text-center">
+      <div className="paper relative mt-6 grid grid-cols-7 gap-y-1.5 px-3 pt-5 pb-3 text-center">
         {weekdayLabels(1).map((label) => (
-          <span key={label} className="text-[12px] text-ink-soft">
+          <span key={label} className="font-mono text-[11px] text-ink-soft">
             {label.slice(0, 1)}
           </span>
         ))}
@@ -65,7 +65,7 @@ export default async function MoveCalendarPage({ searchParams }: PageProps<"/mov
           const done = byDay.get(day) ?? [];
           return (
             <div key={day} className="flex flex-col items-center gap-1" aria-label={`${day}: ${done.join(", ") || "nothing"}`}>
-              <span className={`flex size-8 items-center justify-center rounded-full text-[14px] tabular ${day === today ? "font-semibold ring-2 ring-[var(--accent)]" : day > today ? "text-ink-faint" : ""}`}>
+              <span className={`flex size-8 items-center justify-center rounded-full text-[14px] tabular ${day === today ? "font-semibold ring-2 ring-terracotta" : day > today ? "text-ink-faint" : ""}`}>
                 {Number(day.slice(8))}
               </span>
               <span className="flex h-1.5 gap-0.5">
@@ -78,9 +78,9 @@ export default async function MoveCalendarPage({ searchParams }: PageProps<"/mov
         })}
       </div>
 
-      <ul className="no-scrollbar mt-6 flex min-h-0 flex-1 flex-col overflow-y-auto">
+      <ul className="paper mt-4 flex flex-col px-5 py-1">
         {recap.map((item) => (
-          <li key={item.activity} className="flex items-center gap-3 border-b border-black/8 py-3">
+          <li key={item.activity} className="flex items-center gap-3 border-b border-dashed border-line py-3 last:border-0">
             <span className="size-3 rounded-full" style={{ background: item.color }} />
             <span className="flex-1 text-[16px] font-medium capitalize">{item.activity}</span>
             <span className="text-[15px] text-ink-soft">
@@ -90,7 +90,7 @@ export default async function MoveCalendarPage({ searchParams }: PageProps<"/mov
             </span>
           </li>
         ))}
-        {recap.length === 0 && <li className="m-auto text-[15px] text-ink-soft">Nothing this month yet.</li>}
+        {recap.length === 0 && <li className="hand py-3 text-[22px]">nothing this month yet</li>}
       </ul>
     </Screen>
   );

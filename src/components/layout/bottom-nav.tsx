@@ -1,47 +1,37 @@
 "use client";
 
-import { Footprints, Home, Mic, Scale, Utensils } from "lucide-react";
+import { Activity, Home, Scale, Utensils } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { openAssistant } from "@/features/assistant/open";
+import { Tape } from "@/components/ui/paper";
 
 const TABS = [
-  { href: "/home", label: "Home", Icon: Home },
-  { href: "/food", label: "Food", Icon: Utensils },
-  { href: "/weight", label: "Weight", Icon: Scale },
-  { href: "/move", label: "Move", Icon: Footprints },
+  { href: "/home", label: "home", Icon: Home },
+  { href: "/food", label: "meals", Icon: Utensils },
+  { href: "/weight", label: "weight", Icon: Scale },
+  { href: "/move", label: "move", Icon: Activity },
 ];
 
-/** Floating glass capsule: 4 tabs with the voice button in the middle. */
+/** A strip of white paper at the bottom, taped on; the active tab is a black block. */
 export function BottomNav() {
   const pathname = usePathname();
-  const tab = (item: (typeof TABS)[number]) => {
-    const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-    return (
-      <Link
-        key={item.href}
-        href={item.href}
-        aria-label={item.label}
-        aria-current={active ? "page" : undefined}
-        className={`flex h-12 w-14 items-center justify-center rounded-full transition ${active ? "bg-accent-soft text-[#2f7a22]" : "text-ink-soft"}`}
-      >
-        <item.Icon className="size-[22px]" strokeWidth={2} />
-      </Link>
-    );
-  };
-
   return (
-    <nav className="glass-card fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-full! px-2 py-2">
-      {TABS.slice(0, 2).map(tab)}
-      <button
-        type="button"
-        onClick={openAssistant}
-        aria-label="Talk to the assistant"
-        className="accent-glow mx-1 flex size-14 -translate-y-3 items-center justify-center rounded-full transition active:scale-95"
-      >
-        <Mic className="size-6" strokeWidth={2.2} />
-      </button>
-      {TABS.slice(2).map(tab)}
+    <nav className="paper fixed bottom-[max(0.9rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex w-[calc(100%-2.5rem)] max-w-[408px] -translate-x-1/2 gap-1 p-1.5">
+      <Tape className="-top-2.5 left-3 -rotate-6" />
+      {TABS.map(({ href, label, Icon }) => {
+        const active = pathname === href || pathname.startsWith(`${href}/`);
+        return (
+          <Link
+            key={href}
+            href={href}
+            aria-current={active ? "page" : undefined}
+            className={`flex flex-1 flex-col items-center gap-1 rounded-[2px] py-2 text-[12px] ${active ? "bg-ink text-white" : "text-ink-soft"}`}
+          >
+            <Icon className="size-5" strokeWidth={1.8} />
+            {label}
+          </Link>
+        );
+      })}
     </nav>
   );
 }

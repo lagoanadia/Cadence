@@ -15,12 +15,12 @@ export function SettingsForm({ kcalGoal, timezone }: SettingsProps) {
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-3">
       <label className="flex flex-col gap-1.5">
-        <span className="px-2 text-[14px] text-ink-soft">Daily kcal goal</span>
+        <span className="label-mono px-1">Daily kcal goal</span>
         <input name="kcalGoal" defaultValue={kcalGoal} inputMode="numeric" className={inputClass} />
         <FieldErrors errors={errors.kcalGoal} />
       </label>
       <label className="flex flex-col gap-1.5">
-        <span className="px-2 text-[14px] text-ink-soft">Timezone</span>
+        <span className="label-mono px-1">Timezone</span>
         <input name="timezone" defaultValue={timezone} className={inputClass} />
         <FieldErrors errors={errors.timezone} />
       </label>
@@ -38,7 +38,7 @@ export function JoinHouseholdForm() {
     <form onSubmit={onSubmit} className="flex flex-col gap-2">
       <div className="flex gap-2">
         <input name="code" placeholder="Partner's code" aria-label="Partner's invite code" autoCapitalize="characters" className={`${inputClass} uppercase`} />
-        <Button type="submit" variant="dark" disabled={pending}>
+        <Button type="submit" variant="outline" disabled={pending}>
           Join
         </Button>
       </div>

@@ -7,6 +7,7 @@ import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { db } from "../src/lib/db";
 import { addDays, dayKeyToDate, todayKey } from "../src/lib/dates";
+import { guessCategory } from "../src/features/shopping/category";
 import { newInviteCode } from "../src/lib/household";
 
 const DEMO_ID = "demo-user"; // fixed id, so an open demo session survives a re-seed
@@ -86,6 +87,7 @@ async function main() {
       grams,
       kcal: Math.round(((food?.kcalPer100g ?? 100) * grams) / 100),
       eaten,
+      time: { BREAKFAST: "08:10", SNACK: "11:30", LUNCH: "14:45", DINNER: "20:30" }[slot],
     };
   };
   const meals = [];
@@ -94,7 +96,19 @@ async function main() {
     meals.push(meal(offset, "DINNER", "Salmon", 150));
   }
   meals.push(meal(0, "BREAKFAST", "Eggs", 120), meal(0, "LUNCH", "Chicken breast", 200), meal(0, "LUNCH", "Rice", 180));
-  meals.push(meal(0, "SNACK", "Apple", 180), meal(0, "DINNER", "Salmon", 170, false, PARTNER_ID));
+  meals.push(meal(0, "SNACK", "Apple", 180));
+  // Dinner Alex is cooking tonight, with its ingredients so they can go to the shopping list
+  meals.push({
+    ...meal(0, "DINNER", "Salmon", 170, false, PARTNER_ID),
+    name: "Salmon with quinoa",
+    ingredients: [
+      { name: "Salmon", quantity: "2" },
+      { name: "Quinoa", quantity: "80 g" },
+      { name: "Cherry tomatoes", quantity: "150 g" },
+      { name: "Lemon", quantity: "1" },
+      { name: "Feta", quantity: "50 g" },
+    ],
+  });
   await db.mealEntry.createMany({ data: meals });
 
   await db.shoppingItem.createMany({
@@ -105,7 +119,7 @@ async function main() {
       { name: "Spinach", quantity: "1 bag" },
       { name: "Greek yogurt", quantity: "4" },
       { name: "Oats", quantity: "1", done: true },
-    ].map((item) => ({ ...item, householdId: household.id })),
+    ].map((item) => ({ ...item, category: guessCategory(item.name), householdId: household.id })),
   });
 
   // A gentle downward line over five weeks, with real-life wobble

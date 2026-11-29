@@ -119,6 +119,9 @@ model MealEntry {
   grams       Int?
   kcal        Int
   eaten       Boolean  @default(true)
+  time        String? // "14:45", when it was eaten or is planned
+  /// [{ name, quantity }] — optional; lets the partner plan a recipe and send it to the shopping list
+  ingredients Json?
   createdAt   DateTime @default(now())
 
   household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
@@ -133,6 +136,7 @@ model ShoppingItem {
   householdId String
   name        String
   quantity    String?
+  category    String   @default("other") // fresh | pantry | dairy | other (guessed from the name)
   done        Boolean  @default(false)
   createdAt   DateTime @default(now())
 

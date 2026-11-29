@@ -33,24 +33,25 @@ export function MoveForm({ activities, date }: Props) {
   }
 
   return (
-    <form ref={form} onSubmit={onSubmit} className="flex flex-col gap-3">
+    <form ref={form} onSubmit={onSubmit} className="paper relative flex flex-col gap-3 px-4 pt-5 pb-4">
       <input type="hidden" name="date" value={date} />
       <input type="hidden" name="unit" value={unit} />
+      <p className="label-mono">count something</p>
       {choices.length > 0 && (
-      <div className="flex justify-center gap-5 text-[16px]">
-        {choices.map((choice) => (
-          <button
-            key={choice}
-            type="button"
-            aria-pressed={activity === choice}
-            onClick={() => setActivity(choice)}
-            className={`capitalize ${activity === choice ? "font-semibold text-ink" : "text-ink-soft"}`}
-          >
-            <span className="mr-1.5 inline-block size-2.5 rounded-full" style={{ background: colorFor(choice) }} />
-            {choice}
-          </button>
-        ))}
-      </div>
+        <div className="flex flex-wrap gap-x-4 gap-y-1">
+          {choices.map((choice) => (
+            <button
+              key={choice}
+              type="button"
+              aria-pressed={activity === choice}
+              onClick={() => setActivity(choice)}
+              className={`flex items-center gap-1.5 text-[15px] capitalize ${activity === choice ? "font-semibold" : "text-ink-soft"}`}
+            >
+              <span className="size-2.5 rounded-full" style={{ background: colorFor(choice) }} />
+              {choice}
+            </button>
+          ))}
+        </div>
       )}
       <div className="flex gap-2">
         <input
@@ -58,19 +59,19 @@ export function MoveForm({ activities, date }: Props) {
           value={activity}
           onChange={(event) => setActivity(event.target.value)}
           aria-label="Activity"
-          placeholder="What did you do?"
-          className="h-[48px] min-w-0 flex-1 rounded-full border border-black/10 bg-white/60 px-5 outline-none focus:border-black/10"
+          placeholder="what did you do?"
+          className="h-[52px] min-w-0 flex-1 rounded-[3px] border border-line bg-card px-4 outline-none focus:border-ink"
         />
-        <div className="flex h-[48px] w-[130px] items-center rounded-full border border-black/10 bg-white/60 pr-3">
+        <div className="flex h-[52px] w-[124px] items-center rounded-[3px] border border-line bg-card pr-3">
           <input name="amount" inputMode="numeric" placeholder="—" aria-label="Amount (optional)" className="w-full min-w-0 bg-transparent text-center outline-none" />
-          <button type="button" onClick={nextUnit} aria-label={`Unit: ${unit}. Tap to change`} className="shrink-0 text-[15px] font-semibold">
+          <button type="button" onClick={nextUnit} aria-label={`Unit: ${unit}. Tap to change`} className="shrink-0 font-mono text-[14px] font-medium">
             {unit}
           </button>
         </div>
       </div>
       <FieldErrors errors={errors.activity ?? errors.amount} />
       <Button type="submit" disabled={pending}>
-        {pending ? "Counting…" : "Count it"}
+        {pending ? "counting…" : "count it"}
       </Button>
     </form>
   );

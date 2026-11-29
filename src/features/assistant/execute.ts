@@ -1,5 +1,6 @@
 import "server-only";
 import { kcalForPortion } from "@/features/food/kcal";
+import { guessCategory } from "@/features/shopping/category";
 import { db } from "@/lib/db";
 import { dayKeyToDate, isDayKey } from "@/lib/dates";
 import { type AssistantAction, describeAction, findByName } from "./plan";
@@ -51,7 +52,7 @@ export async function executeAction(
       const item = action.item.trim().slice(0, 60);
       if (!item) return fail("Empty item");
       await db.shoppingItem.create({
-        data: { householdId, name: item, quantity: action.quantity?.trim().slice(0, 20) || null },
+        data: { householdId, name: item, quantity: action.quantity?.trim().slice(0, 20) || null, category: guessCategory(item) },
       });
       break;
     }

@@ -148,14 +148,14 @@ export function VoiceOverlay({ enabled }: Props) {
       role="dialog"
       aria-modal="true"
       aria-label="Assistant"
-      className="fixed inset-0 z-50 flex flex-col bg-white/40 px-3.5 pt-[max(0.9rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-md"
+      className="fixed inset-0 z-50 flex flex-col bg-paper/80 px-3.5 pt-[max(0.9rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-md"
     >
-      <section className="glass-card relative mx-auto flex w-full max-w-md flex-1 animate-[rise_0.35s_cubic-bezier(0.2,0.8,0.2,1)] flex-col p-5">
+      <section className="paper relative mx-auto flex w-full max-w-md flex-1 animate-[rise_0.35s_ease-out] flex-col p-5">
         <button
           type="button"
           onClick={close}
           aria-label="Close"
-          className="pill-dark absolute top-4 right-4 flex size-10 items-center justify-center"
+          className="icon-btn absolute top-4 right-4 flex size-11 items-center justify-center"
         >
           <X className="size-5" />
         </button>
@@ -174,14 +174,14 @@ export function VoiceOverlay({ enabled }: Props) {
               maxLength={2000}
               aria-label="What did you do?"
               placeholder="“I walked 40 minutes and had a chicken salad for lunch”"
-              className="w-full resize-none bg-transparent text-center text-[26px] leading-snug font-semibold tracking-tight text-ink outline-none placeholder:text-ink-faint"
+              className="hand w-full resize-none bg-transparent text-center text-[30px] leading-tight text-ink outline-none placeholder:text-ink-faint"
             />
             <button
               type="button"
               onClick={listening ? stopListening : startListening}
               aria-pressed={listening}
               aria-label={listening ? "Stop listening" : "Start listening"}
-              className={`accent-glow flex size-20 items-center justify-center rounded-[34px] transition active:scale-95 ${listening ? "animate-[pulse-ring_1.4s_ease-out_infinite]" : ""}`}
+              className={`flex size-20 items-center justify-center rounded-full bg-ink text-white transition active:scale-95 ${listening ? "animate-[pulse-ring_1.4s_ease-out_infinite]" : ""}`}
             >
               <Mic className="size-8" strokeWidth={2} />
             </button>
@@ -190,7 +190,7 @@ export function VoiceOverlay({ enabled }: Props) {
 
         {phase.name === "review" && (
           <div className="flex flex-1 flex-col justify-center gap-5">
-            <p className="text-center text-[24px] leading-snug font-semibold tracking-tight">{phase.reply}</p>
+            <p className="hand text-center text-[28px] leading-tight">{phase.reply}</p>
             {phase.proposals.length === 0 ? (
               <p className="text-center text-ink-soft">I didn&apos;t find anything to log. Try “I had eggs for breakfast”.</p>
             ) : (
@@ -206,9 +206,9 @@ export function VoiceOverlay({ enabled }: Props) {
                           proposals: phase.proposals.map((p, i) => (i === index ? { ...p, selected: !p.selected } : p)),
                         })
                       }
-                      className={`tile flex w-full items-center gap-3 px-4 py-3.5 text-left text-[16px] transition ${proposal.selected ? "" : "opacity-45"}`}
+                      className={`flex w-full items-center gap-3 border-b border-dashed border-line px-1 py-3.5 text-left text-[16px] transition ${proposal.selected ? "" : "opacity-45"}`}
                     >
-                      <span className={`flex size-7 shrink-0 items-center justify-center rounded-full ${proposal.selected ? "accent-glow" : "border border-black/10"}`}>
+                      <span className={`flex size-7 shrink-0 items-center justify-center rounded-full ${proposal.selected ? "border-2 border-check text-check" : "border-2 border-dashed border-ink-faint"}`}>
                         {proposal.selected && <Check className="size-4" strokeWidth={3} />}
                       </span>
                       {proposal.label}
@@ -223,8 +223,8 @@ export function VoiceOverlay({ enabled }: Props) {
         {phase.name === "done" && (
           <div className="flex flex-1 flex-col justify-center gap-3">
             {phase.results.map((result, index) => (
-              <p key={index} className="tile flex items-start gap-3 px-4 py-3.5 text-[16px]">
-                {result.ok ? <Check className="mt-0.5 size-5 shrink-0 text-accent" /> : <X className="mt-0.5 size-5 shrink-0 text-danger" />}
+              <p key={index} className="flex items-start gap-3 border-b border-dashed border-line px-1 py-3.5 text-[16px]">
+                {result.ok ? <Check className="mt-0.5 size-5 shrink-0 text-check" /> : <X className="mt-0.5 size-5 shrink-0 text-danger" />}
                 <span>
                   {result.label}
                   {result.error && <span className="text-danger"> · {result.error}</span>}
@@ -243,7 +243,7 @@ export function VoiceOverlay({ enabled }: Props) {
         )}
         {phase.name === "review" && (
           <div className="flex gap-2">
-            <Button type="button" variant="dark" onClick={() => setPhase({ name: "input" })} disabled={pending}>
+            <Button type="button" variant="outline" onClick={() => setPhase({ name: "input" })} disabled={pending}>
               Edit
             </Button>
             {phase.proposals.some((p) => p.selected) && (

@@ -1,8 +1,8 @@
-// Every activity gets its own color, always the same one ("walk" is always
-// mint). The colors are all greens on purpose: the app's only color is green,
-// so activities differ by shade, and the name is always shown next to the color.
+// Every activity gets its own color, always the same one for the same name.
+// The colors match the scrapbook's corner colors, and the name is always shown
+// next to the color, so color never carries meaning on its own.
 
-export const ACTIVITY_COLORS = ["#5fbf4a", "#2f8f5b", "#9bd36a", "#1f6b3a", "#c2e59a", "#3fa58a", "#7aa83a"];
+export const ACTIVITY_COLORS = ["#7aa65a", "#d99a5b", "#b79ee0", "#6f7fd1", "#c4553b", "#e0b84a", "#5aa6a0"];
 
 /** Same name → same color, without storing anything: a tiny hash of the name. */
 export function colorFor(activity: string): string {

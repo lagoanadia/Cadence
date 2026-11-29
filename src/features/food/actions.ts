@@ -7,6 +7,7 @@ import { dayKeyToDate, isDayKey } from "@/lib/dates";
 import { errorState, type FormState, formValue, successState, validationError } from "@/lib/form";
 import { requireHouseholdId } from "@/lib/ownership";
 import { requireUserId } from "@/lib/session";
+import { guessCategory, parseIngredients, readIngredients } from "@/features/shopping/category";
 import { kcalForPortion, MEAL_SLOTS } from "./kcal";
 
 const mealSchema = z
@@ -20,6 +21,8 @@ const mealSchema = z
     kcal: z.coerce.number().int().min(0).max(5000).optional(),
     eaten: z.enum(["true", "false"]).transform((v) => v === "true"),
     forUserId: z.string().optional(),
+    time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use HH:MM").optional(),
+    ingredients: z.string().max(2000).optional(),
   })
   .refine((m) => m.kcal !== undefined || (m.kcalPer100g !== undefined && m.grams !== undefined), {
     message: "Add the kcal, or kcal per 100 g and the grams",
@@ -42,6 +45,8 @@ export async function logMealAction(_prev: FormState, formData: FormData): Promi
     kcal: formValue(formData, "kcal"),
     eaten: formValue(formData, "eaten") ?? "true",
     forUserId: formValue(formData, "forUserId"),
+    time: formValue(formData, "time"),
+    ingredients: formValue(formData, "ingredients"),
   });
   if (!parsed.success) return validationError(parsed.error);
   const meal = parsed.data;
@@ -79,6 +84,8 @@ export async function logMealAction(_prev: FormState, formData: FormData): Promi
       grams: meal.grams ?? null,
       kcal,
       eaten: meal.eaten,
+      time: meal.time ?? null,
+      ingredients: meal.ingredients ? parseIngredients(meal.ingredients) : undefined,
     },
   });
   revalidatePath("/", "layout");
@@ -116,7 +123,7 @@ export async function addShoppingAction(_prev: FormState, formData: FormData): P
   const parsed = itemSchema.safeParse({ name: formValue(formData, "name"), quantity: formValue(formData, "quantity") });
   if (!parsed.success) return validationError(parsed.error);
   await db.shoppingItem.create({
-    data: { householdId, name: parsed.data.name, quantity: parsed.data.quantity ?? null },
+    data: { householdId, name: parsed.data.name, quantity: parsed.data.quantity ?? null, category: guessCategory(parsed.data.name) },
   });
   revalidatePath("/", "layout");
   return successState();
@@ -133,5 +140,30 @@ export async function clearBoughtAction(): Promise<void> {
   const userId = await requireUserId();
   const householdId = await requireHouseholdId(userId);
   await db.shoppingItem.deleteMany({ where: { householdId, done: true } });
+  revalidatePath("/", "layout");
+}
+
+/**
+ * Puts a meal's ingredients on the shared shopping list: all of them, or just
+ * one (`only`). Skips anything already on the list and not bought yet.
+ */
+export async function addIngredientsAction(mealId: string, only?: string): Promise<void> {
+  const userId = await requireUserId();
+  const householdId = await requireHouseholdId(userId);
+  const meal = await db.mealEntry.findFirst({
+    where: { id: mealId, householdId, OR: [{ userId }, { createdById: userId }] },
+    select: { ingredients: true },
+  });
+  if (!meal) return;
+  const pending = await db.shoppingItem.findMany({ where: { householdId, done: false }, select: { name: true } });
+  const onList = new Set(pending.map((item) => item.name.toLowerCase()));
+  const toAdd = readIngredients(meal.ingredients).filter(
+    (ingredient) => (!only || ingredient.name === only) && !onList.has(ingredient.name.toLowerCase()),
+  );
+  if (toAdd.length > 0) {
+    await db.shoppingItem.createMany({
+      data: toAdd.map((ingredient) => ({ householdId, name: ingredient.name, quantity: ingredient.quantity, category: guessCategory(ingredient.name) })),
+    });
+  }
   revalidatePath("/", "layout");
 }

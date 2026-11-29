@@ -1,31 +1,33 @@
+import { ChevronLeft } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Screen } from "@/components/ui/screen";
-import { SegmentedLinks } from "@/components/ui/segmented-links";
+import { ShareButton } from "@/components/ui/share-button";
 import { ShoppingList } from "@/features/food/components/shopping-list";
 import { listShopping } from "@/features/food/queries";
 import { requireHouseholdId } from "@/lib/ownership";
 import { requireUserId } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Shopping" };
+export const metadata: Metadata = { title: "Shopping list" };
 
 export default async function ShoppingPage() {
   const userId = await requireUserId();
   const householdId = await requireHouseholdId(userId);
   const items = await listShopping(householdId);
-  const toGet = items.filter((item) => !item.done).length;
+  const toBuy = items.filter((item) => !item.done);
 
   return (
     <Screen>
-      <SegmentedLinks
-        items={[
-          { href: "/food", label: "Meals", active: false },
-          { href: "/food/shopping", label: "Shopping", active: true },
-        ]}
-      />
-      <div className="flex flex-col items-center py-10 text-center">
-        <p className="hero-number text-[76px]">{toGet}</p>
-        <p className="mt-3 text-[15px] font-medium text-ink-soft">{toGet === 1 ? "thing to get" : "things to get"}</p>
+      <div className="flex items-center justify-between">
+        <Link href="/food" aria-label="Back to meals" className="icon-btn flex size-12 items-center justify-center">
+          <ChevronLeft className="size-5" />
+        </Link>
+        <ShareButton title="Shopping list" text={toBuy.map((i) => `- ${i.name}${i.quantity ? ` (${i.quantity})` : ""}`).join("\n")} />
       </div>
+      <h1 className="title mt-5 text-[40px]">shopping list.</h1>
+      <p className="label-mono mt-1">
+        {toBuy.length} to buy · {items.length - toBuy.length} done · shared
+      </p>
       <ShoppingList items={items} />
     </Screen>
   );

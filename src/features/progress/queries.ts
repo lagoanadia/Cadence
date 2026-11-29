@@ -23,6 +23,8 @@ export async function getProgress(userId: string, today: DayKey) {
     avatar: normalizeAvatar(settings?.avatar),
     streak,
     ...levelFor(days.size),
+    loggedDays: days.size,
+    loggedToday: days.has(today),
     week: week.map((day) => ({ day, logged: days.has(day), isToday: day === today, future: day > today })),
     message: avatarMessage(streak, days.has(today), week.filter((d) => movedDays.has(d)).length),
   };
