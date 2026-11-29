@@ -1,5 +1,6 @@
 import { ChevronLeft, type LucideIcon } from "lucide-react";
 import Link from "next/link";
+import { DragSheet } from "./drag-sheet";
 
 type NavProps = {
   /** A back link: where to and what to call it ("Meals") */
@@ -58,18 +59,19 @@ export function Screen({ children, icon: Icon, title, subtitle, nav, className =
 type SheetProps = {
   children: React.ReactNode;
   nav: NavProps;
+  /** Where dragging the sheet down goes (same as its Close link). */
+  closeHref: string;
   className?: string;
 };
 
 /** A page that looks like an iOS sheet sliding up (add meal, meal details). */
-export function SheetScreen({ children, nav, className = "" }: SheetProps) {
+export function SheetScreen({ children, nav, closeHref, className = "" }: SheetProps) {
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-black/35 pt-[max(3rem,calc(env(safe-area-inset-top)+0.75rem))] lg:items-center lg:justify-center lg:p-8">
-      <div className="mx-auto flex w-full max-w-md flex-1 animate-[sheet-up_0.3s_ease-out] flex-col overflow-hidden rounded-t-[10px] bg-bg px-4 lg:max-h-[85vh] lg:max-w-lg lg:rounded-[10px] lg:px-6 lg:shadow-2xl">
-        <div className="mx-auto mt-1.5 h-[5px] w-9 rounded-full bg-faint lg:hidden" />
+      <DragSheet closeHref={closeHref} className="mx-auto flex w-full max-w-md flex-1 animate-[sheet-up_0.3s_ease-out] flex-col overflow-hidden rounded-t-[10px] bg-bg px-4 lg:max-h-[85vh] lg:max-w-lg lg:rounded-[10px] lg:px-6 lg:shadow-2xl">
         <NavBar {...nav} />
         <div className={`no-scrollbar flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))] ${className}`}>{children}</div>
-      </div>
+      </DragSheet>
     </div>
   );
 }

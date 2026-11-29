@@ -36,7 +36,7 @@ export default async function MealPage({ params }: PageProps<"/food/meal/[id]">)
   const [shopping, settings] = await Promise.all([listShopping(householdId), getUserSettings(userId)]);
 
   return (
-    <SheetScreen nav={{ left: <Link href="/food">Close</Link> }}>
+    <SheetScreen closeHref="/food" nav={{ left: <Link href="/food">Close</Link> }}>
       <div>
         <MealIcon slot={meal.slot} size="lg" />
         <h1 className="mt-3 text-[26px] font-bold tracking-tight">{meal.name}</h1>
