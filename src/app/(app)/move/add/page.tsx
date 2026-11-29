@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Screen } from "@/components/ui/screen";
 import { MoveForm } from "@/features/move/move-form";
 import { recentActivities } from "@/features/move/queries";
 import { isDayKey } from "@/lib/dates";
@@ -18,7 +17,9 @@ export default async function AddMovePage({ searchParams }: PageProps<"/move/add
   const activities = await recentActivities(userId);
 
   return (
-    <Screen>
+    <div className="fixed inset-0 z-50 flex flex-col bg-black/35 pt-[max(3rem,calc(env(safe-area-inset-top)+0.75rem))]">
+      <div className="mx-auto flex w-full max-w-md flex-1 animate-[sheet-up_0.3s_ease-out] flex-col overflow-hidden rounded-t-[12px] bg-bg px-4">
+        <div className="mx-auto mt-1.5 h-[5px] w-9 rounded-full bg-faint" />
       <MoveForm
         activities={activities}
         date={day}
@@ -26,6 +27,7 @@ export default async function AddMovePage({ searchParams }: PageProps<"/move/add
         initialActivity={typeof activity === "string" ? activity.slice(0, 40) : ""}
         backHref={day === today ? "/move" : `/move?date=${day}`}
       />
-    </Screen>
+      </div>
+    </div>
   );
 }

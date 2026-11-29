@@ -19,7 +19,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
   return (
     <div className="flex flex-col gap-4">
-      {errorMessage && <p className="rounded-2xl bg-red-50 px-4 py-2.5 text-[15px] text-danger">{errorMessage}</p>}
+      {errorMessage && <p className="text-center text-[15px] text-danger">{errorMessage}</p>}
       <OAuthButtons google={oauthProviders.google} github={oauthProviders.github} />
       <AuthForm mode="login" />
     </div>

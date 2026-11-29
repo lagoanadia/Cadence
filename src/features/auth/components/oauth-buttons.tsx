@@ -5,8 +5,7 @@ type Props = {
   github: boolean;
 };
 
-const buttonClass =
-  "paper flex h-[52px] w-full items-center justify-center gap-3 text-[16px] font-semibold active:opacity-70";
+const buttonClass = "flex h-[50px] w-full items-center justify-center gap-3 rounded-[12px] bg-fill text-[17px] font-semibold active:opacity-80";
 
 /**
  * Server Component: no JavaScript is sent to the browser for these buttons.
@@ -34,7 +33,7 @@ export function OAuthButtons({ google, github }: Props) {
           </button>
         </form>
       )}
-      <div className="my-2 flex items-center gap-3 text-[13px] font-mono text-ink-soft">
+      <div className="my-2 flex items-center gap-3 text-[13px] text-soft">
         <span className="h-px flex-1 bg-line" />
         or with email
         <span className="h-px flex-1 bg-line" />

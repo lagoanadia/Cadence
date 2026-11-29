@@ -1,12 +1,13 @@
 "use client";
 
-import { Barcode, ChevronLeft, Minus, Plus, ScanText } from "lucide-react";
+import { Barcode, Clock, Hash, Minus, Plus, Scale, ScanText, Sparkles, Tag as TagIcon, User } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ChangeEvent, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
-import { Button } from "@/components/ui/button";
-import { FieldErrors, FormMessage, inputClass } from "@/components/ui/field";
-import { Paper } from "@/components/ui/paper";
+import { FieldErrors, FormMessage } from "@/components/ui/field";
+import { IconTile, Tag } from "@/components/ui/ios";
+import { NavBar } from "@/components/ui/screen";
+import { SLOT_COLOR } from "./meal-icon";
 import { normalize } from "@/features/assistant/plan";
 import { barcodeSupported, readBarcode, resizeImage } from "@/lib/resize-image";
 import { useActionForm } from "@/lib/use-action-form";
@@ -137,7 +138,7 @@ export function AddFoodForm({ foods, members, date, today, showKcal }: Props) {
   const back = date === today ? "/food" : `/food?date=${date}`;
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-1 flex-col">
+    <form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col">
       <input type="hidden" name="date" value={date} />
       <input type="hidden" name="slot" value={slot} />
       {showKcal ? (
@@ -152,151 +153,179 @@ export function AddFoodForm({ foods, members, date, today, showKcal }: Props) {
       <input type="hidden" name="eaten" value={planned ? "false" : "true"} />
       <input type="hidden" name="forUserId" value={forUserId} />
       <input type="hidden" name="ingredients" value={ingredients} />
+      <input ref={barcodeInput} type="file" accept="image/*" capture="environment" hidden onChange={onBarcodePhoto} />
+      <input ref={labelInput} type="file" accept="image/*" capture="environment" hidden onChange={onLabelPhoto} />
 
-      <div className="flex items-center justify-between">
-        <Link href={back} aria-label="Back to meals" className="icon-btn flex size-12 items-center justify-center">
-          <ChevronLeft className="size-5" />
-        </Link>
-        <input ref={barcodeInput} type="file" accept="image/*" capture="environment" hidden onChange={onBarcodePhoto} />
-        <input ref={labelInput} type="file" accept="image/*" capture="environment" hidden onChange={onLabelPhoto} />
-        <button
-          type="button"
-          onClick={() => (canScanBarcode ? barcodeInput : labelInput).current?.click()}
-          disabled={scanning}
-          aria-label={canScanBarcode ? "Scan barcode" : "Photo of the nutrition label"}
-          className="icon-btn flex size-12 items-center justify-center disabled:opacity-50"
-        >
-          {canScanBarcode ? <Barcode className="size-5" /> : <ScanText className="size-5" />}
-        </button>
-      </div>
-      <h1 className="title mt-5 text-[40px]">{planned ? "plan a meal." : "add a meal."}</h1>
-
-      <input
-        name="name"
-        value={name}
-        onChange={(event) => {
-          setName(event.target.value);
-          const match = foods.find((f) => normalize(f.name) === normalize(event.target.value));
-          if (match) {
-            setPer100(String(match.kcalPer100g));
-            setEstimated(false);
-          } else {
-            scheduleEstimate(event.target.value);
-          }
-        }}
-        placeholder="what did you eat?"
-        aria-label="Food name"
-        autoComplete="off"
-        className={`${inputClass} mt-5`}
+      <NavBar
+        left={<Link href={back}>Cancel</Link>}
+        center={planned ? "Plan meal" : "Add meal"}
+        right={
+          <button type="submit" disabled={pending || scanning} className="font-semibold disabled:opacity-40">
+            {pending ? "Saving…" : planned ? "Plan" : "Add"}
+          </button>
+        }
       />
-      <FieldErrors errors={errors.name} />
-      {matches.length > 0 && (
-        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 px-1">
-          {matches.map((food) => (
-            <button
-              key={food.id}
-              type="button"
-              onClick={() => {
-                setName(food.name);
-                setPer100(String(food.kcalPer100g));
-              }}
-              className="font-mono text-[13px] text-ink-soft underline underline-offset-4"
-            >
-              {food.name}
-            </button>
-          ))}
-        </div>
-      )}
 
-      {showKcal && (
-      <Paper corner="terracotta" className="mt-5 flex flex-col items-center px-5 py-6 text-center">
-        <p className="title text-[64px] tabular" aria-live="polite">
-          {kcal}
-        </p>
-        <p className="font-mono text-[13px] text-ink-soft">kcal</p>
-        <div className="mt-5 flex items-center gap-4">
-          <button type="button" onClick={() => setGrams((g) => Math.max(10, g - 10))} aria-label="10 grams less" className="flex size-11 items-center justify-center border-2 border-ink">
-            <Minus className="size-4" />
-          </button>
-          <label className="flex items-baseline gap-1">
+      <div className="no-scrollbar flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pt-2 pb-6">
+        <div>
+          <div className="card row">
             <input
-              value={grams}
-              onChange={(event) => setGrams(Math.min(5000, Number(event.target.value.replace(/\D/g, "")) || 0))}
-              inputMode="numeric"
-              aria-label="Grams"
-              className="w-[84px] bg-transparent text-center text-[30px] font-semibold tabular outline-none"
-            />
-            <span className="font-mono text-[14px] text-ink-soft">g</span>
-          </label>
-          <button type="button" onClick={() => setGrams((g) => Math.min(5000, g + 10))} aria-label="10 grams more" className="flex size-11 items-center justify-center border-2 border-ink">
-            <Plus className="size-4" />
-          </button>
-        </div>
-        {known ? (
-          <p className="mt-3 font-mono text-[13px] text-ink-soft">{known.kcalPer100g} kcal per 100 g</p>
-        ) : (
-          <label className="mt-3 flex items-center gap-2 font-mono text-[13px] text-ink-soft">
-            <input
-              value={per100}
+              name="name"
+              value={name}
               onChange={(event) => {
-                per100Edited.current = true;
-                setEstimated(false);
-                setPer100(event.target.value.replace(/\D/g, ""));
+                setName(event.target.value);
+                const match = foods.find((f) => normalize(f.name) === normalize(event.target.value));
+                if (match) {
+                  setPer100(String(match.kcalPer100g));
+                  setEstimated(false);
+                } else {
+                  scheduleEstimate(event.target.value);
+                }
               }}
-              inputMode="numeric"
-              placeholder="?"
-              aria-label="kcal per 100 g"
-              className="w-14 border-b-2 border-ink bg-transparent py-1 text-center text-[15px] text-ink outline-none"
+              placeholder="What did you eat?"
+              aria-label="Food name"
+              autoComplete="off"
+              autoFocus
+              className="h-11 min-w-0 flex-1 bg-transparent font-medium outline-none"
             />
-            kcal per 100 g
-            {estimating ? <span className="hand text-[17px]">estimating…</span> : estimated && <span className="hand text-[17px]">AI estimate</span>}
-          </label>
-        )}
-        <FieldErrors errors={errors.kcal} />
-      </Paper>
-      )}
+            <button
+              type="button"
+              onClick={() => (canScanBarcode ? barcodeInput : labelInput).current?.click()}
+              disabled={scanning}
+              aria-label={canScanBarcode ? "Scan barcode" : "Photo of the nutrition label"}
+              className="text-tint disabled:opacity-40"
+            >
+              {canScanBarcode ? <Barcode className="size-5" /> : <ScanText className="size-5" />}
+            </button>
+          </div>
+          <FieldErrors errors={errors.name} />
+          {matches.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 px-1 pt-2">
+              {matches.map((food) => (
+                <button
+                  key={food.id}
+                  type="button"
+                  onClick={() => {
+                    setName(food.name);
+                    setPer100(String(food.kcalPer100g));
+                  }}
+                >
+                  <Tag color="gray">{food.name}</Tag>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
 
-      <div className="mt-4 flex items-center gap-2">
-        <button type="button" onClick={nextSlot} aria-label={`Meal: ${SLOT_LABELS[slot]}. Tap to change`} className="paper flex-1 px-4 py-3 text-left">
-          <span className="label-mono block">meal</span>
-          <span className="text-[16px] font-semibold">{SLOT_LABELS[slot].toLowerCase()} ↻</span>
-        </button>
-        <label className="paper flex-1 px-4 py-3">
-          <span className="label-mono block">time</span>
-          <input type="time" value={time} onChange={(event) => setTime(event.target.value)} name="time" className="w-full bg-transparent text-[16px] font-semibold outline-none" />
-        </label>
-        {partner && (
-          <button
-            type="button"
-            aria-pressed={forUserId === partner.id}
-            onClick={() => setForUserId(forUserId === partner.id ? me : partner.id)}
-            className="paper flex-1 px-4 py-3 text-left"
-          >
-            <span className="label-mono block">for</span>
-            <span className="text-[16px] font-semibold">{forUserId === partner.id ? partner.name.toLowerCase() : "me"}</span>
+        <div className="card">
+          <button type="button" onClick={nextSlot} className="row w-full" aria-label={`Meal: ${SLOT_LABELS[slot]}. Tap to change`}>
+            <IconTile Icon={TagIcon} color="orange" />
+            <span className="flex-1 text-left">Meal</span>
+            <Tag color={SLOT_COLOR[slot]}>{SLOT_LABELS[slot]}</Tag>
           </button>
+          <label className="row hairline">
+            <IconTile Icon={Clock} color="blue" />
+            <span className="flex-1">Time</span>
+            <input type="time" name="time" value={time} onChange={(event) => setTime(event.target.value)} className="bg-transparent text-right text-soft outline-none" />
+          </label>
+          {partner && (
+            <div className="row hairline">
+              <IconTile Icon={User} color="purple" />
+              <span className="flex-1">For</span>
+              <div className="flex w-[140px] rounded-[9px] bg-fill p-[2px] text-[13px] font-semibold">
+                {[
+                  { id: me, label: "Me" },
+                  { id: partner.id, label: partner.name },
+                ].map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    aria-pressed={forUserId === option.id}
+                    onClick={() => setForUserId(option.id)}
+                    className={`flex-1 truncate rounded-[7px] py-1.5 ${forUserId === option.id ? "bg-card shadow-[0_2px_6px_rgba(0,0,0,0.08)]" : ""}`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {showKcal && (
+          <section>
+            <h2 className="section-label">Kcal</h2>
+            <div className="card">
+              <div className="row">
+                <IconTile Icon={Sparkles} color="yellow" />
+                <span className="flex-1">{estimating ? "Estimating…" : estimated ? "Estimated by AI" : "Total"}</span>
+                <span className="font-semibold tabular" aria-live="polite">
+                  {kcal} kcal
+                </span>
+              </div>
+              <div className="row hairline">
+                <IconTile Icon={Scale} color="gray" />
+                <span className="flex-1">Portion</span>
+                <button type="button" onClick={() => setGrams((g) => Math.max(10, g - 10))} aria-label="10 grams less" className="text-tint">
+                  <Minus className="size-5" />
+                </button>
+                <input
+                  value={grams}
+                  onChange={(event) => setGrams(Math.min(5000, Number(event.target.value.replace(/\D/g, "")) || 0))}
+                  inputMode="numeric"
+                  aria-label="Grams"
+                  className="w-12 bg-transparent text-center tabular outline-none"
+                />
+                <span className="text-soft">g</span>
+                <button type="button" onClick={() => setGrams((g) => Math.min(5000, g + 10))} aria-label="10 grams more" className="text-tint">
+                  <Plus className="size-5" />
+                </button>
+              </div>
+              <label className="row hairline">
+                <IconTile Icon={Hash} color="gray" />
+                <span className="flex-1">Per 100 g</span>
+                {known ? (
+                  <span className="text-soft">{known.kcalPer100g} kcal</span>
+                ) : (
+                  <>
+                    <input
+                      value={per100}
+                      onChange={(event) => {
+                        per100Edited.current = true;
+                        setEstimated(false);
+                        setPer100(event.target.value.replace(/\D/g, ""));
+                      }}
+                      inputMode="numeric"
+                      placeholder="?"
+                      aria-label="kcal per 100 g"
+                      className="w-14 bg-transparent text-right tabular outline-none"
+                    />
+                    <span className="text-soft">kcal</span>
+                  </>
+                )}
+              </label>
+            </div>
+            <FieldErrors errors={errors.kcal} />
+          </section>
         )}
-      </div>
 
-      <label className="paper mt-4 block px-4 py-3">
-        <span className="label-mono block">ingredients · optional, one per line</span>
-        <textarea
-          value={ingredients}
-          onChange={(event) => setIngredients(event.target.value)}
-          rows={3}
-          placeholder={"quinoa 80 g\nchickpeas 1 can"}
-          className="mt-1 w-full resize-none bg-transparent font-mono text-[14px] outline-none"
-        />
-      </label>
+        <section>
+          <h2 className="section-label">Ingredients · optional</h2>
+          <div className="card px-4 py-2.5">
+            <textarea
+              value={ingredients}
+              onChange={(event) => setIngredients(event.target.value)}
+              rows={3}
+              placeholder={"One per line\nquinoa 80 g"}
+              aria-label="Ingredients, one per line"
+              className="w-full resize-none bg-transparent outline-none"
+            />
+          </div>
+        </section>
 
-      {scanMessage && <p className="mt-3 text-[14px] text-danger">{scanMessage}</p>}
-      <div className="mt-3">
+        {scanMessage && <p className="px-4 text-[13px] text-danger">{scanning ? "" : scanMessage}</p>}
         <FormMessage status={state.status} message={state.status === "error" ? state.message : undefined} />
       </div>
-
-      <Button type="submit" disabled={pending || scanning} className="mt-auto w-full">
-        {scanning ? "reading…" : pending ? "saving…" : planned ? "plan it" : "log it"}
-      </Button>
     </form>
   );
 }

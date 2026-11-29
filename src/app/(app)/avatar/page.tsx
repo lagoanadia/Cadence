@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Screen } from "@/components/ui/screen";
 import { AvatarEditor } from "@/features/avatar/avatar-editor";
 import { getProgress } from "@/features/progress/queries";
 import { userToday } from "@/lib/ownership";
@@ -11,8 +10,8 @@ export default async function AvatarPage() {
   const userId = await requireUserId();
   const { avatar } = await getProgress(userId, await userToday(userId));
   return (
-    <Screen>
+    <div className="mx-auto flex h-[calc(100dvh-83px)] w-full max-w-md flex-col px-4 pt-[max(0.5rem,env(safe-area-inset-top))]">
       <AvatarEditor initial={avatar} />
-    </Screen>
+    </div>
   );
 }

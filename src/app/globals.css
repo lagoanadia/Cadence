@@ -1,123 +1,186 @@
 @import "tailwindcss";
 
 /* ─────────────────────────────────────────────────────────────────────────
-   "Scrapbook": a warm, grainy paper background with white paper cards on it,
-   held by strips of tape, each with a small colored corner that tells you the
-   kind of thing (breakfast, snack, lunch, dinner; fresh, pantry, dairy).
-   Big heavy lowercase titles ("meals."), small mono labels, handwritten notes
-   in terracotta, black buttons with tiny radii, and silver star stickers.
+   iOS + Notion. Grouped grey background with white rounded cards (iOS
+   "inset grouped" lists), large titles, a native-looking tab bar, and
+   Notion's soft colored tags for kinds of things (Breakfast, Lunch, Move…).
+   One tint color (blue) for interactive things. Screens are built to fit
+   without scrolling whenever possible.
    ───────────────────────────────────────────────────────────────────────── */
 :root {
-  --paper: #ebe7df;
+  --bg: #f2f2f7;
   --card: #ffffff;
-  --ink: #1a1a1a;
-  --ink-soft: rgba(26, 26, 26, 0.55);
-  --ink-faint: rgba(26, 26, 26, 0.3);
-  --line: rgba(26, 26, 26, 0.12);
-  --terracotta: #c4553b; /* handwriting, today, badges */
-  --check: #7aa65a; /* done ticks and progress */
-  --tape: rgba(222, 211, 182, 0.85);
-  /* Category corners */
-  --c-breakfast: #d99a5b;
-  --c-snack: #b79ee0;
-  --c-lunch: #7aa65a;
-  --c-dinner: #6f7fd1;
-  --danger: #b3261e;
-  --on-ink: #ffffff; /* text on black buttons */
+  --ink: #1d1d1f;
+  --soft: #8e8e93;
+  --faint: #c7c7cc;
+  --line: rgba(60, 60, 67, 0.14);
+  --fill: #e4e4e9; /* segmented controls, gray buttons */
+  --tint: #2383e2;
+  --tint-soft: #e9f1fb;
+  --danger: #ff3b30;
+  --bar: rgba(249, 249, 249, 0.94);
+  /* Notion tag colors: background / text */
+  --t-gray: #e3e2e0;
+  --t-gray-i: #32302c;
+  --t-orange: #fadec9;
+  --t-orange-i: #49290e;
+  --t-yellow: #fdecc8;
+  --t-yellow-i: #402c1b;
+  --t-green: #dbeddb;
+  --t-green-i: #1c3829;
+  --t-blue: #d3e5ef;
+  --t-blue-i: #183347;
+  --t-purple: #e8deee;
+  --t-purple-i: #412454;
+  --t-red: #ffe2dd;
+  --t-red-i: #5d1715;
+  --t-pink: #f5e0e9;
+  --t-pink-i: #4c2337;
 }
 
-/* Dark: the same scrapbook at night. "auto" follows the phone; the settings
-   toggle forces one with <html data-theme="dark|light">. */
+/* Dark: "auto" follows the phone; Settings can force one with <html data-theme> */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #1c1b19;
-    --card: #282724;
-    --ink: #f0ece3;
-    --ink-soft: rgba(240, 236, 227, 0.6);
-    --ink-faint: rgba(240, 236, 227, 0.32);
-    --line: rgba(240, 236, 227, 0.14);
-    --tape: rgba(160, 148, 115, 0.5);
-    --on-ink: #1a1a1a;
+    --bg: #000000;
+    --card: #1c1c1e;
+    --ink: #f5f5f7;
+    --soft: #8e8e93;
+    --faint: #48484a;
+    --line: rgba(84, 84, 88, 0.6);
+    --fill: #2c2c2e;
+    --tint: #4a9eff;
+    --tint-soft: #16263a;
+    --bar: rgba(22, 22, 24, 0.94);
+    --t-gray: #373737;
+    --t-gray-i: #d4d4d4;
+    --t-orange: #5c3b23;
+    --t-orange-i: #f5d3b8;
+    --t-yellow: #564328;
+    --t-yellow-i: #f7e2b8;
+    --t-green: #243d30;
+    --t-green-i: #c4e3cc;
+    --t-blue: #143a4e;
+    --t-blue-i: #bcdcef;
+    --t-purple: #3c2d49;
+    --t-purple-i: #dcc8ec;
+    --t-red: #522e2a;
+    --t-red-i: #f7c9c2;
+    --t-pink: #4e2c3c;
+    --t-pink-i: #f2cadc;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --paper: #1c1b19;
-  --card: #282724;
-  --ink: #f0ece3;
-  --ink-soft: rgba(240, 236, 227, 0.6);
-  --ink-faint: rgba(240, 236, 227, 0.32);
-  --line: rgba(240, 236, 227, 0.14);
-  --tape: rgba(160, 148, 115, 0.5);
-  --on-ink: #1a1a1a;
+  --bg: #000000;
+  --card: #1c1c1e;
+  --ink: #f5f5f7;
+  --soft: #8e8e93;
+  --faint: #48484a;
+  --line: rgba(84, 84, 88, 0.6);
+  --fill: #2c2c2e;
+  --tint: #4a9eff;
+  --tint-soft: #16263a;
+  --bar: rgba(22, 22, 24, 0.94);
+  --t-gray: #373737;
+  --t-gray-i: #d4d4d4;
+  --t-orange: #5c3b23;
+  --t-orange-i: #f5d3b8;
+  --t-yellow: #564328;
+  --t-yellow-i: #f7e2b8;
+  --t-green: #243d30;
+  --t-green-i: #c4e3cc;
+  --t-blue: #143a4e;
+  --t-blue-i: #bcdcef;
+  --t-purple: #3c2d49;
+  --t-purple-i: #dcc8ec;
+  --t-red: #522e2a;
+  --t-red-i: #f7c9c2;
+  --t-pink: #4e2c3c;
+  --t-pink-i: #f2cadc;
   color-scheme: dark;
 }
 
 @theme inline {
-  --color-paper: var(--paper);
+  --color-bg: var(--bg);
   --color-card: var(--card);
   --color-ink: var(--ink);
-  --color-ink-soft: var(--ink-soft);
-  --color-ink-faint: var(--ink-faint);
+  --color-soft: var(--soft);
+  --color-faint: var(--faint);
   --color-line: var(--line);
-  --color-terracotta: var(--terracotta);
-  --color-check: var(--check);
+  --color-fill: var(--fill);
+  --color-tint: var(--tint);
+  --color-tint-soft: var(--tint-soft);
   --color-danger: var(--danger);
-  --color-on-ink: var(--on-ink);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-display), var(--font-inter), sans-serif;
-  --font-mono: var(--font-mono), ui-monospace, monospace;
-  --font-hand: var(--font-hand), cursive;
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "SF Pro Text", ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
-  background: var(--paper);
+  background: var(--bg);
 }
 
 body {
+  background: var(--bg);
   color: var(--ink);
   overscroll-behavior: none;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   min-height: 100dvh;
-  /* Paper grain: a tiny SVG noise texture, repeated */
-  background-color: var(--paper);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.27 0 0 0 0 0.22 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* White paper card with a soft lift */
-@utility paper {
+/* White rounded card (an iOS inset-grouped section) */
+@utility card {
   background: var(--card);
-  border-radius: 3px;
-  box-shadow:
-    0 1px 2px rgba(60, 50, 30, 0.08),
-    0 6px 18px -8px rgba(60, 50, 30, 0.18);
+  border-radius: 12px;
+  overflow: hidden;
 }
 
-/* Small square white button (header icons) */
-@utility icon-btn {
-  background: var(--card);
-  border-radius: 4px;
-  box-shadow: 0 1px 2px rgba(60, 50, 30, 0.1), 0 4px 10px -4px rgba(60, 50, 30, 0.2);
+/* A list row inside a card. Rows after the first get a hairline that starts
+   after the icon, exactly like iOS Settings. */
+@utility row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 16px;
+  position: relative;
 }
 
-@utility title {
-  font-family: var(--font-display);
-  letter-spacing: -0.035em;
-  line-height: 0.95;
+@utility hairline {
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 52px;
+    border-top: 0.5px solid var(--line);
+  }
 }
 
-@utility label-mono {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.08em;
+@utility hairline-full {
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 16px;
+    border-top: 0.5px solid var(--line);
+  }
+}
+
+@utility section-label {
+  font-size: 13px;
+  color: var(--soft);
   text-transform: uppercase;
-  color: var(--ink-soft);
+  letter-spacing: 0.02em;
+  padding: 0 16px 6px;
 }
 
-@utility hand {
-  font-family: var(--font-hand);
-  color: var(--terracotta);
+@utility large-title {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
 }
 
 @utility tabular {
@@ -141,22 +204,22 @@ body {
 
   input::placeholder,
   textarea::placeholder {
-    color: var(--ink-faint);
+    color: var(--soft);
   }
 }
 
-@keyframes rise {
+@keyframes sheet-up {
   from {
+    transform: translateY(24px);
     opacity: 0;
-    transform: translateY(10px);
   }
 }
 
 @keyframes pulse-ring {
   0% {
-    box-shadow: 0 0 0 0 rgba(26, 26, 26, 0.3);
+    box-shadow: 0 0 0 0 rgba(35, 131, 226, 0.4);
   }
   100% {
-    box-shadow: 0 0 0 24px rgba(26, 26, 26, 0);
+    box-shadow: 0 0 0 24px rgba(35, 131, 226, 0);
   }
 }

@@ -107,28 +107,24 @@ src/lib/                  db, auth, session, ownership (requireHouseholdId/userT
 - When restarting `next start` in the sandbox, make sure the OLD server process is dead (find it in /proc by
   cmdline `next-server`): a stale server serving a new build gives 500s on chunks.
 
-## 6. Design system: frosted glass on white, green as the accent
+## 6. Design system: iOS + Notion (Nov 2026, her pick from `mockups/notion-ios/`)
 
-Her references (Nov 2026): visionOS frosted panels, translucent moss-green glass cards with white text.
-- Background: near-white with a faint green glow (she asked "whiter, green as an accent"). Dark text (`--ink`).
-- Each screen = **one big frosted card** (`<Screen>`, utility `glass-card`) with FIXED height above the tab bar;
-  long lists scroll inside it. One job per screen.
-- Size scale (she said elements were "too big or too small, no room to breathe"): hero numbers 76px, labels
-  under them 15px soft, rows 16px with py-4, buttons/inputs 48px, card padding px-6. Keep to this scale.
-- Utilities: `glass-card`, `tile`, `pill-dark`, `accent-glow` (green #5fbf4a fill, white text: main buttons,
-  selected day, progress), `accent-soft` (active tab), `hero-number`, `pixelated`, `no-scrollbar`.
-- Move: each activity has its own **shade of green** (`move/colors.ts`, hashed by name); no preset activities,
-  only her own. Calendar icon opens `/move/calendar`, the monthly recap.
-- **Only green.** She rejected peach/orange/pink accents and "too much color". No dark-mode variant (the design
-  is a single look; `color-scheme: dark` only so native controls are light-on-dark).
-- No pixel art anywhere now (she rejected pixel icons/dot fonts; later replaced the pixel avatar too). Icons =
-  lucide line icons. Font = Inter.
-- Avatar (Nov 2026, her reference: a soft 3D "clay toy" character): SVG figure with radial-gradient shading
-  (`components/ui/avatar.tsx`), options in `features/avatar/figure.ts` (body, 5 skins, 5 hair styles incl. curly,
-  5 hair colors, eyes, glasses, top/bottom/shoes colors, bottom style, bag). Stored as JSON in
-  `UserSettings.avatar` (the old `avatarBody/Skin/Face/Hair/Clothes` columns are unused leftovers).
-- Tone: calm, encouraging, never guilt, **never comment on the body/dieting** (assistant prompt enforces it).
-- Mockups she approved along the way are in `mockups/` (HTML + PNG); the real app supersedes them.
+- iOS "inset grouped" look: grey background (`--bg`), white 12px cards (`card`), 44px rows with hairlines
+  (`row`, `hairline`/`hairline-full`), uppercase section labels, 32px large titles, translucent tab bar
+  (Today, Meals, Weight, Move), blue tint (`--tint`) for anything tappable.
+- Notion touches: soft colored tags (`<Tag color>`; colors gray/orange/yellow/green/blue/purple/red/pink, CSS vars
+  `--t-*`), Notion checkboxes (`<CheckBox>`), property rows on the meal sheet, icon tiles (`<IconTile>`).
+- Components: `components/ui/ios.tsx` (Tag, IconTile, Card, Section, Row, CheckBox, SegmentedLinks, Stat),
+  `screen.tsx` (Screen with NavBar + large title; SheetScreen for sheet-style pages), `button.tsx`
+  (primary/gray/plain). Meal slots: breakfast orange, snack yellow, lunch green, dinner blue (`SLOT_COLOR`).
+  Activities: a tag color hashed by name (`move/colors.ts`), dots use `DOT` (strong versions).
+- **Reduce scrolling** (her request): every main screen fits 390×844 without scrolling; Today merges meals,
+  movement and the weigh-in into one checklist; add meal / meal detail / track movement are sheets; weight shows
+  only the last 4 weigh-ins.
+- Dark mode: tokens swap under `prefers-color-scheme` ("auto") or `<html data-theme>` from Settings.
+- Avatar: flat portrait (bust) in SVG, shown in circles. Font: Inter only.
+- Rejected before (don't bring back unasked): liquid glass, rainbow/vivid backgrounds, pixel art, 3D-ish SVG
+  figure, the scrapbook/paper look.
 
 ## 7. Features with non-obvious behavior
 

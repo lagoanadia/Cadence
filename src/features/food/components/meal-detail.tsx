@@ -1,11 +1,10 @@
 "use client";
 
-import { Check, Plus, ShoppingCart, Trash2 } from "lucide-react";
+import { Check, ShoppingCart, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useOptimistic, useTransition } from "react";
 import { Button } from "@/components/ui/button";
-import { CheckMark } from "@/components/ui/check";
-import { Paper } from "@/components/ui/paper";
+import { CheckBox } from "@/components/ui/ios";
 import type { Ingredient } from "@/features/shopping/category";
 import { addIngredientsAction, deleteMealAction, toggleEatenAction } from "../actions";
 
@@ -18,12 +17,13 @@ type Props = {
   backHref: string;
 };
 
-/** Ingredients with "+" to send each to the shopping list, plus eaten / add-all / delete. */
+/** Ingredients (ticked = on the shopping list; tap to add one), eaten, add all, delete. */
 export function MealDetail({ mealId, ingredients, onList, eaten, backHref }: Props) {
   const router = useRouter();
   const [listed, addListed] = useOptimistic(new Set(onList), (current, names: string[]) => new Set([...current, ...names]));
   const [isEaten, setEaten] = useOptimistic(eaten);
   const [pending, startTransition] = useTransition();
+  const missing = ingredients.filter((i) => !listed.has(i.name.toLowerCase()));
 
   function add(names: string[], only?: string) {
     startTransition(async () => {
@@ -35,61 +35,56 @@ export function MealDetail({ mealId, ingredients, onList, eaten, backHref }: Pro
   return (
     <>
       {ingredients.length > 0 && (
-        <Paper corner="lunch" tape="top" className="mt-6 px-5 pt-5 pb-2">
-          <div className="flex items-baseline justify-between">
-            <h2 className="title text-[22px]">ingredients</h2>
-            <span className="font-mono text-[12px] text-ink-soft">tap + to add</span>
-          </div>
-          <ul className="mt-2">
-            {ingredients.map((ingredient) => {
+        <section>
+          <h2 className="section-label">Ingredients</h2>
+          <div className="card">
+            {ingredients.map((ingredient, i) => {
               const isListed = listed.has(ingredient.name.toLowerCase());
               return (
-                <li key={ingredient.name} className="flex items-center gap-3 border-b border-dashed border-line py-3 last:border-0">
-                  <span className="flex-1 text-[16px]">{ingredient.name}</span>
-                  {ingredient.quantity && <span className="font-mono text-[13px] text-ink-soft">{ingredient.quantity}</span>}
-                  {isListed ? (
-                    <CheckMark done className="size-8" />
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => add([ingredient.name], ingredient.name)}
-                      aria-label={`Add ${ingredient.name} to the shopping list`}
-                      className="flex size-8 items-center justify-center border-2 border-ink"
-                    >
-                      <Plus className="size-4" strokeWidth={2.5} />
-                    </button>
-                  )}
-                </li>
+                <button
+                  key={ingredient.name}
+                  type="button"
+                  disabled={isListed}
+                  onClick={() => add([ingredient.name], ingredient.name)}
+                  aria-label={isListed ? `${ingredient.name} is on the list` : `Add ${ingredient.name} to the shopping list`}
+                  className={`row w-full text-left ${i > 0 ? "hairline-full" : ""}`}
+                >
+                  <span className="flex-1">{ingredient.name}</span>
+                  {ingredient.quantity && <span className="text-[15px] text-soft">{ingredient.quantity}</span>}
+                  <CheckBox checked={isListed} />
+                </button>
               );
             })}
-          </ul>
-        </Paper>
+          </div>
+          <p className="px-4 pt-1.5 text-[13px] text-soft">Ticked = already on the shopping list. Tap one to add it.</p>
+        </section>
       )}
 
-      <div className="mt-auto flex gap-2 pt-6">
+      <div className="mt-auto flex gap-2.5 pt-4">
         <Button
           type="button"
-          variant="outline"
+          variant="gray"
+          className="flex-1"
           disabled={pending}
+          aria-pressed={isEaten}
           onClick={() =>
             startTransition(async () => {
               setEaten(!isEaten);
               await toggleEatenAction(mealId, !isEaten);
             })
           }
-          aria-pressed={isEaten}
         >
-          <Check className="size-5" /> {isEaten ? "eaten" : "ate it"}
+          <Check className="size-5" /> {isEaten ? "Eaten" : "Ate it"}
         </Button>
-        {ingredients.length > 0 ? (
-          <Button type="button" className="flex-1" disabled={pending} onClick={() => add(ingredients.map((i) => i.name))}>
-            <ShoppingCart className="size-5" /> add all to list
+        {missing.length > 0 ? (
+          <Button type="button" className="flex-[1.4]" disabled={pending} onClick={() => add(missing.map((i) => i.name))}>
+            <ShoppingCart className="size-5" /> Add {missing.length} to list
           </Button>
         ) : (
           <Button
             type="button"
-            variant="white"
-            className="flex-1"
+            variant="gray"
+            className="flex-1 text-danger"
             disabled={pending}
             onClick={() =>
               startTransition(async () => {
@@ -98,7 +93,7 @@ export function MealDetail({ mealId, ingredients, onList, eaten, backHref }: Pro
               })
             }
           >
-            <Trash2 className="size-5" /> delete
+            <Trash2 className="size-5" /> Delete
           </Button>
         )}
       </div>

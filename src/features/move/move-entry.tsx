@@ -1,8 +1,8 @@
 "use client";
 
-import { X } from "lucide-react";
+import { Bike, Dumbbell, Footprints, Heart, type LucideIcon, Music, Waves } from "lucide-react";
 import { useOptimistic, useTransition } from "react";
-import { CheckMark } from "@/components/ui/check";
+import { CheckBox, IconTile, Tag } from "@/components/ui/ios";
 import { deleteMoveAction, toggleMoveDoneAction } from "@/features/tracking/actions";
 import { colorFor } from "./colors";
 
@@ -11,45 +11,49 @@ type Props = {
   activity: string;
   detail: string;
   done: boolean;
+  divider: boolean;
 };
 
-/** One movement: a check when done, a "planned" stamp when not (tap it once you did it). */
-export function MoveEntry({ id, activity, detail, done }: Props) {
+/** A friendly icon for common activities; a heart for anything else. */
+function iconFor(activity: string): LucideIcon {
+  if (/walk|run|hike|caminar|correr|paseo/.test(activity)) return Footprints;
+  if (/weight|gym|pesas|fuerza/.test(activity)) return Dumbbell;
+  if (/bike|cycl|bici/.test(activity)) return Bike;
+  if (/swim|nadar|piscina/.test(activity)) return Waves;
+  if (/danc|baile|bailar/.test(activity)) return Music;
+  return Heart;
+}
+
+/** One movement: tick it when done; planned ones show a "Planned" tag. Long-press is not needed: there's a delete. */
+export function MoveEntry({ id, activity, detail, done, divider }: Props) {
   const [isDone, setDone] = useOptimistic(done);
   const [pending, startTransition] = useTransition();
   const color = colorFor(activity);
 
-  function toggle() {
-    startTransition(async () => {
-      setDone(!isDone);
-      await toggleMoveDoneAction(id, !isDone);
-    });
-  }
-
   return (
-    <li className={`paper relative flex items-center gap-3 py-4 pr-3 pl-6 ${pending ? "opacity-70" : ""}`}>
-      <span aria-hidden className="absolute top-0 left-0 size-6" style={{ background: color, clipPath: "polygon(0 0, 100% 0, 0 100%)" }} />
-      <div className="min-w-0 flex-1">
-        <p className="title text-[20px] lowercase">{activity}</p>
-        {detail && <p className="mt-1 font-mono text-[12px] tracking-[0.06em] text-ink-soft uppercase">{detail}</p>}
-      </div>
-      {isDone ? (
-        <button type="button" onClick={toggle} aria-label={`Mark ${activity} as planned`}>
-          <CheckMark done />
-        </button>
-      ) : (
-        <button
-          type="button"
-          onClick={toggle}
-          aria-label={`I did ${activity}`}
-          className="-rotate-3 border-2 px-3 py-1 font-mono text-[13px] tracking-[0.12em] uppercase"
-          style={{ borderColor: color, color }}
-        >
-          planned
-        </button>
-      )}
-      <button type="button" onClick={() => startTransition(() => deleteMoveAction(id))} aria-label={`Delete ${activity}`} className="flex size-7 items-center justify-center text-ink-faint">
-        <X className="size-4" />
+    <li className={`row py-2 ${divider ? "hairline" : ""} ${pending ? "opacity-70" : ""}`}>
+      <IconTile Icon={iconFor(activity)} color={color} />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate capitalize">{activity}</span>
+        {detail && <span className="block truncate text-[13px] text-soft">{detail}</span>}
+      </span>
+      {!isDone && <Tag color={color}>Planned</Tag>}
+      <button
+        type="button"
+        onClick={() =>
+          startTransition(async () => {
+            setDone(!isDone);
+            await toggleMoveDoneAction(id, !isDone);
+          })
+        }
+        aria-pressed={isDone}
+        aria-label={isDone ? `Mark ${activity} as planned` : `I did ${activity}`}
+        className="-m-2 p-2"
+      >
+        <CheckBox checked={isDone} />
+      </button>
+      <button type="button" onClick={() => startTransition(() => deleteMoveAction(id))} aria-label={`Delete ${activity}`} className="-mr-2 px-1 text-[20px] leading-none text-faint">
+        ×
       </button>
     </li>
   );

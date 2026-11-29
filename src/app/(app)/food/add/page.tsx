@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Screen } from "@/components/ui/screen";
+
 import { AddFoodForm } from "@/features/food/components/add-food-form";
 import { listFoods, listMembers } from "@/features/food/queries";
 import { isDayKey } from "@/lib/dates";
@@ -19,7 +19,9 @@ export default async function AddFoodPage({ searchParams }: PageProps<"/food/add
   const [foods, members] = await Promise.all([listFoods(householdId), listMembers(householdId)]);
 
   return (
-    <Screen>
+    <div className="fixed inset-0 z-50 flex flex-col bg-black/35 pt-[max(3rem,calc(env(safe-area-inset-top)+0.75rem))]">
+      <div className="mx-auto flex w-full max-w-md flex-1 animate-[sheet-up_0.3s_ease-out] flex-col overflow-hidden rounded-t-[12px] bg-bg px-4">
+        <div className="mx-auto mt-1.5 h-[5px] w-9 rounded-full bg-faint" />
       <AddFoodForm
         foods={foods}
         members={members.map((m) => ({ ...m, isMe: m.id === userId }))}
@@ -27,6 +29,7 @@ export default async function AddFoodPage({ searchParams }: PageProps<"/food/add
         today={today}
         showKcal={showKcal}
       />
-    </Screen>
+      </div>
+    </div>
   );
 }

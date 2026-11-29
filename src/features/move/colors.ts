@@ -1,11 +1,12 @@
-// Every activity gets its own color, always the same one for the same name.
-// The colors match the scrapbook's corner colors, and the name is always shown
-// next to the color, so color never carries meaning on its own.
+// Every activity gets its own Notion tag color, always the same one for the
+// same name. The name is always shown next to the color, so color never
+// carries meaning on its own.
 
-export const ACTIVITY_COLORS = ["#7aa65a", "#d99a5b", "#b79ee0", "#6f7fd1", "#c4553b", "#e0b84a", "#5aa6a0"];
+export const ACTIVITY_COLORS = ["purple", "green", "blue", "orange", "pink", "yellow", "red"] as const;
+export type ActivityColor = (typeof ACTIVITY_COLORS)[number];
 
 /** Same name → same color, without storing anything: a tiny hash of the name. */
-export function colorFor(activity: string): string {
+export function colorFor(activity: string): ActivityColor {
   let hash = 0;
   for (const char of activity.trim().toLowerCase()) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
   return ACTIVITY_COLORS[hash % ACTIVITY_COLORS.length];
@@ -13,7 +14,7 @@ export function colorFor(activity: string): string {
 
 type Entry = { date: string; activity: string; amount: number | null; unit: string | null };
 
-export type ActivitySummary = { activity: string; color: string; days: number; totals: { unit: string; amount: number }[] };
+export type ActivitySummary = { activity: string; color: ActivityColor; days: number; totals: { unit: string; amount: number }[] };
 
 /** Monthly recap: per activity, on how many days and how much in total (per unit). Most frequent first. */
 export function summarize(entries: Entry[]): ActivitySummary[] {

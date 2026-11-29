@@ -148,25 +148,25 @@ export function VoiceOverlay({ enabled }: Props) {
       role="dialog"
       aria-modal="true"
       aria-label="Assistant"
-      className="fixed inset-0 z-50 flex flex-col bg-paper/80 px-3.5 pt-[max(0.9rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-md"
+      className="fixed inset-0 z-50 flex flex-col bg-black/35 px-0 pt-[max(0.9rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-md"
     >
-      <section className="paper relative mx-auto flex w-full max-w-md flex-1 animate-[rise_0.35s_ease-out] flex-col p-5">
+      <section className="relative mx-auto mt-12 flex w-full max-w-md flex-1 animate-[sheet-up_0.3s_ease-out] flex-col rounded-t-[12px] bg-bg p-5">
         <button
           type="button"
           onClick={close}
           aria-label="Close"
-          className="icon-btn absolute top-4 right-4 flex size-11 items-center justify-center"
+          className="absolute top-4 right-4 flex size-8 items-center justify-center rounded-full bg-fill text-soft"
         >
           <X className="size-5" />
         </button>
 
         {!enabled && (
-          <div className="m-auto max-w-[260px] text-center text-ink-soft">The assistant isn&apos;t set up yet (missing API key).</div>
+          <div className="m-auto max-w-[260px] text-center text-soft">The assistant isn&apos;t set up yet (missing API key).</div>
         )}
 
         {enabled && phase.name === "input" && (
           <div className="flex flex-1 flex-col items-center justify-center gap-6 text-center">
-            <p className="text-[15px] text-ink-soft">{pending ? "Thinking…" : listening ? "Listening…" : "Tap the mic or type"}</p>
+            <p className="text-[15px] text-soft">{pending ? "Thinking…" : listening ? "Listening…" : "Tap the mic or type"}</p>
             <textarea
               value={shown}
               onChange={(event) => setText(event.target.value)}
@@ -174,14 +174,14 @@ export function VoiceOverlay({ enabled }: Props) {
               maxLength={2000}
               aria-label="What did you do?"
               placeholder="“I walked 40 minutes and had a chicken salad for lunch”"
-              className="hand w-full resize-none bg-transparent text-center text-[30px] leading-tight text-ink outline-none placeholder:text-ink-faint"
+              className="w-full resize-none bg-transparent text-center text-[24px] leading-snug font-semibold tracking-tight text-ink outline-none"
             />
             <button
               type="button"
               onClick={listening ? stopListening : startListening}
               aria-pressed={listening}
               aria-label={listening ? "Stop listening" : "Start listening"}
-              className={`flex size-20 items-center justify-center rounded-full bg-ink text-on-ink transition active:scale-95 ${listening ? "animate-[pulse-ring_1.4s_ease-out_infinite]" : ""}`}
+              className={`flex size-20 items-center justify-center rounded-full bg-tint text-white transition active:scale-95 ${listening ? "animate-[pulse-ring_1.4s_ease-out_infinite]" : ""}`}
             >
               <Mic className="size-8" strokeWidth={2} />
             </button>
@@ -190,9 +190,9 @@ export function VoiceOverlay({ enabled }: Props) {
 
         {phase.name === "review" && (
           <div className="flex flex-1 flex-col justify-center gap-5">
-            <p className="hand text-center text-[28px] leading-tight">{phase.reply}</p>
+            <p className="text-center text-[22px] leading-snug font-semibold tracking-tight">{phase.reply}</p>
             {phase.proposals.length === 0 ? (
-              <p className="text-center text-ink-soft">I didn&apos;t find anything to log. Try “I had eggs for breakfast”.</p>
+              <p className="text-center text-soft">I didn&apos;t find anything to log. Try “I had eggs for breakfast”.</p>
             ) : (
               <ul className="flex flex-col gap-2">
                 {phase.proposals.map((proposal, index) => (
@@ -206,9 +206,9 @@ export function VoiceOverlay({ enabled }: Props) {
                           proposals: phase.proposals.map((p, i) => (i === index ? { ...p, selected: !p.selected } : p)),
                         })
                       }
-                      className={`flex w-full items-center gap-3 border-b border-dashed border-line px-1 py-3.5 text-left text-[16px] transition ${proposal.selected ? "" : "opacity-45"}`}
+                      className={`card row w-full text-left transition ${proposal.selected ? "" : "opacity-45"}`}
                     >
-                      <span className={`flex size-7 shrink-0 items-center justify-center rounded-full ${proposal.selected ? "border-2 border-check text-check" : "border-2 border-dashed border-ink-faint"}`}>
+                      <span className={`flex size-7 shrink-0 items-center justify-center rounded-full ${proposal.selected ? "bg-tint text-white" : "border-[1.5px] border-faint"}`}>
                         {proposal.selected && <Check className="size-4" strokeWidth={3} />}
                       </span>
                       {proposal.label}
@@ -223,8 +223,8 @@ export function VoiceOverlay({ enabled }: Props) {
         {phase.name === "done" && (
           <div className="flex flex-1 flex-col justify-center gap-3">
             {phase.results.map((result, index) => (
-              <p key={index} className="flex items-start gap-3 border-b border-dashed border-line px-1 py-3.5 text-[16px]">
-                {result.ok ? <Check className="mt-0.5 size-5 shrink-0 text-check" /> : <X className="mt-0.5 size-5 shrink-0 text-danger" />}
+              <p key={index} className="card row">
+                {result.ok ? <Check className="mt-0.5 size-5 shrink-0 text-tint" /> : <X className="mt-0.5 size-5 shrink-0 text-danger" />}
                 <span>
                   {result.label}
                   {result.error && <span className="text-danger"> · {result.error}</span>}
@@ -234,7 +234,7 @@ export function VoiceOverlay({ enabled }: Props) {
           </div>
         )}
 
-        {error && <p className="mb-3 rounded-2xl bg-red-50 px-4 py-2.5 text-center text-[15px] text-danger">{error}</p>}
+        {error && <p className="mb-3 rounded-[12px] bg-card px-4 py-2.5 text-center text-[15px] text-danger">{error}</p>}
 
         {enabled && phase.name === "input" && (
           <Button type="button" onClick={submit} disabled={pending || !shown}>
@@ -243,7 +243,7 @@ export function VoiceOverlay({ enabled }: Props) {
         )}
         {phase.name === "review" && (
           <div className="flex gap-2">
-            <Button type="button" variant="outline" onClick={() => setPhase({ name: "input" })} disabled={pending}>
+            <Button type="button" variant="gray" onClick={() => setPhase({ name: "input" })} disabled={pending}>
               Edit
             </Button>
             {phase.proposals.some((p) => p.selected) && (

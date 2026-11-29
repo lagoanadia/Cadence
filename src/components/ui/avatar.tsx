@@ -25,7 +25,7 @@ export function Avatar({ config, className = "", label = "Your avatar" }: Props)
   const ink = "#1f1a17";
 
   return (
-    <svg viewBox="0 0 200 200" className={className} role="img" aria-label={label}>
+    <svg viewBox="20 30 160 170" className={className} role="img" aria-label={label}>
       {/* Hair behind the head */}
       {style === "curly" && CURLY_BACK.map(([x, y]) => <circle key={`b${x}-${y}`} cx={x} cy={y + 8} r="21" fill={hair} />)}
       {style === "long" && <path d="M52 92 Q50 40 100 38 Q150 40 148 92 L152 176 Q100 186 48 176 Z" fill={hair} />}

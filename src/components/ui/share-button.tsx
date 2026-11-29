@@ -18,8 +18,8 @@ export function ShareButton({ title, text }: Props) {
     }
   }
   return (
-    <button type="button" onClick={share} aria-label={`Share ${title}`} className="icon-btn flex size-12 items-center justify-center">
-      <Share className="size-5" strokeWidth={1.8} />
+    <button type="button" onClick={share} aria-label={`Share ${title}`}>
+      <Share className="size-[22px]" />
     </button>
   );
 }

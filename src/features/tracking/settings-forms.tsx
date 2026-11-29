@@ -2,7 +2,7 @@
 
 import { useState, useSyncExternalStore, useTransition } from "react";
 import { Button } from "@/components/ui/button";
-import { FieldErrors, FormMessage, inputClass } from "@/components/ui/field";
+import { FieldErrors, FormMessage } from "@/components/ui/field";
 import { useActionForm } from "@/lib/use-action-form";
 import { changePasswordAction, joinHouseholdAction, saveGoalsAction, setMealModeAction, updateProfileAction } from "./actions";
 
@@ -13,10 +13,10 @@ type ToggleProps<T extends string> = {
   label: string;
 };
 
-/** Boxed segmented control (black = selected), used for appearance and meal mode. */
+/** iOS segmented control, used for appearance and meal mode. */
 function Toggle<T extends string>({ options, value, onChange, label }: ToggleProps<T>) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex w-full border-2 border-ink bg-card">
+    <div role="radiogroup" aria-label={label} className="flex w-[180px] rounded-[9px] bg-fill p-[2px] text-[13px] font-semibold">
       {options.map((option) => (
         <button
           key={option}
@@ -24,7 +24,7 @@ function Toggle<T extends string>({ options, value, onChange, label }: TogglePro
           role="radio"
           aria-checked={value === option}
           onClick={() => onChange(option)}
-          className={`flex-1 py-2.5 text-[15px] font-semibold ${value === option ? "bg-ink text-on-ink" : ""}`}
+          className={`flex-1 rounded-[7px] py-1.5 capitalize ${value === option ? "bg-card shadow-[0_2px_6px_rgba(0,0,0,0.08)]" : ""}`}
         >
           {option}
         </button>
@@ -88,25 +88,28 @@ export function MealModeToggle({ mode }: MealModeProps) {
 
 type GoalsProps = { kcalGoal: number; weightGoal: string };
 
+/** Two editable rows and a Save that appears in the section. */
 export function GoalsForm({ kcalGoal, weightGoal }: GoalsProps) {
   const { state, pending, onSubmit, errors } = useActionForm(saveGoalsAction, () => {});
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-3">
-      <div className="flex gap-2">
-        <label className="flex-1">
-          <span className="label-mono">kcal per day</span>
-          <input name="kcalGoal" defaultValue={kcalGoal} inputMode="numeric" className={`${inputClass} mt-1`} />
+    <form onSubmit={onSubmit}>
+      <div className="card">
+        <label className="row">
+          <span className="flex-1">Kcal per day</span>
+          <input name="kcalGoal" defaultValue={kcalGoal} inputMode="numeric" className="w-24 bg-transparent text-right text-soft outline-none" />
         </label>
-        <label className="flex-1">
-          <span className="label-mono">goal weight · kg</span>
-          <input name="weightGoal" defaultValue={weightGoal} inputMode="decimal" placeholder="optional" className={`${inputClass} mt-1`} />
+        <label className="row hairline-full">
+          <span className="flex-1">Goal weight (kg)</span>
+          <input name="weightGoal" defaultValue={weightGoal} inputMode="decimal" placeholder="Optional" className="w-24 bg-transparent text-right text-soft outline-none" />
         </label>
+        <button type="submit" disabled={pending} className="row hairline-full w-full text-tint disabled:opacity-40">
+          {pending ? "Saving…" : "Save goals"}
+        </button>
       </div>
       <FieldErrors errors={errors.kcalGoal ?? errors.weightGoal} />
-      <FormMessage status={state.status} message={state.message} />
-      <Button type="submit" variant="outline" disabled={pending}>
-        {pending ? "saving…" : "save goals"}
-      </Button>
+      <div className="pt-1.5">
+        <FormMessage status={state.status} message={state.message} />
+      </div>
     </form>
   );
 }
@@ -116,20 +119,23 @@ type ProfileProps = { name: string; timezone: string };
 export function ProfileForm({ name, timezone }: ProfileProps) {
   const { state, pending, onSubmit, errors } = useActionForm(updateProfileAction, () => {});
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-3">
-      <label>
-        <span className="label-mono">name</span>
-        <input name="name" defaultValue={name} autoComplete="name" className={`${inputClass} mt-1`} />
-        <FieldErrors errors={errors.name} />
-      </label>
-      <label>
-        <span className="label-mono">timezone</span>
-        <input name="timezone" defaultValue={timezone} className={`${inputClass} mt-1`} />
-        <FieldErrors errors={errors.timezone} />
-      </label>
+    <form onSubmit={onSubmit} className="flex flex-col gap-4">
+      <div>
+        <div className="card">
+          <label className="row">
+            <span className="w-24 text-soft">Name</span>
+            <input name="name" defaultValue={name} autoComplete="name" className="h-11 min-w-0 flex-1 bg-transparent outline-none" />
+          </label>
+          <label className="row hairline-full">
+            <span className="w-24 text-soft">Timezone</span>
+            <input name="timezone" defaultValue={timezone} className="h-11 min-w-0 flex-1 bg-transparent outline-none" />
+          </label>
+        </div>
+        <FieldErrors errors={errors.name ?? errors.timezone} />
+      </div>
       <FormMessage status={state.status} message={state.message} />
       <Button type="submit" disabled={pending}>
-        {pending ? "saving…" : "save"}
+        {pending ? "Saving…" : "Save"}
       </Button>
     </form>
   );
@@ -140,22 +146,25 @@ type PasswordProps = { hasPassword: boolean };
 export function PasswordForm({ hasPassword }: PasswordProps) {
   const { state, pending, onSubmit, errors } = useActionForm(changePasswordAction, () => {});
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-3">
-      {hasPassword && (
-        <label>
-          <span className="label-mono">current password</span>
-          <input name="current" type="password" autoComplete="current-password" className={`${inputClass} mt-1`} />
-          <FieldErrors errors={errors.current} />
-        </label>
-      )}
-      <label>
-        <span className="label-mono">new password · 8+ characters</span>
-        <input name="next" type="password" autoComplete="new-password" className={`${inputClass} mt-1`} />
-        <FieldErrors errors={errors.next} />
-      </label>
+    <form onSubmit={onSubmit} className="flex flex-col gap-4">
+      <div>
+        <div className="card">
+          {hasPassword && (
+            <label className="row">
+              <span className="w-24 text-soft">Current</span>
+              <input name="current" type="password" autoComplete="current-password" className="h-11 min-w-0 flex-1 bg-transparent outline-none" />
+            </label>
+          )}
+          <label className={`row ${hasPassword ? "hairline-full" : ""}`}>
+            <span className="w-24 text-soft">New</span>
+            <input name="next" type="password" autoComplete="new-password" placeholder="8+ characters" className="h-11 min-w-0 flex-1 bg-transparent outline-none" />
+          </label>
+        </div>
+        <FieldErrors errors={errors.current ?? errors.next} />
+      </div>
       <FormMessage status={state.status} message={state.message} />
       <Button type="submit" disabled={pending}>
-        {pending ? "saving…" : hasPassword ? "change password" : "set password"}
+        {pending ? "Saving…" : hasPassword ? "Change password" : "Set password"}
       </Button>
     </form>
   );
@@ -164,14 +173,16 @@ export function PasswordForm({ hasPassword }: PasswordProps) {
 export function JoinHouseholdForm() {
   const { state, pending, onSubmit } = useActionForm(joinHouseholdAction, () => {});
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-2">
-      <div className="flex gap-2">
-        <input name="code" placeholder="partner's code" aria-label="Partner's invite code" autoCapitalize="characters" className={`${inputClass} uppercase`} />
-        <Button type="submit" variant="outline" disabled={pending}>
-          join
-        </Button>
+    <form onSubmit={onSubmit}>
+      <div className="card row">
+        <input name="code" placeholder="Partner's code" aria-label="Partner's invite code" autoCapitalize="characters" className="h-11 min-w-0 flex-1 bg-transparent uppercase outline-none" />
+        <button type="submit" disabled={pending} className="text-tint disabled:opacity-40">
+          Join
+        </button>
       </div>
-      <FormMessage status={state.status} message={state.message} />
+      <div className="pt-1.5">
+        <FormMessage status={state.status} message={state.message} />
+      </div>
     </form>
   );
 }

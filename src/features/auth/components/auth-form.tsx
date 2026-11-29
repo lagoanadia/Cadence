@@ -15,18 +15,18 @@ export function AuthForm({ mode }: Props) {
   const { state, pending, onSubmit, errors } = useActionForm(mode === "login" ? loginAction : registerAction, () => {});
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-2.5">
-      {mode === "register" && (
-        <div>
-          <Input name="name" placeholder="Name" aria-label="Name" autoComplete="name" required />
-          <FieldErrors errors={errors.name} />
-        </div>
-      )}
-      <div>
-        <Input name="email" type="email" placeholder="Email" aria-label="Email" autoComplete="email" required />
-        <FieldErrors errors={errors.email} />
-      </div>
-      <div>
+    <form onSubmit={onSubmit} className="flex flex-col gap-3">
+      <div className="card">
+        {mode === "register" && <Input name="name" placeholder="Name" aria-label="Name" autoComplete="name" required className="px-4" />}
+        <Input
+          name="email"
+          type="email"
+          placeholder="Email"
+          aria-label="Email"
+          autoComplete="email"
+          required
+          className={`px-4 ${mode === "register" ? "border-t-[0.5px] border-line" : ""}`}
+        />
         <Input
           name="password"
           type="password"
@@ -34,28 +34,28 @@ export function AuthForm({ mode }: Props) {
           aria-label="Password"
           autoComplete={mode === "login" ? "current-password" : "new-password"}
           required
+          className="border-t-[0.5px] border-line px-4"
         />
-        <FieldErrors errors={errors.password} />
       </div>
-
+      <FieldErrors errors={errors.name ?? errors.email ?? errors.password} />
       <FormMessage status={state.status} message={state.message} />
 
-      <Button type="submit" disabled={pending} className="mt-1 w-full">
+      <Button type="submit" disabled={pending} className="w-full">
         {pending ? "One moment…" : mode === "login" ? "Log in" : "Create account"}
       </Button>
 
-      <p className="mt-1 text-center text-[15px] text-ink-soft">
+      <p className="mt-2 text-center text-[15px] text-soft">
         {mode === "login" ? (
           <>
             New here?{" "}
-            <Link href="/register" className="font-semibold text-ink">
+            <Link href="/register" className="text-tint">
               Create an account
             </Link>
           </>
         ) : (
           <>
             Already have an account?{" "}
-            <Link href="/login" className="font-semibold text-ink">
+            <Link href="/login" className="text-tint">
               Log in
             </Link>
           </>

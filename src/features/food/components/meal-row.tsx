@@ -2,24 +2,24 @@
 
 import Link from "next/link";
 import { useOptimistic, useTransition } from "react";
-import { CheckMark } from "@/components/ui/check";
-import { Paper } from "@/components/ui/paper";
+import { CheckBox, Tag } from "@/components/ui/ios";
 import { toggleEatenAction } from "../actions";
 import { SLOT_LABELS } from "../kcal";
 import type { MealView } from "../queries";
-import { MealIcon, SLOT_CORNER } from "./meal-icon";
+import { MealIcon, SLOT_COLOR } from "./meal-icon";
 
 type Props = {
   meal: MealView;
   showKcal: boolean;
+  divider: boolean;
 };
 
 /**
- * One meal card. Eaten = green tick. Planned (e.g. dinner your partner is
- * cooking) = a black "log" button; it only counts once you tap it.
- * Tapping the card opens the meal with its ingredients.
+ * One meal in the list. The checkbox marks it eaten; a planned meal (e.g. the
+ * dinner your partner is cooking) shows a "Planned" tag until you tick it.
+ * Tapping the text opens the meal.
  */
-export function MealRow({ meal, showKcal }: Props) {
+export function MealRow({ meal, showKcal, divider }: Props) {
   const [eaten, setEaten] = useOptimistic(meal.eaten);
   const [, startTransition] = useTransition();
 
@@ -31,30 +31,18 @@ export function MealRow({ meal, showKcal }: Props) {
   }
 
   return (
-    <li>
-      <Paper corner={SLOT_CORNER[meal.slot]} className="flex items-center gap-4 py-4 pr-4 pl-5">
-        <Link href={`/food/meal/${meal.id}`} className="flex min-w-0 flex-1 items-center gap-4">
-          <MealIcon slot={meal.slot} />
-          <div className="min-w-0">
-            <p className="font-mono text-[11px] tracking-[0.08em] text-ink-soft uppercase">
-              {SLOT_LABELS[meal.slot]}
-              {meal.time && ` · ${meal.time}`}
-              {meal.byPartner && ` · by ${meal.byPartner}`}
-            </p>
-            <p className="truncate text-[17px] font-medium">{meal.name}</p>
-            {showKcal && <p className="font-mono text-[12px] text-ink-soft">{meal.kcal} kcal</p>}
-          </div>
-        </Link>
-        {eaten ? (
-          <button type="button" onClick={toggle} aria-label={`Mark ${meal.name} as not eaten`}>
-            <CheckMark done />
-          </button>
-        ) : (
-          <button type="button" onClick={toggle} className="rounded-[2px] bg-ink px-4 py-2 text-[15px] font-semibold text-on-ink">
-            log
-          </button>
-        )}
-      </Paper>
+    <li className={`row py-2 ${divider ? "hairline" : ""}`}>
+      <MealIcon slot={meal.slot} />
+      <Link href={`/food/meal/${meal.id}`} className="min-w-0 flex-1">
+        <span className="block truncate">{meal.name}</span>
+        <span className="block truncate text-[13px] text-soft">
+          {[SLOT_LABELS[meal.slot], meal.time, meal.byPartner && `by ${meal.byPartner}`, showKcal && `${meal.kcal} kcal`].filter(Boolean).join(" · ")}
+        </span>
+      </Link>
+      {!eaten && <Tag color={SLOT_COLOR[meal.slot]}>Planned</Tag>}
+      <button type="button" onClick={toggle} aria-pressed={eaten} aria-label={eaten ? `Mark ${meal.name} as not eaten` : `I ate ${meal.name}`} className="-m-2 p-2">
+        <CheckBox checked={eaten} />
+      </button>
     </li>
   );
 }
