@@ -36,7 +36,7 @@ export function MealRow({ meal, showKcal, divider }: Props) {
       <Link href={`/food/meal/${meal.id}`} className="min-w-0 flex-1">
         <span className="block truncate">{meal.name}</span>
         <span className="block truncate text-[13px] text-soft">
-          {[SLOT_LABELS[meal.slot], meal.time, meal.byPartner && `by ${meal.byPartner}`, showKcal && `${meal.kcal} kcal`].filter(Boolean).join(" · ")}
+          {[SLOT_LABELS[meal.slot], meal.time, meal.byPartner && `by ${meal.byPartner}`, showKcal && meal.kcalShared && `${meal.kcal} kcal`].filter(Boolean).join(" · ")}
         </span>
       </Link>
       {!eaten && <Tag color={SLOT_COLOR[meal.slot]}>Planned</Tag>}

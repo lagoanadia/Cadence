@@ -21,6 +21,10 @@ describe("describeAction", () => {
     expect(
       describeAction({ kind: "log_food", food: "chicken salad", grams: null, kcal: 420, slot: "LUNCH", date: "2026-11-28", planned: false }),
     ).toBe("Lunch: chicken salad · 420 kcal");
+    // Simple mode: no kcal in the label
+    expect(
+      describeAction({ kind: "log_food", food: "chicken salad", grams: null, kcal: 420, slot: "LUNCH", date: "2026-11-28", planned: false }, false),
+    ).toBe("Lunch: chicken salad");
     expect(describeAction({ kind: "log_weight", kg: 117.4 })).toBe("Weight: 117.4 kg");
     expect(describeAction({ kind: "log_move", activity: "walk", amount: 40, unit: "min", date: "2026-11-28" })).toBe("Move: walk · 40 min");
     expect(describeAction({ kind: "add_shopping", item: "eggs", quantity: "12" })).toBe("Shopping: eggs · 12");

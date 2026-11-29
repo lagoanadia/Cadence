@@ -15,18 +15,23 @@ export type MealView = {
   ingredients: Ingredient[];
   /** Set when the partner wrote it ("Alex"), so the UI can say who planned it. */
   byPartner: string | null;
+  /** False when a partner planned it and keeps its kcal private (their "Partner sees" setting). */
+  kcalShared: boolean;
 };
 
 /** One person's meals for one day. Filtered by household AND user: both must match. */
 export async function listMeals(householdId: string, userId: string, date: DayKey): Promise<MealView[]> {
-  const [meals, members] = await Promise.all([
+  const [meals, members, sharers] = await Promise.all([
     db.mealEntry.findMany({
       where: { householdId, userId, date: dayKeyToDate(date) },
       orderBy: { createdAt: "asc" },
     }),
     listMembers(householdId),
+    // Members who let their partner see kcal on the meals they plan
+    db.userSettings.findMany({ where: { user: { householdId }, partnerKcal: true }, select: { userId: true } }),
   ]);
   const names = new Map(members.map((m) => [m.id, m.name]));
+  const sharesKcal = new Set(sharers.map((s) => s.userId));
   return meals.map((meal) => ({
     id: meal.id,
     slot: meal.slot,
@@ -37,6 +42,8 @@ export async function listMeals(householdId: string, userId: string, date: DayKe
     time: meal.time,
     ingredients: readIngredients(meal.ingredients),
     byPartner: meal.createdById !== userId ? (names.get(meal.createdById) ?? "Partner") : null,
+    // Your own meals always show kcal (in kcal mode); a partner's only if they chose to share them
+    kcalShared: meal.createdById === userId || sharesKcal.has(meal.createdById),
   }));
 }
 
@@ -72,7 +79,10 @@ export async function getMeal(householdId: string, userId: string, mealId: strin
     where: { id: mealId, householdId, OR: [{ userId }, { createdById: userId }] },
   });
   if (!meal) return null;
-  const members = await listMembers(householdId);
+  const [members, creator] = await Promise.all([
+    listMembers(householdId),
+    meal.createdById === userId ? { partnerKcal: true } : db.userSettings.findUnique({ where: { userId: meal.createdById }, select: { partnerKcal: true } }),
+  ]);
   return {
     id: meal.id,
     slot: meal.slot,
@@ -83,6 +93,7 @@ export async function getMeal(householdId: string, userId: string, mealId: strin
     time: meal.time,
     ingredients: readIngredients(meal.ingredients),
     byPartner: meal.createdById !== userId ? (members.find((m) => m.id === meal.createdById)?.name ?? "Partner") : null,
+    kcalShared: creator?.partnerKcal ?? false,
   };
 }
 

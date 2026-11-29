@@ -87,7 +87,7 @@ export default async function TodayPage() {
 
       <div className="card flex">
         {settings.mealMode === "kcal" ? (
-          <Stat value={formatKcal(Math.max(0, dayTotals(meals, settings.kcalGoal).left))} label="kcal left" />
+          <Stat value={formatKcal(Math.max(0, dayTotals(meals.filter((m) => m.kcalShared), settings.kcalGoal).left))} label="kcal left" />
         ) : (
           <Stat value={`${meals.filter((m) => m.eaten).length}/${meals.length}`} label="meals" />
         )}

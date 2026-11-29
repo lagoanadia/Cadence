@@ -136,6 +136,10 @@ src/lib/                  db, auth, session, ownership (requireHouseholdId/userT
 - **Scan** (`food/scan.ts`): barcode decoded on-device with `BarcodeDetector` (Android Chrome only; button hidden
   elsewhere) → Open Food Facts API. Label photo → resized in browser → Groq vision
   `meta-llama/llama-4-scout-17b-16e-instruct` (json_object) → validated.
+- **Meals page** = two tabs: Week (`/food`) and Shopping list (`/food/shopping`), `MealsTabs`. Meal mode
+  (simple/kcal) is set ONLY in Settings; simple hides every kcal (rows, detail, Today, assistant labels).
+  Add meal has Done / Plan for later (like movement). `UserSettings.partnerKcal`: in kcal mode you choose
+  whether your partner sees kcal on meals YOU plan for them (`MealView.kcalShared`; hidden ones don't count).
 - Home: avatar message, level (+1 per 5 logged days) and streak from `progress.ts`; tap avatar → editor.
 - Demo seed: `demo@cadence.app` (Nadia) + partner `alex@cadence.app` (same password, same household) with a
   planned dinner by Alex today.
@@ -190,9 +194,8 @@ src/lib/                  db, auth, session, ownership (requireHouseholdId/userT
 
 ## 10. Git
 
-- The weight-loss rewrite was developed on `claude/lucid-franklin-qyc5jw` (not yet merged into production as
-  of Nov 2026). Production deploys from **`claude/lucid-brahmagupta-cwb3ps`** — merging the rewrite there runs the
-  migration that DROPS the old planner tables on the live DB (ask her first).
+- Dev branch `claude/lucid-franklin-qyc5jw`; production deploys from **`claude/lucid-brahmagupta-cwb3ps`**
+  (the weight-loss rewrite is already live). Push to production only when she asks.
 - Develop on the branch the session is told to use and push there (`git push -u origin <branch>`). No PR
   unless she asks. Commit messages: imperative summary + bullet body, ending with the attribution lines
   the harness provides. Never put a model name in commits or code.

@@ -57,7 +57,7 @@ async function main() {
       email: "alex@cadence.app",
       passwordHash,
       householdId: household.id,
-      settings: { create: { kcalGoal: 2400, avatar: { body: 1, hairStyle: 0, top: 3, bottomStyle: 1 } } },
+      settings: { create: { kcalGoal: 2400, mealMode: "kcal", partnerKcal: true, avatar: { body: 1, hairStyle: 0, top: 3, bottomStyle: 1 } } },
     },
   });
 

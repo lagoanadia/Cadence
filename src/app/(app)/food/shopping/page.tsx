@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { Screen } from "@/components/ui/screen";
 import { ShareButton } from "@/components/ui/share-button";
+import { MealsTabs } from "@/features/food/components/meals-tabs";
 import { ShoppingList } from "@/features/food/components/shopping-list";
 import { listMembers, listShopping } from "@/features/food/queries";
 import { requireHouseholdId } from "@/lib/ownership";
 import { requireUserId } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Shopping" };
+export const metadata: Metadata = { title: "Shopping list" };
 
 export default async function ShoppingPage() {
   const userId = await requireUserId();
@@ -17,14 +18,14 @@ export default async function ShoppingPage() {
 
   return (
     <Screen
-      title="Shopping"
-      subtitle={`${toBuy.length} to buy${partners.length ? ` · shared with ${partners.join(", ")}` : ""}`}
+      title="Meals"
       nav={{
-        back: { href: "/food", label: "Meals" },
         right: <ShareButton title="Shopping list" text={toBuy.map((i) => `- ${i.name}${i.quantity ? ` (${i.quantity})` : ""}`).join("\n")} />,
       }}
     >
+      <MealsTabs active="shopping" toBuy={toBuy.length} />
       <ShoppingList items={items} />
+      {partners.length > 0 && <p className="text-center text-[12px] text-soft">Shared with {partners.join(", ")}</p>}
     </Screen>
   );
 }

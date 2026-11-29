@@ -1,4 +1,4 @@
-import { Globe, Lock, Moon, Utensils, Settings2 } from "lucide-react";
+import { Globe, Lock, Moon, Utensils, Settings2, Users } from "lucide-react";
 import type { Metadata } from "next";
 import { Avatar } from "@/components/ui/avatar";
 import { IconTile, Row } from "@/components/ui/ios";
@@ -6,7 +6,7 @@ import { Screen } from "@/components/ui/screen";
 import { normalizeAvatar } from "@/features/avatar/figure";
 import { signOutAction } from "@/features/auth/actions";
 import { listMembers } from "@/features/food/queries";
-import { AppearanceToggle, GoalsForm, JoinHouseholdForm, MealModeToggle } from "@/features/tracking/settings-forms";
+import { AppearanceToggle, GoalsForm, JoinHouseholdForm, MealModeToggle, PartnerKcalToggle } from "@/features/tracking/settings-forms";
 import { formatKg } from "@/features/weight/weight";
 import { db } from "@/lib/db";
 import { requireHouseholdId } from "@/lib/ownership";
@@ -60,6 +60,13 @@ export default async function SettingsPage() {
           <span className="flex-1">Meals</span>
           <MealModeToggle mode={settings.mealMode} />
         </Row>
+        {settings.mealMode === "kcal" && partners.length > 0 && (
+          <Row divider>
+            <IconTile Icon={Users} color="purple" />
+            <span className="min-w-0 flex-1 truncate">{partners[0].name} sees</span>
+            <PartnerKcalToggle partnerKcal={settings.partnerKcal} />
+          </Row>
+        )}
       </div>
 
       <section id="goals">

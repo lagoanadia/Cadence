@@ -4,7 +4,7 @@ import { useState, useSyncExternalStore, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { FieldErrors, FormMessage } from "@/components/ui/field";
 import { useActionForm } from "@/lib/use-action-form";
-import { changePasswordAction, joinHouseholdAction, saveGoalsAction, setMealModeAction, updateProfileAction } from "./actions";
+import { changePasswordAction, joinHouseholdAction, saveGoalsAction, setMealModeAction, setPartnerKcalAction, updateProfileAction } from "./actions";
 
 type ToggleProps<T extends string> = {
   options: readonly T[];
@@ -81,6 +81,25 @@ export function MealModeToggle({ mode }: MealModeProps) {
       onChange={(next) => {
         setValue(next);
         startTransition(() => setMealModeAction(next));
+      }}
+    />
+  );
+}
+
+type PartnerKcalProps = { partnerKcal: boolean };
+
+/** Kcal mode only: does your partner see kcal on the meals you plan for them? */
+export function PartnerKcalToggle({ partnerKcal }: PartnerKcalProps) {
+  const [value, setValue] = useState(partnerKcal ? "kcal" : "simple");
+  const [, startTransition] = useTransition();
+  return (
+    <Toggle
+      options={["simple", "kcal"] as const}
+      value={value}
+      label="Partner sees"
+      onChange={(next) => {
+        setValue(next);
+        startTransition(() => setPartnerKcalAction(next === "kcal"));
       }}
     />
   );

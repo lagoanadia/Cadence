@@ -59,6 +59,8 @@ model UserSettings {
   kcalGoal      Int    @default(1800) // set by the user, never suggested by the app
   weightGoalTenths Int? // optional goal weight, in tenths of a kilo (64 kg → 640)
   mealMode      String @default("simple") // "simple" (just tick meals) | "kcal" (count against the goal)
+  // Whether the people you share food with see the kcal of meals YOU planned for them
+  partnerKcal   Boolean @default(false)
   // Avatar choices as a JSON object of option indexes (see src/features/avatar/figure.ts).
   // The five avatar* columns below are from the old pixel avatar and are no longer read.
   avatar        Json?

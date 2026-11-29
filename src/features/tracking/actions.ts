@@ -115,6 +115,13 @@ export async function setMealModeAction(mode: string): Promise<void> {
   revalidatePath("/", "layout");
 }
 
+/** How your partner sees the meals you plan for them: with kcal, or simple (no kcal). */
+export async function setPartnerKcalAction(partnerKcal: boolean): Promise<void> {
+  const userId = await requireUserId();
+  await db.userSettings.upsert({ where: { userId }, create: { userId, partnerKcal }, update: { partnerKcal } });
+  revalidatePath("/", "layout");
+}
+
 const timezoneSchema = z.string().refine((tz) => {
   try {
     new Intl.DateTimeFormat("en", { timeZone: tz });

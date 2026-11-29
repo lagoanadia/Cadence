@@ -55,7 +55,7 @@ export default async function MealPage({ params }: PageProps<"/food/meal/[id]">)
             {meal.byPartner}
           </Property>
         )}
-        {settings.mealMode === "kcal" && (
+        {settings.mealMode === "kcal" && meal.kcalShared && (
           <Property Icon={Flame} label="Kcal">
             {meal.kcal}
             {meal.grams ? <span className="text-soft"> · {meal.grams} g</span> : null}

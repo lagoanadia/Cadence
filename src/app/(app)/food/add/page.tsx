@@ -12,9 +12,10 @@ export const metadata: Metadata = { title: "Add food" };
 export default async function AddFoodPage({ searchParams }: PageProps<"/food/add">) {
   const userId = await requireUserId();
   const [today, householdId] = await Promise.all([userToday(userId), requireHouseholdId(userId)]);
-  const { date, mode } = await searchParams;
+  const { date, plan } = await searchParams;
   const settings = await getUserSettings(userId);
-  const showKcal = mode === "kcal" || (mode !== "simple" && settings.mealMode === "kcal");
+  // Simple mode hides everything about kcal; the mode only changes in Settings
+  const showKcal = settings.mealMode === "kcal";
   if (date !== undefined && (typeof date !== "string" || !isDayKey(date))) notFound();
   const [foods, members] = await Promise.all([listFoods(householdId), listMembers(householdId)]);
 
@@ -28,6 +29,7 @@ export default async function AddFoodPage({ searchParams }: PageProps<"/food/add
         date={date ?? today}
         today={today}
         showKcal={showKcal}
+        startPlanned={plan === "1" || (date ?? today) > today}
       />
       </div>
     </div>

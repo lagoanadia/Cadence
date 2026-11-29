@@ -1,11 +1,12 @@
-import { Plus, ShoppingCart } from "lucide-react";
+import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { DOT, SegmentedLinks, Tag } from "@/components/ui/ios";
+import { DOT } from "@/components/ui/ios";
 import { Screen } from "@/components/ui/screen";
 import { SLOT_COLOR } from "@/features/food/components/meal-icon";
 import { MealRow } from "@/features/food/components/meal-row";
+import { MealsTabs } from "@/features/food/components/meals-tabs";
 import { dayTotals, formatKcal, MEAL_SLOTS } from "@/features/food/kcal";
 import { listMeals, listShopping, weekSlots } from "@/features/food/queries";
 import { addDays, formatDay, isDayKey, startOfWeek } from "@/lib/dates";
@@ -17,38 +18,26 @@ export const metadata: Metadata = { title: "Meals" };
 export default async function FoodPage({ searchParams }: PageProps<"/food">) {
   const userId = await requireUserId();
   const [today, settings, householdId] = await Promise.all([userToday(userId), getUserSettings(userId), requireHouseholdId(userId)]);
-  const { date, mode } = await searchParams;
+  const { date } = await searchParams;
   if (date !== undefined && (typeof date !== "string" || !isDayKey(date))) notFound();
   const day = date ?? today;
-  // Simple = just tick meals off; Kcal = also count them against your goal.
-  // The default comes from Settings; the switch here changes it for this visit.
-  const kcalMode = mode === "kcal" || (mode !== "simple" && settings.mealMode === "kcal");
+  // Simple = just tick meals off, nothing about kcal anywhere; Kcal = also count
+  // them against your goal. Chosen in Settings.
+  const kcalMode = settings.mealMode === "kcal";
 
   const monday = startOfWeek(day, 1);
   const week = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
   const [meals, slots, shopping] = await Promise.all([listMeals(householdId, userId, day), weekSlots(householdId, userId, monday, week[6]), listShopping(householdId)]);
-  const totals = dayTotals(meals, settings.kcalGoal);
+  const totals = dayTotals(meals.filter((m) => m.kcalShared), settings.kcalGoal);
   const sorted = [...meals].sort((a, b) => MEAL_SLOTS.indexOf(a.slot) - MEAL_SLOTS.indexOf(b.slot) || (a.time ?? "").localeCompare(b.time ?? ""));
   const toBuy = shopping.filter((item) => !item.done).length;
-  const href = (d: string, kcal: boolean) => {
-    const query = new URLSearchParams();
-    if (d !== today) query.set("date", d);
-    if (kcal !== (settings.mealMode === "kcal")) query.set("mode", kcal ? "kcal" : "simple");
-    const qs = query.toString();
-    return qs ? `/food?${qs}` : "/food";
-  };
-  const addHref = `/food/add?date=${day}&mode=${kcalMode ? "kcal" : "simple"}`;
+  const href = (d: string) => (d === today ? "/food" : `/food?date=${d}`);
+  const addHref = `/food/add?date=${day}`;
 
   return (
     <Screen
       title="Meals"
       nav={{
-        left: (
-          <Link href="/food/shopping" aria-label={`Shopping list, ${toBuy} to buy`} className="flex items-center gap-1.5">
-            <ShoppingCart className="size-[22px]" />
-            {toBuy > 0 && <Tag color="red" className="h-[18px] text-[11px]">{toBuy}</Tag>}
-          </Link>
-        ),
         right: (
           <Link href={addHref} aria-label="Add a meal">
             <Plus className="size-6" />
@@ -56,19 +45,14 @@ export default async function FoodPage({ searchParams }: PageProps<"/food">) {
         ),
       }}
     >
-      <SegmentedLinks
-        items={[
-          { href: href(day, false), label: "Simple", active: !kcalMode },
-          { href: href(day, true), label: "Kcal goal", active: kcalMode },
-        ]}
-      />
+      <MealsTabs active="week" toBuy={toBuy} />
 
       {/* Week: a dot per meal slot (filled = eaten, ring = planned) */}
       <div className="card flex justify-between px-3 py-2.5">
         {week.map((d) => {
           const daySlots = slots.get(d);
           return (
-            <Link key={d} href={href(d, kcalMode)} aria-current={d === day ? "date" : undefined} className="flex w-[38px] flex-col items-center gap-1 text-[12px] text-soft">
+            <Link key={d} href={href(d)} aria-current={d === day ? "date" : undefined} className="flex w-[38px] flex-col items-center gap-1 text-[12px] text-soft">
               {formatDay(d, { weekday: "narrow" })}
               <span className={`flex size-8 items-center justify-center rounded-full text-[16px] font-semibold tabular ${d === day ? "bg-ink text-bg" : d === today ? "text-tint" : "text-ink"}`}>
                 {Number(d.slice(8))}
@@ -114,7 +98,7 @@ export default async function FoodPage({ searchParams }: PageProps<"/food">) {
             <span className="flex size-7 items-center justify-center rounded-[7px] bg-tint-soft">
               <Plus className="size-[17px]" />
             </span>
-            Add a meal
+            {day > today ? "Plan a meal" : "Add a meal"}
           </Link>
         </li>
       </ul>

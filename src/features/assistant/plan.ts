@@ -76,11 +76,11 @@ export function findByName<T extends { name: string }>(items: T[], name: string 
   );
 }
 
-/** Short human description of an action, shown in the review list. */
-export function describeAction(action: AssistantAction): string {
+/** Short human description of an action, shown in the review list. In simple mode kcal are left out. */
+export function describeAction(action: AssistantAction, showKcal = true): string {
   switch (action.kind) {
     case "log_food":
-      return `${action.planned ? "Plan" : SLOT_LABELS[action.slot]}: ${action.food}${action.grams ? ` (${action.grams} g)` : ""} · ${action.kcal} kcal`;
+      return `${action.planned ? "Plan" : SLOT_LABELS[action.slot]}: ${action.food}${action.grams ? ` (${action.grams} g)` : ""}${showKcal ? ` · ${action.kcal} kcal` : ""}`;
     case "add_shopping":
       return `Shopping: ${action.item}${action.quantity ? ` · ${action.quantity}` : ""}`;
     case "log_weight":

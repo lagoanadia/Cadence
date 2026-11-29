@@ -28,6 +28,8 @@ type Props = {
   today: string;
   /** In simple mode nothing about kcal is shown or asked. */
   showKcal: boolean;
+  /** Open in "Plan" (e.g. from a future day); you can still switch to Done. */
+  startPlanned: boolean;
 };
 
 /**
@@ -35,7 +37,7 @@ type Props = {
  * kcal per 100 g × grams; the food is remembered, so next time it's one tap.
  * Few controls on purpose: the meal is guessed from the time (tap to change).
  */
-export function AddFoodForm({ foods, members, date, today, showKcal }: Props) {
+export function AddFoodForm({ foods, members, date, today, showKcal, startPlanned }: Props) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [per100, setPer100] = useState("");
@@ -46,9 +48,10 @@ export function AddFoodForm({ foods, members, date, today, showKcal }: Props) {
   const [forUserId, setForUserId] = useState(me);
   const [time, setTime] = useState(() => new Date().toTimeString().slice(0, 5));
   const [ingredients, setIngredients] = useState("");
-  // Something for a future day, or cooked for your partner, is a PLAN: it
-  // shows a "log" button and only counts once it's eaten
-  const planned = date > today || forUserId !== me;
+  // Done = eaten already. Plan = for later (like planned movement): it shows a
+  // "Planned" tag and only counts once ticked. Meals for your partner are always plans.
+  const [planChoice, setPlanChoice] = useState(startPlanned);
+  const planned = planChoice || forUserId !== me;
   const [scanMessage, setScanMessage] = useState<string | null>(null);
   const [scanning, startScan] = useTransition();
   const barcodeInput = useRef<HTMLInputElement>(null);
@@ -167,6 +170,20 @@ export function AddFoodForm({ foods, members, date, today, showKcal }: Props) {
       />
 
       <div className="no-scrollbar flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pt-2 pb-6">
+        <div className="flex rounded-[9px] bg-fill p-[2px] text-[13px] font-semibold">
+          {[false, true].map((option) => (
+            <button
+              key={String(option)}
+              type="button"
+              aria-pressed={planned === option}
+              disabled={forUserId !== me}
+              onClick={() => setPlanChoice(option)}
+              className={`flex-1 rounded-[7px] py-1.5 ${planned === option ? "bg-card shadow-[0_2px_6px_rgba(0,0,0,0.08)]" : ""}`}
+            >
+              {option ? "Plan for later" : "Done"}
+            </button>
+          ))}
+        </div>
         <div>
           <div className="card row">
             <input

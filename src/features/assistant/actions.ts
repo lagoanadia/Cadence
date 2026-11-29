@@ -43,7 +43,7 @@ export async function planAssistantAction(text: string): Promise<PlanResult> {
     return {
       status: "ok",
       reply: plan.reply,
-      proposals: plan.actions.map((action) => ({ action, label: describeAction(action) })),
+      proposals: plan.actions.map((action) => ({ action, label: describeAction(action, settings.mealMode === "kcal") })),
     };
   } catch (error) {
     // Typed SDK errors, most specific first — never string-match messages
