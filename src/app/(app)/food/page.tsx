@@ -210,8 +210,8 @@ export default async function FoodPage({ searchParams }: PageProps<"/food">) {
             </span>
             <span className="text-[13px] text-soft">
               {totals.left >= 0
-                ? `${formatKcal(totals.left)} left`
-                : `${formatKcal(-totals.left)} over`}
+                ? `quedan ${formatKcal(totals.left)}`
+                : `${formatKcal(-totals.left)} de más`}
             </span>
           </div>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-fill">
